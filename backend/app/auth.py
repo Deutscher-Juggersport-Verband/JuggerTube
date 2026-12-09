@@ -68,6 +68,14 @@ def clear_cookie(response) -> None:
     response.delete_cookie(current_app.config["SESSION_COOKIE_NAME"], path="/")
 
 
+ROLE_LEVEL = {UserRoleEnum.USER: 1, UserRoleEnum.MODERATOR: 2, UserRoleEnum.ADMIN: 3}
+
+
+def has_role(user: User | None, minimum: str) -> bool:
+    """True, wenn user mindestens die Rolle minimum ('user', 'moderator', 'admin') hat."""
+    return user is not None and ROLE_LEVEL[user.role] >= ROLE_LEVEL[UserRoleEnum(minimum)]
+
+
 def login_required(view):
     @wraps(view)
     def wrapper(*args, **kwargs):

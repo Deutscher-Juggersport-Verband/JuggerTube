@@ -1,0 +1,20 @@
+# Ergänzung für Tests (CI und lokal): Mailpit fängt alle Mails ab, damit Cypress
+# Bestätigungs- und Reset-Links aus den Mails lesen kann.
+#   docker compose -f docker-compose.yml -f docker-compose.test.yml up -d --build --wait
+# Läuft parallel ddev, ist Port 8025 belegt: MAILPIT_PORT=8027 setzen (und CYPRESS_MAILPIT_URL).
+services:
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports:
+      - "${MAILPIT_PORT:-8025}:8025"
+
+  backend:
+    environment:
+      MAIL_SERVER: mailpit
+      MAIL_PORT: "1025"
+      MAIL_USERNAME: ""
+      MAIL_PASSWORD: ""
+      MAIL_USE_TLS: "false"
+    depends_on:
+      mailpit:
+        condition: service_started

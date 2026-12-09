@@ -45,15 +45,24 @@ def empty_to_none(data: dict[str, Any]) -> dict[str, Any]:
     return {k: (None if isinstance(v, str) and v.strip() == "" else v) for k, v in data.items()}
 
 
-def convert_errors(exc: PydanticValidationError) -> list[dict[str, str]]:
-    return [
-        {
+def _json_context(ctx: dict | None) -> dict:
+    """Kontext wie min_length für Fehlertexte im Frontend (nur einfache Werte)."""
+    return {k: v for k, v in (ctx or {}).items() if isinstance(v, (str, int, float, bool))}
+
+
+def convert_errors(exc: PydanticValidationError) -> list[dict]:
+    errors = []
+    for err in exc.errors():
+        error = {
             "field": ".".join(str(part) for part in err["loc"]) or "__all__",
             "code": err["type"],
             "message": err["msg"],
         }
-        for err in exc.errors()
-    ]
+        context = _json_context(err.get("ctx"))
+        if context:
+            error["ctx"] = context
+        errors.append(error)
+    return errors
 
 
 def validate(model: type[BaseModel], data: dict[str, Any]):
