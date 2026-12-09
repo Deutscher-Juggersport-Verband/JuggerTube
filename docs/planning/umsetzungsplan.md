@@ -24,7 +24,7 @@ Reihenfolge und Abnahmekriterien für den AI-Agent, der Juggertube umsetzt. Inha
 
 - Flask-CLI-Befehl, der Beispieldaten anlegt: Teams, Turniere, Kanäle, Videos (alle Kategorien und Status) und je ein Account pro Rolle (USER, MODERATOR, ADMIN, bestätigt).
 - Wird lokal und auf Staging genutzt, **nie** auf Produktion.
-- Zugangsdaten der Beispiel-Accounts stehen in einer Beispiel-Konfigurationsdatei im Repo (keine echten Passwörter).
+- Zugangsdaten der Beispiel-Accounts stehen in einer eigenen Beispieldatei im Repo (nicht in `.env.example`; keine echten Passwörter).
 
 ## Meilensteine
 
@@ -43,7 +43,8 @@ Referenz: [datenmodell.md](datenmodell.md), [api.md](api.md) (Entität `ApiKey`)
 - [ ] SQLAlchemy-Modelle für Tournament, Team, Channel, Video, User, ApiKey inkl. Enums
 - [ ] Migrationen (Flask-Migrate)
 - [ ] Soft Delete (`is_deleted`), automatische `created_at`/`updated_at`
-- [ ] Eindeutigkeitsregeln
+- [ ] Eindeutigkeitsregeln (Turnier: `name` + `start_date`; bei Tournament/Team/Channel/Video zählen gelöschte Einträge nicht, bei User schon)
+- [ ] `ApiKey` ohne `is_deleted`/`updated_at`
 - [ ] Validierung nach Kategorie (Pydantic): Pflichtfelder, nicht erlaubte Felder ignorieren, Leeren bei Kategoriewechsel
 - [ ] CLI-Befehl: ersten ADMIN anlegen
 - [ ] CLI-Befehl: Beispieldaten anlegen
@@ -73,6 +74,8 @@ Referenz: [seiten.md](seiten.md), [datenmodell.md](datenmodell.md), [rollen-und-
 - [ ] Formulare für Tournament, Team, Channel, Video
 - [ ] Video einreichen: Status nach Rolle, Felder je Kategorie, Anlegen fehlender Einträge per Dialog (MODERATOR/ADMIN), Hinweis für Gast/USER
 - [ ] Pending-Übersicht mit Freigeben/Ablehnen (`reviewed_by_id`, `reviewed_at`), Paginierung
+- [ ] Declined-Übersicht (Aufbau wie Pending-Übersicht), Paginierung
+- [ ] Listenseiten für Turniere, Teams, Kanäle (nur MODERATOR/ADMIN) mit Bearbeiten/Löschen, Paginierung
 - [ ] Kontoseite: eigene Einreichungen mit Status, Paginierung
 
 ### 6. Startseite und Videodetailseite
@@ -86,7 +89,8 @@ Referenz: [seiten.md](seiten.md) (Startseite, Videodetailseite)
 ### 7. Admin-Seiten
 Referenz: [seiten.md](seiten.md), [rollen-und-rechte.md](rollen-und-rechte.md)
 - [ ] Nutzerverwaltung: Rollen vergeben inkl. Admin-Regeln, Paginierung
-- [ ] Gelöschte Einträge: anzeigen und wiederherstellen, Paginierung
+- [ ] Gelöschte Einträge (Turniere, Teams, Kanäle, Videos, Nutzerkonten): anzeigen und wiederherstellen, Paginierung
+- [ ] Wiederherstellen mit Eindeutigkeitsprüfung (Tournament, Team, Channel, Video), Ablehnung bei Konflikt
 
 ### 8. API-Keys und Massenimport
 Referenz: [api.md](api.md)
@@ -94,7 +98,7 @@ Referenz: [api.md](api.md)
 - [ ] `auto_approve`: nur ADMIN, in Nutzerverwaltung und auf eigener Kontoseite
 - [ ] Massenimport: max. 500 Einträge, Verarbeitungsreihenfolge, Verweise über Merkmale, Duplikate überspringen, Ergebnis pro Eintrag
 - [ ] Einzelnes Video per Key von MODERATOR/ADMIN → `APPROVED`
-- [ ] Ratenbegrenzung (HTTP 429)
+- [ ] Ratenbegrenzung (HTTP 429): 60/min pro Key; 30/min pro IP für schreibende Requests ohne Key und ohne Session; lesende Requests ohne Key und Requests mit Session unbegrenzt
 - [ ] OpenAPI-/Swagger-Dokumentation
 
 ### 9. Deployment und Betrieb

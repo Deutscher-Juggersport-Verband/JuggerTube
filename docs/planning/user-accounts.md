@@ -4,7 +4,7 @@ Status: festgelegt.
 
 ## Grundlagen
 
-- **Authentifizierung:** Server-Session mit Cookie (kein JWT).
+- **Authentifizierung:** Server-Session mit Cookie (kein JWT). Sessions liegen serverseitig in MySQL (Tabelle `sessions`); im Cookie steht nur ein zufälliges Token, in der DB sein Hash. Beim Löschen eines Accounts werden alle seine Sessions beendet.
 - **Registrierung:** offen für alle, Startrolle `USER`.
 - **Login-Kennung:** `username` oder `email` (ein Eingabefeld, beides akzeptiert).
 - **Passwortregel:** mindestens 10 Zeichen, keine weiteren Vorgaben.
@@ -34,21 +34,21 @@ Links enthalten ein zufälliges Einmal-Token. In der DB wird nur der Hash des To
 2. Account wird angelegt, Bestätigungsmail wird versendet.
 3. Klick auf den Link (innerhalb 24 h) setzt `email_verified_at`.
 4. Vor der Bestätigung ist **kein Login möglich**.
-5. Bestätigungsmail kann erneut angefordert werden (neues Token, altes wird ungültig), z. B. über einen Link bei der entsprechenden Fehlermeldung im Login-Formular.
+5. Bestätigungsmail kann erneut angefordert werden (neues Token, altes wird ungültig), z. B. über einen Link bei der entsprechenden Fehlermeldung im Login-Formular. Eingabe: E-Mail. Es erscheint immer dieselbe Meldung; die Mail geht nur an unbestätigte, nicht gelöschte Accounts.
 6. Accounts, die 5 Tage nach der Registrierung noch nicht bestätigt sind, werden **endgültig** aus der Datenbank gelöscht (kein Soft Delete; `username` und `email` sind danach wieder frei). Täglicher Cron-Job, siehe [architektur.md](architektur.md).
 
 ### Login
 1. Eingabe: `username` oder `email` + Passwort.
 2. `locked_until` liegt in der Zukunft → Login abgelehnt. Fehlermeldung nennt, dass der Account gesperrt ist und bis wann (`locked_until`).
 3. E-Mail nicht bestätigt → Login abgelehnt, Fehlermeldung im Formular.
-4. Falsches Passwort → `failed_login_attempts + 1`. Beim 5. Fehlversuch: `locked_until = jetzt + 2 h`.
+4. Falsches Passwort → `failed_login_attempts + 1`. Beim 5. Fehlversuch: `locked_until = jetzt + 2 h` und `failed_login_attempts = 0` (nach Ablauf der Sperre wieder 5 Versuche).
 5. Erfolg → `failed_login_attempts = 0`, `locked_until = NULL`, Session wird erstellt.
 
 Fehlversuche werden nur pro Account gezählt (nicht pro IP). Bei einer Sperre wird keine Mail versendet, es gibt nur die Fehlermeldung im Anmeldeformular.
 
 ### Passwort zurücksetzen
 1. Eingabe: E-Mail.
-2. Es erscheint immer dieselbe Meldung („Falls ein Account existiert, wurde eine Mail versendet“), unabhängig davon, ob die Adresse registriert ist.
+2. Es erscheint immer dieselbe Meldung („Falls ein Account existiert, wurde eine Mail versendet“), unabhängig davon, ob die Adresse registriert ist. Die Mail geht nur an bestätigte, nicht gelöschte Accounts.
 3. Mail mit Link (1 h gültig), Token-Hash in `password_reset_hash`, Ablauf in `password_reset_expires_at`.
 4. Neues Passwort setzen → `password_reset_hash` und `password_reset_expires_at` werden geleert.
 
@@ -63,6 +63,7 @@ Fehlversuche werden nur pro Account gezählt (nicht pro IP). Bei einer Sperre wi
   - Soft Delete (`is_deleted = true`), danach kein Login mehr möglich
   - `username` und `email` bleiben belegt (auch gelöschte Accounts zählen bei der Eindeutigkeitsprüfung)
   - der letzte ADMIN kann seinen Account nicht löschen
+  - ein ADMIN kann gelöschte Accounts wiederherstellen (Seite „Gelöschte Einträge“, siehe [seiten.md](seiten.md))
 
 ### Profilbild
 - Formate: JPG, PNG, WebP; maximal 2 MB.

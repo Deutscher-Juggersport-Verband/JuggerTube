@@ -4,10 +4,24 @@ Status: festgelegt.
 
 ## Allgemeine Regeln
 
-- Alle Entitäten haben `id` (Primärschlüssel), `is_deleted`, `created_at`, `updated_at`.
-- `is_deleted` ist ein Soft Delete. Gelöschte Einträge sind nur für ADMIN sichtbar und wiederherstellbar (siehe [rollen-und-rechte.md](rollen-und-rechte.md)).
+- Alle Entitäten haben `id` (Primärschlüssel), `is_deleted`, `created_at`, `updated_at`. Ausnahme: `ApiKey` (Felder siehe [api.md](api.md); kein `is_deleted`, kein `updated_at`).
+- `is_deleted` ist ein Soft Delete. Gelöschte Einträge (Tournament, Team, Channel, Video, User) sind nur für ADMIN sichtbar und wiederherstellbar (siehe [rollen-und-rechte.md](rollen-und-rechte.md)).
 - `created_at` / `updated_at` werden automatisch gesetzt.
+- Wird ein Kanal, Team oder Turnier gelöscht, bleiben die damit verknüpften Videos unverändert und weiterhin sichtbar (sofern sie selbst nicht gelöscht sind und den nötigen Status haben).
 - Die Listen `videos` bei Turnier und Kanal sind keine Spalten, sondern die Rückrelation von `Video.tournament_id` bzw. `Video.channel_id`.
+
+## Eindeutigkeit
+
+| Entität | Eindeutig | Gelöschte Einträge zählen mit |
+|---|---|---|
+| Tournament | `name` + `start_date` (Kombination) | nein |
+| Team | `name` | nein |
+| Channel | `channel_link` | nein |
+| Video | `video_link` | nein |
+| User | `username`, `email` | ja (siehe [user-accounts.md](user-accounts.md)) |
+
+- Bei Tournament, Team, Channel und Video gilt die Eindeutigkeit nur unter nicht gelöschten Einträgen: Ein neuer Eintrag darf denselben Wert haben wie ein gelöschter.
+- Wiederherstellen eines gelöschten Tournament, Team, Channel oder Video: Es wird geprüft, ob die eindeutigen Werte unter den nicht gelöschten Einträgen weiterhin frei sind. Sonst wird die Wiederherstellung abgelehnt (HTTP 409 mit Angabe des betroffenen Felds).
 
 Legende: **P** = Pflicht, **O** = optional, **B** = bedingt Pflicht (siehe Validierung), *(V)* = Vorschlag, noch nicht bestätigt.
 
@@ -21,6 +35,8 @@ Legende: **P** = Pflicht, **O** = optional, **B** = bedingt Pflicht (siehe Valid
 | end_date | date | P | `end_date >= start_date` |
 | jtr_link | url | O | Link zum Turnier auf jugger.org / JTR |
 
+Eindeutigkeit: `name` + `start_date` (siehe [Eindeutigkeit](#eindeutigkeit))
+
 ## Team
 
 | Feld | Typ | P/O | Bemerkung |
@@ -28,7 +44,7 @@ Legende: **P** = Pflicht, **O** = optional, **B** = bedingt Pflicht (siehe Valid
 | name | string | P | |
 | city | string | O | |
 
-Eindeutigkeit: nur `name` muss eindeutig sein
+Eindeutigkeit: nur `name` muss eindeutig sein (siehe [Eindeutigkeit](#eindeutigkeit))
 
 ## Channel
 
@@ -98,7 +114,7 @@ Eindeutigkeit: nur `name` muss eindeutig sein
 | password_hash | string | P | |
 | password_reset_hash | string | O | nur während eines laufenden Resets gesetzt |
 | name | string | O | Anzeigename |
-| picture | Dateipfad | O | Profilbild, auf dem Server gespeichert (Details offen, siehe [user-accounts.md](user-accounts.md)) |
+| picture | Dateipfad | O | Profilbild, auf dem Server gespeichert (Details siehe [user-accounts.md](user-accounts.md)) |
 | role | UserRoleEnum | P | Standard `USER` |
 | language | string | P | Sprache der Oberfläche/Mails: `de` oder `en`; bei Registrierung die aktuell aktive Sprache |
 | email_verified_at | datetime | O | gesetzt, sobald die E-Mail bestätigt ist; ohne Wert kein Login |

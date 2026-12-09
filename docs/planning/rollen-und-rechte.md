@@ -28,11 +28,15 @@ Status: festgelegt.
 | Status eigener Einreichungen sehen (Kontoseite) | – | ✓ | ✓ | ✓ |
 | PENDING-/DECLINED-Videos sehen | – | – | ✓ | ✓ |
 | Video freigeben / ablehnen | – | – | ✓ | ✓ |
+| Listen von Turnieren, Teams, Kanälen sehen (Verwaltungsseiten) | – | – | ✓ | ✓ |
 | Entitäten anlegen | – | – | ✓ | ✓ |
 | Entitäten bearbeiten | – | – | ✓ | ✓ |
 | Entitäten löschen (Soft Delete) | – | – | ✓ | ✓ |
-| Gelöschte Entitäten sehen / wiederherstellen | – | – | – | ✓ |
+| Gelöschte Entitäten und Nutzerkonten sehen / wiederherstellen | – | – | – | ✓ |
 | Nutzerrollen ändern (außer anderer ADMINs) | – | – | – | ✓ |
 | Nutzerkonten sperren / löschen | – | – | – | – |
 
 „Entitäten“ = Tournament, Team, Channel, Video.
+
+- Gelöschte Nutzerkonten (selbst gelöscht, siehe [user-accounts.md](user-accounts.md)) erscheinen bei ADMIN unter „Gelöschte Einträge“ und können wiederhergestellt werden; danach ist wieder ein Login möglich. Eine Eindeutigkeitsprüfung ist nicht nötig, da `username`/`email` gelöschter Accounts belegt bleiben.
+- Wiederherstellen von Tournament, Team, Channel, Video: Eindeutigkeitsprüfung siehe [datenmodell.md](datenmodell.md).

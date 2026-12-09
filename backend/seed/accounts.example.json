@@ -1,0 +1,23 @@
+[
+  {
+    "role": "user",
+    "username": "beispiel-user",
+    "email": "user@example.org",
+    "password": "beispiel-user-passwort",
+    "language": "de"
+  },
+  {
+    "role": "moderator",
+    "username": "beispiel-moderator",
+    "email": "moderator@example.org",
+    "password": "beispiel-moderator-passwort",
+    "language": "de"
+  },
+  {
+    "role": "admin",
+    "username": "beispiel-admin",
+    "email": "admin@example.org",
+    "password": "beispiel-admin-passwort",
+    "language": "en"
+  }
+]

@@ -1,0 +1,21 @@
+# Vite-Dev-Server für die lokale Entwicklung (Hot Reload).
+# node_modules liegt in einem eigenen Volume, damit es nicht mit dem Host kollidiert.
+services:
+  frontend:
+    container_name: ddev-${DDEV_SITENAME}-frontend
+    image: node:22-bookworm-slim
+    working_dir: /app
+    command: sh -c "npm ci --no-audit --no-fund && npm run dev"
+    environment:
+      CYPRESS_INSTALL_BINARY: "0"
+    volumes:
+      - ../frontend:/app
+      - frontend-node-modules:/app/node_modules
+    expose:
+      - "5173"
+    labels:
+      com.ddev.site-name: ${DDEV_SITENAME}
+      com.ddev.approot: ${DDEV_APPROOT}
+
+volumes:
+  frontend-node-modules:

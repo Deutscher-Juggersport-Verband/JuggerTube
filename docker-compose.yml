@@ -1,0 +1,65 @@
+# Produktionsnahes Setup: Flask, MySQL, nginx.
+# Werte kommen aus der Datei .env (Vorlage: .env.example).
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  backend:
+    build: ./backend
+    # Migrationen vor dem Start anwenden
+    command: sh -c "flask --app wsgi db upgrade && gunicorn --bind 0.0.0.0:5000 wsgi:app"
+    restart: unless-stopped
+    environment:
+      SECRET_KEY: ${SECRET_KEY}
+      APP_BASE_URL: ${APP_BASE_URL}
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE}
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      MAIL_SERVER: ${MAIL_SERVER}
+      MAIL_PORT: ${MAIL_PORT}
+      MAIL_USERNAME: ${MAIL_USERNAME}
+      MAIL_PASSWORD: ${MAIL_PASSWORD}
+      MAIL_USE_TLS: ${MAIL_USE_TLS}
+      MAIL_DEFAULT_SENDER: ${MAIL_DEFAULT_SENDER}
+      UPLOAD_FOLDER: ${UPLOAD_FOLDER}
+    volumes:
+      - uploads:${UPLOAD_FOLDER}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/api/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  nginx:
+    build:
+      context: .
+      dockerfile: nginx/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  db-data:
+  uploads:
