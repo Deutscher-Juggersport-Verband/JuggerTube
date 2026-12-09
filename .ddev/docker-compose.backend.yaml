@@ -1,0 +1,36 @@
+# Flask-Backend für die lokale Entwicklung (Auto-Reload, Testwerkzeuge)
+services:
+  backend:
+    container_name: ddev-${DDEV_SITENAME}-backend
+    build:
+      context: ../backend
+      args:
+        REQUIREMENTS: requirements-dev.txt
+    command: flask --app wsgi run --debug --host 0.0.0.0 --port 5000
+    working_dir: /app
+    volumes:
+      - ../backend:/app
+      - backend-uploads:/uploads
+    expose:
+      - "5000"
+    environment:
+      # Nur lokale Entwicklungswerte, keine echten Zugangsdaten
+      SECRET_KEY: ddev-local-secret-key
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_NAME: db
+      DB_USER: db
+      DB_PASSWORD: db
+      MAIL_SERVER: web
+      MAIL_PORT: "1025"
+      MAIL_USERNAME: ""
+      MAIL_PASSWORD: ""
+      MAIL_USE_TLS: "false"
+      MAIL_DEFAULT_SENDER: juggertube@ddev.site
+      UPLOAD_FOLDER: /uploads
+    labels:
+      com.ddev.site-name: ${DDEV_SITENAME}
+      com.ddev.approot: ${DDEV_APPROOT}
+
+volumes:
+  backend-uploads:
