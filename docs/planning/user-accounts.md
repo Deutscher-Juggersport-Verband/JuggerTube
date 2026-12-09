@@ -63,6 +63,7 @@ Fehlversuche werden nur pro Account gezählt (nicht pro IP). Bei einer Sperre wi
   - Soft Delete (`is_deleted = true`), danach kein Login mehr möglich
   - `username` und `email` bleiben belegt (auch gelöschte Accounts zählen bei der Eindeutigkeitsprüfung)
   - der letzte ADMIN kann seinen Account nicht löschen
+  - ein ADMIN kann gelöschte Accounts wiederherstellen (Seite „Gelöschte Einträge“, siehe [seiten.md](seiten.md))
 
 ### Profilbild
 - Formate: JPG, PNG, WebP; maximal 2 MB.

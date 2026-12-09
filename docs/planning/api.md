@@ -23,10 +23,17 @@ Status: festgelegt.
 - Übergabe per Header: `Authorization: Bearer <key>`.
 - Ein Request mit Key hat die Rechte des zugehörigen Users.
 - Nur ADMIN darf `auto_approve` bei einem Key setzen oder entfernen: in der Nutzerverwaltung (Liste aller API-Keys pro Person mit Schalter) und für eigene Keys zusätzlich auf der Kontoseite.
-- Ratenbegrenzung: 60 Requests/Minute pro Key, 30 Requests/Minute pro IP ohne Key. Bei Überschreitung HTTP 429.
+- Ratenbegrenzung: gilt nur für die Nutzung der API durch Scraper und Skripte, nicht für das eigene Frontend. Bei Überschreitung HTTP 429.
+
+| Request | Grenze |
+|---|---|
+| mit API-Key | 60 Requests/Minute pro Key |
+| ohne Key und ohne Session, schreibend (`POST`, `PUT`, `PATCH`, `DELETE`) | 30 Requests/Minute pro IP |
+| ohne Key, lesend (`GET`) | keine Begrenzung |
+| mit Session (eingeloggt im Frontend) | keine Begrenzung |
 - Dokumentation: automatisch erzeugte OpenAPI-/Swagger-Seite.
 
-Neue Entität `ApiKey`:
+Neue Entität `ApiKey` (ohne `is_deleted` und `updated_at`; ein Key wird über `revoked_at` ungültig, nicht gelöscht):
 
 | Feld | Typ | P/O | Bemerkung |
 |---|---|---|---|
@@ -52,7 +59,7 @@ Neue Entität `ApiKey`:
 ### Fehler und Duplikate
 
 - Teilimport: Gültige Einträge werden gespeichert, ungültige nicht.
-- Duplikate werden übersprungen. Duplikat = gleiches Merkmal wie oben (Video: `video_link`, Kanal: `channel_link`, Team: `name`, Turnier: `name` + `start_date`).
+- Duplikate werden übersprungen. Duplikat = gleiches Merkmal wie oben (Video: `video_link`, Kanal: `channel_link`, Team: `name`, Turnier: `name` + `start_date`) wie ein nicht gelöschter Eintrag. Gelöschte Einträge zählen nicht (siehe [datenmodell.md](datenmodell.md), Eindeutigkeit).
 - Ein übersprungenes Team/Turnier/Kanal bleibt Verweisziel: Videos im selben Import werden mit dem bestehenden Eintrag verknüpft.
 - Antwort enthält pro Eintrag das Ergebnis: angelegt, übersprungen (Duplikat) oder Fehler mit Grund. Einträge werden über ihre Position im Request zugeordnet.
 - Kann ein im Import angelegtes Team/Turnier/Kanal nicht angelegt werden, schlagen Videos, die darauf verweisen, mit Fehler fehl (sofern der Eintrag nicht bereits existiert).

@@ -25,15 +25,34 @@ Status: festgelegt.
 | Video einreichen | alle | Formular; Gast/USER → `PENDING`, MODERATOR/ADMIN → `APPROVED` |
 | Entität anlegen/bearbeiten | MODERATOR, ADMIN | Formulare für Tournament, Team, Channel, Video |
 | Pending-Übersicht | MODERATOR, ADMIN | alle Videos mit Status `PENDING`, freigeben/ablehnen |
+| Declined-Übersicht | MODERATOR, ADMIN | alle Videos mit Status `DECLINED`, aufgebaut wie die Pending-Übersicht |
+| Turniere (Liste) | MODERATOR, ADMIN | alle nicht gelöschten Turniere, bearbeiten/löschen |
+| Teams (Liste) | MODERATOR, ADMIN | alle nicht gelöschten Teams, bearbeiten/löschen |
+| Kanäle (Liste) | MODERATOR, ADMIN | alle nicht gelöschten Kanäle, bearbeiten/löschen |
 | Registrierung | Gäste | |
 | Login | Gäste | inkl. Link „Passwort vergessen“ und „Bestätigungsmail erneut senden“ |
 | Passwort zurücksetzen | Gäste | Mail anfordern + neues Passwort setzen |
 | Kontoseite | eingeloggt | eigene Kontodaten bearbeiten; eigene eingereichte Videos mit Status; Account löschen |
 | Kontoseite: API-Keys | MODERATOR, ADMIN | eigene API-Keys erzeugen und widerrufen; ADMIN zusätzlich `auto_approve` für eigene Keys (siehe [api.md](api.md)) |
 | Admin: Nutzerverwaltung | ADMIN | Rollen vergeben; API-Keys pro Person einsehen und `auto_approve` schalten |
-| Admin: Gelöschte Einträge | ADMIN | eigene Seite: gelöschte Einträge sehen und wiederherstellen |
+| Admin: Gelöschte Einträge | ADMIN | eigene Seite: gelöschte Turniere, Teams, Kanäle, Videos und Nutzerkonten sehen und wiederherstellen |
 
-Keine eigenen Seiten für Turniere, Teams und Kanäle (vorerst).
+Listenseiten für Turniere, Teams und Kanäle gibt es vorerst nur für MODERATOR und ADMIN (Verwaltung); öffentliche Seiten dafür gibt es nicht.
+
+## Listenseiten Turniere, Teams, Kanäle
+
+- Zugriff: MODERATOR, ADMIN.
+- Inhalt: alle nicht gelöschten Einträge; pro Eintrag Links „Bearbeiten“ und „Löschen“ (Soft Delete); Button „Neu anlegen“.
+- Spalten: Turnier: `name`, `city`, `start_date`, `end_date`; Team: `name`, `city`; Kanal: `name`, `channel_link`.
+- Sortierung: Turniere nach `start_date` absteigend, Teams und Kanäle nach `name` aufsteigend.
+- Paginierung: 20 pro Seite, Seite in der URL.
+
+## Pending- und Declined-Übersicht
+
+- Gleicher Aufbau: Liste der Videos mit dem jeweiligen Status, Paginierung.
+- Pending-Übersicht: Freigeben (`APPROVED`) oder Ablehnen (`DECLINED`).
+- Declined-Übersicht: Freigeben (`APPROVED`) möglich.
+- Beim Freigeben/Ablehnen werden `reviewed_by_id` und `reviewed_at` gesetzt (siehe [datenmodell.md](datenmodell.md)).
 
 ## Startseite
 
@@ -65,7 +84,7 @@ Standard: **JuggerTube: Neueste zuerst**.
 ### Paginierung
 
 - 20 Videos pro Seite, klassische Seitennavigation.
-- Gleiche Paginierung (20 pro Seite) für: Pending-Übersicht, Nutzerverwaltung, gelöschte Einträge, eigene Einreichungen auf der Kontoseite.
+- Gleiche Paginierung (20 pro Seite) für: Pending- und Declined-Übersicht, Listenseiten für Turniere, Teams und Kanäle, Nutzerverwaltung, gelöschte Einträge, eigene Einreichungen auf der Kontoseite.
 - Paginierung gilt für das gefilterte und sortierte Ergebnis.
 - Suche, Filter, Sortierung und Seite stehen in der URL (Query-Parameter), damit Links teilbar sind und der Zurück-Button funktioniert.
 
