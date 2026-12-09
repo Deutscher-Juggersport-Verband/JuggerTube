@@ -6,8 +6,11 @@ services:
       context: ../backend
       args:
         REQUIREMENTS: requirements-dev.txt
-    command: flask --app wsgi run --debug --host 0.0.0.0 --port 5000
+    command: sh -c "flask --app wsgi db upgrade && flask --app wsgi run --debug --host 0.0.0.0 --port 5000"
     working_dir: /app
+    depends_on:
+      db:
+        condition: service_healthy
     volumes:
       - ../backend:/app
       - backend-uploads:/uploads
@@ -28,6 +31,7 @@ services:
       MAIL_USE_TLS: "false"
       MAIL_DEFAULT_SENDER: juggertube@ddev.site
       UPLOAD_FOLDER: /uploads
+      TEST_DB_NAME: juggertube_test
     labels:
       com.ddev.site-name: ${DDEV_SITENAME}
       com.ddev.approot: ${DDEV_APPROOT}

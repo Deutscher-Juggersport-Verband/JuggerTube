@@ -302,3 +302,9 @@ corepack_enable: false
 # information on the commands that can be extended and the tasks you can define
 # for them. Example:
 #hooks:
+
+# Eigene Datenbank für pytest (Tabellen werden bei jedem Testlauf neu angelegt)
+hooks:
+  post-start:
+    - exec: mysql -uroot -proot -e "CREATE DATABASE IF NOT EXISTS juggertube_test; GRANT ALL PRIVILEGES ON juggertube_test.* TO 'db'@'%';"
+      service: db

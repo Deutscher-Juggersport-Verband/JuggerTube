@@ -1,0 +1,231 @@
+import json
+from datetime import date, timedelta
+from pathlib import Path
+
+import click
+from flask import Flask
+from sqlalchemy import or_, select
+from werkzeug.security import generate_password_hash
+
+from .extensions import db
+from .models import (
+    Channel,
+    GameSystemTypesEnum,
+    Team,
+    Tournament,
+    User,
+    UserRoleEnum,
+    Video,
+    VideoCategoriesEnum,
+    VideoStatusEnum,
+    WeaponTypesEnum,
+)
+from .models.base import utcnow
+from .schemas import NewUserInput, ValidationFailed, validate
+
+DEFAULT_ACCOUNTS_FILE = Path(__file__).resolve().parent.parent / "seed" / "accounts.example.json"
+
+
+def _validation_message(exc: ValidationFailed) -> str:
+    return "; ".join(f"{e['field']}: {e['message']}" for e in exc.errors)
+
+
+def create_user(
+    username: str, email: str, password: str, language: str, role: UserRoleEnum
+) -> User:
+    """Legt einen bestätigten Account an. Wirft ValidationFailed bzw. ValueError."""
+    data = validate(
+        NewUserInput,
+        {"username": username, "email": email, "password": password, "language": language},
+    )
+    taken = db.session.scalars(
+        select(User).where(or_(User.username == data.username, User.email == data.email))
+    ).all()  # gelöschte Accounts zählen mit
+    if any(u.username == data.username for u in taken):
+        raise ValueError(f"username '{data.username}' is already taken")
+    if any(u.email == data.email for u in taken):
+        raise ValueError(f"email '{data.email}' is already taken")
+
+    user = User(
+        username=data.username,
+        email=data.email,
+        password_hash=generate_password_hash(data.password),
+        language=data.language,
+        role=role,
+        email_verified_at=utcnow(),
+    )
+    db.session.add(user)
+    db.session.commit()
+    return user
+
+
+def register_cli(app: Flask) -> None:
+    @app.cli.command("create-admin")
+    @click.option("--username", prompt=True)
+    @click.option("--email", prompt=True)
+    @click.option("--password", prompt=True, hide_input=True, confirmation_prompt=True)
+    @click.option(
+        "--language", type=click.Choice(["de", "en"]), default="en", show_default=True,
+        help="Sprache für Oberfläche und Mails",
+    )
+    def create_admin(username: str, email: str, password: str, language: str) -> None:
+        """Ersten ADMIN anlegen (direkt bestätigt)."""
+        try:
+            user = create_user(username, email, password, language, UserRoleEnum.ADMIN)
+        except ValidationFailed as exc:
+            raise click.ClickException(_validation_message(exc)) from exc
+        except ValueError as exc:
+            raise click.ClickException(str(exc)) from exc
+        click.echo(f"ADMIN '{user.username}' angelegt.")
+
+    @app.cli.command("seed")
+    @click.option(
+        "--accounts-file",
+        type=click.Path(exists=True, dir_okay=False, path_type=Path),
+        default=DEFAULT_ACCOUNTS_FILE,
+        show_default=True,
+        help="JSON-Datei mit den Zugangsdaten der Beispiel-Accounts",
+    )
+    def seed(accounts_file: Path) -> None:
+        """Beispieldaten anlegen (nur lokal und Staging, nie auf Produktion).
+
+        Bereits vorhandene Einträge werden übersprungen; der Befehl kann mehrfach laufen.
+        """
+        counts = seed_example_data(json.loads(accounts_file.read_text(encoding="utf-8")))
+        click.echo(
+            "Beispieldaten angelegt: "
+            + ", ".join(f"{name}: {count}" for name, count in counts.items())
+        )
+
+
+def _get_or_create(model, lookup: dict, values: dict, counts: dict, key: str):
+    query = select(model).where(*(getattr(model, k) == v for k, v in lookup.items()))
+    if hasattr(model, "is_deleted") and model is not User:
+        query = query.where(model.is_deleted.is_(False))
+    existing = db.session.scalars(query).first()
+    if existing:
+        return existing
+    obj = model(**lookup, **values)
+    db.session.add(obj)
+    db.session.flush()
+    counts[key] += 1
+    return obj
+
+
+def seed_example_data(accounts: list[dict]) -> dict[str, int]:
+    counts = {"users": 0, "teams": 0, "tournaments": 0, "channels": 0, "videos": 0}
+
+    users: dict[str, User] = {}
+    for account in accounts:
+        role = UserRoleEnum(account["role"])
+        existing = db.session.scalars(
+            select(User).where(User.username == account["username"])
+        ).first()
+        if existing:
+            users[role.value] = existing
+            continue
+        users[role.value] = create_user(
+            account["username"], account["email"], account["password"],
+            account.get("language", "de"), role,
+        )
+        counts["users"] += 1
+
+    teams = {
+        name: _get_or_create(Team, {"name": name}, {"city": city}, counts, "teams")
+        for name, city in [
+            ("Rigor Mortis", "Berlin"),
+            ("Pink Pain", "Hamburg"),
+            ("Leipziger Nachtwache", "Leipzig"),
+            ("Falco Jugger", "Köln"),
+            ("Zonenkinder", "Halle"),
+            ("Jugger Mainz", None),
+        ]
+    }
+
+    tournaments = {
+        name: _get_or_create(
+            Tournament,
+            {"name": name, "start_date": start},
+            {"city": city, "end_date": start + timedelta(days=days), "jtr_link": link},
+            counts,
+            "tournaments",
+        )
+        for name, city, start, days, link in [
+            ("Deutsche Meisterschaft", "Berlin", date(2025, 6, 14), 1,
+             "https://turniere.jugger.org/tournament.php?id=1"),
+            ("Bembelcup", "Frankfurt", date(2025, 4, 5), 1, None),
+            ("Leipziger Winterturnier", "Leipzig", date(2026, 1, 17), 0, None),
+        ]
+    }
+
+    channels = {
+        name: _get_or_create(Channel, {"channel_link": link}, {"name": name}, counts, "channels")
+        for name, link in [
+            ("Jugger Videos", "https://www.youtube.com/@jugger-beispiel-videos"),
+            ("Jugger Berlin", "https://www.youtube.com/@jugger-beispiel-berlin"),
+            ("Jugger Podcast", "https://www.youtube.com/@jugger-beispiel-podcast"),
+        ]
+    }
+
+    moderator = users.get("moderator")
+    user = users.get("user")
+    C = VideoCategoriesEnum
+    S = VideoStatusEnum
+    videos = [
+        # (name, Kategorie, Status, Kanal, Uploader, zusätzliche Felder)
+        ("DM 2025 Finale: Rigor Mortis vs. Pink Pain", C.MATCH, S.APPROVED, "Jugger Berlin", moderator,
+         {"game_system": GameSystemTypesEnum.STONES, "tournament": "Deutsche Meisterschaft",
+          "team_one": "Rigor Mortis", "team_two": "Pink Pain", "date_of_recording": date(2025, 6, 15)}),
+        ("Bembelcup: Falco Jugger vs. Zonenkinder", C.MATCH, S.PENDING, "Jugger Videos", user,
+         {"game_system": GameSystemTypesEnum.SETS, "tournament": "Bembelcup",
+          "team_one": "Falco Jugger", "team_two": "Zonenkinder"}),
+        ("Winterturnier: Nachtwache vs. Jugger Mainz", C.MATCH, S.DECLINED, "Jugger Videos", None,
+         {"game_system": GameSystemTypesEnum.NRW, "tournament": "Leipziger Winterturnier",
+          "team_one": "Leipziger Nachtwache", "team_two": "Jugger Mainz"}),
+        ("Siegerehrung DM 2025", C.AWARDS, S.APPROVED, "Jugger Berlin", moderator,
+         {"tournament": "Deutsche Meisterschaft", "date_of_recording": date(2025, 6, 15)}),
+        ("Highlights Bembelcup 2025", C.HIGHLIGHTS, S.APPROVED, "Jugger Videos", moderator,
+         {"tournament": "Bembelcup", "date_of_recording": date(2025, 4, 6)}),
+        ("Was ist Jugger?", C.REPORTS, S.APPROVED, "Jugger Videos", moderator,
+         {"topic": "Jugger für Einsteiger", "comment": "Reportage über den Sport"}),
+        ("Pompfen bauen: Langschwert", C.SPARBUILDING, S.APPROVED, "Jugger Videos", moderator,
+         {"weapon_type": WeaponTypesEnum.LONGSWORD}),
+        ("Kette bauen", C.SPARBUILDING, S.PENDING, "Jugger Videos", user,
+         {"weapon_type": WeaponTypesEnum.CHAIN}),
+        ("Jugger-Podcast Folge 1", C.PODCAST, S.APPROVED, "Jugger Podcast", moderator,
+         {"guests": "Spielerinnen und Spieler aus Berlin"}),
+        ("Das Jugger-Lied", C.SONG, S.APPROVED, "Jugger Videos", None, {}),
+        ("Lauftraining für Läufer", C.TRAINING, S.APPROVED, "Jugger Berlin", moderator,
+         {"date_of_recording": date(2025, 9, 1)}),
+        ("Jugger im Schnee", C.OTHER, S.DECLINED, "Jugger Videos", user, {}),
+    ]
+    now = utcnow()
+    for index, (name, category, status, channel, uploader, extra) in enumerate(videos, start=1):
+        extra = dict(extra)
+        relations = {
+            "tournament": tournaments[extra.pop("tournament")] if "tournament" in extra else None,
+            "team_one": teams[extra.pop("team_one")] if "team_one" in extra else None,
+            "team_two": teams[extra.pop("team_two")] if "team_two" in extra else None,
+        }
+        reviewed = status is not S.PENDING
+        _get_or_create(
+            Video,
+            {"video_link": f"https://www.youtube.com/watch?v=beispiel{index:03d}"},
+            {
+                "name": name,
+                "category": category,
+                "status": status,
+                "upload_date": date(2025, 1, 1) + timedelta(days=20 * index),
+                "channel": channels[channel],
+                "uploader": uploader,
+                "reviewed_by": moderator if reviewed else None,
+                "reviewed_at": now if reviewed else None,
+                **relations,
+                **extra,
+            },
+            counts,
+            "videos",
+        )
+
+    db.session.commit()
+    return counts
