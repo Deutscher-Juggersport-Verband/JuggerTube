@@ -169,3 +169,12 @@ def test_team_and_channel_validation():
     assert validate(TeamInput, {"name": "X", "city": ""}).city is None
     with pytest.raises(ValidationFailed):
         validate(ChannelInput, {"name": "Kanal", "channel_link": "nicht gültig"})
+
+
+def test_errors_contain_context_for_frontend_texts():
+    from app.schemas import TeamInput
+
+    with pytest.raises(ValidationFailed) as exc:
+        validate(TeamInput, {"name": "x" * 300})
+    assert exc.value.errors[0]["code"] == "string_too_long"
+    assert exc.value.errors[0]["ctx"] == {"max_length": 255}

@@ -1,1 +1,12 @@
 @use 'bootstrap/scss/bootstrap';
+
+.avatar {
+  display: inline-block;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+// Platzhalter ohne Profilbild: leeres div mit Hintergrundfarbe (user-accounts.md)
+.avatar-placeholder {
+  background-color: #6c8ebf;
+}

@@ -42,10 +42,10 @@ ddev exec -s backend pytest
 ddev exec -s frontend npm test
 ```
 
-Cypress läuft auf dem Host gegen die laufende App:
+Cypress läuft auf dem Host gegen die laufende App. Die Tests brauchen die Beispieldaten (`flask seed`) und lesen Mails aus Mailpit:
 
 ```bash
-cd frontend && npm ci && CYPRESS_BASE_URL=https://juggertube.ddev.site npx cypress run
+cd frontend && npm ci && CYPRESS_BASE_URL=https://juggertube.ddev.site CYPRESS_MAILPIT_URL=http://juggertube.ddev.site:8025 npx cypress run
 ```
 
 ## Docker Compose (produktionsnah)
@@ -56,6 +56,15 @@ docker compose up -d --build
 ```
 
 App unter http://localhost:8080 (Port per `HTTP_PORT`). Das Backend wendet beim Start die Migrationen an.
+
+Für Tests (wie in der CI) zusätzlich mit Mailpit:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.test.yml up -d --build --wait
+docker compose exec backend flask --app wsgi seed
+```
+
+Läuft ddev parallel, ist Port 8025 belegt: dann `MAILPIT_PORT=8027` setzen und Cypress mit `CYPRESS_MAILPIT_URL=http://localhost:8027` starten.
 
 ## CI
 
