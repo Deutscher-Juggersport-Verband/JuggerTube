@@ -24,7 +24,17 @@ ddev start
 - Mailpit: `ddev mailpit`
 - Datenbank: `ddev mysql`
 
-Tests in ddev:
+Datenbank und CLI-Befehle (Migrationen laufen beim Start des Backends automatisch):
+
+```bash
+ddev exec -s backend flask --app wsgi seed           # Beispieldaten (nur lokal/Staging)
+ddev exec -s backend flask --app wsgi create-admin   # ersten ADMIN anlegen
+ddev exec -s backend flask --app wsgi db migrate -m "Beschreibung"   # neue Migration
+```
+
+Zugangsdaten der Beispiel-Accounts: [backend/seed/accounts.example.json](backend/seed/accounts.example.json).
+
+Tests in ddev (pytest nutzt die eigene Datenbank `juggertube_test`, die ddev beim Start anlegt):
 
 ```bash
 ddev exec -s backend pytest
@@ -44,8 +54,8 @@ cp .env.example .env   # Werte anpassen
 docker compose up -d --build
 ```
 
-App unter http://localhost:8080 (Port per `HTTP_PORT`).
+App unter http://localhost:8080 (Port per `HTTP_PORT`). Das Backend wendet beim Start die Migrationen an.
 
 ## CI
 
-GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)) führt bei jedem Pull Request pytest, Vitest (inkl. TypeScript-Build) und Cypress (gegen den Docker-Compose-Stack) aus.
+GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)) führt bei jedem Pull Request pytest (gegen MySQL 8.4), Vitest (inkl. TypeScript-Build) und Cypress (gegen den Docker-Compose-Stack) aus.

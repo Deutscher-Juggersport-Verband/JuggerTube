@@ -1,10 +1,22 @@
 """Konfiguration ausschließlich über Umgebungsvariablen (siehe .env.example)."""
 
 import os
+from urllib.parse import quote_plus
 
 
 def _env(name: str, default: str | None = None) -> str | None:
     return os.environ.get(name, default)
+
+
+def build_database_uri(
+    host: str | None, port: int | str, name: str | None, user: str | None, password: str | None
+) -> str | None:
+    if not (host and name and user):
+        return None
+    return (
+        f"mysql+pymysql://{quote_plus(user)}:{quote_plus(password or '')}"
+        f"@{host}:{port}/{name}?charset=utf8mb4"
+    )
 
 
 class Config:
@@ -16,6 +28,8 @@ class Config:
     DB_NAME = _env("DB_NAME")
     DB_USER = _env("DB_USER")
     DB_PASSWORD = _env("DB_PASSWORD")
+    SQLALCHEMY_DATABASE_URI = build_database_uri(DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD)
+    SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
 
     # SMTP
     MAIL_SERVER = _env("MAIL_SERVER")

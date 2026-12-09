@@ -19,6 +19,8 @@ services:
 
   backend:
     build: ./backend
+    # Migrationen vor dem Start anwenden
+    command: sh -c "flask --app wsgi db upgrade && gunicorn --bind 0.0.0.0:5000 wsgi:app"
     restart: unless-stopped
     environment:
       SECRET_KEY: ${SECRET_KEY}
@@ -39,6 +41,11 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/api/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
 
   nginx:
     build:
@@ -48,7 +55,8 @@ services:
     ports:
       - "${HTTP_PORT:-8080}:80"
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
 
 volumes:
   db-data:
