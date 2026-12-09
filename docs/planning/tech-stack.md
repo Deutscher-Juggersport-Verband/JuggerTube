@@ -1,0 +1,5 @@
+- mysql Datenbank
+- Python Flask Backend
+- React Frontend
+- Bootstrap, Scss
+- ddev

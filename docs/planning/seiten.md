@@ -1,0 +1,85 @@
+# Seiten (Frontend)
+
+Status: festgelegt.
+
+## Allgemein
+
+- Gäste und USER sehen nur Videos mit Status `APPROVED` und nur Entitäten mit `is_deleted = false`.
+- Navigationsleiste: Sprachumschalter, oben rechts Profilbild bzw. Platzhalter (eingeloggt) – siehe [user-accounts.md](user-accounts.md).
+
+## Sprache
+
+- Sprachen: Deutsch (`de`) und Englisch (`en`).
+- Standardsprache: Browsersprache, falls `de` oder `en`, sonst Englisch.
+- Wechsel über einen Umschalter in der Navigationsleiste.
+- Eingeloggt: gewählte Sprache wird in `User.language` gespeichert und hat Vorrang vor der Browsersprache.
+- Gast: gewählte Sprache wird im Browser gespeichert (Cookie oder localStorage).
+- Übersetzt werden nur Oberflächentexte, dazu zählen auch die angezeigten Enum-Werte (Kategorien, Waffentypen, Spielsysteme, Status, Rollen). Inhalte (Videotitel, Kanal-, Team-, Turniernamen, Kommentare) werden nicht übersetzt.
+
+## Seitenübersicht
+
+| Seite | Zugriff | Zweck |
+|---|---|---|
+| Startseite | alle | Videoliste mit Suche, Filter, Sortierung, Paginierung |
+| Videodetailseite | alle | alle Informationen zum Video, Einbettung bei YouTube |
+| Video einreichen | alle | Formular; Gast/USER → `PENDING`, MODERATOR/ADMIN → `APPROVED` |
+| Entität anlegen/bearbeiten | MODERATOR, ADMIN | Formulare für Tournament, Team, Channel, Video |
+| Pending-Übersicht | MODERATOR, ADMIN | alle Videos mit Status `PENDING`, freigeben/ablehnen |
+| Registrierung | Gäste | |
+| Login | Gäste | inkl. Link „Passwort vergessen“ und „Bestätigungsmail erneut senden“ |
+| Passwort zurücksetzen | Gäste | Mail anfordern + neues Passwort setzen |
+| Kontoseite | eingeloggt | eigene Kontodaten bearbeiten; eigene eingereichte Videos mit Status; Account löschen |
+| Kontoseite: API-Keys | MODERATOR, ADMIN | eigene API-Keys erzeugen und widerrufen; ADMIN zusätzlich `auto_approve` für eigene Keys (siehe [api.md](api.md)) |
+| Admin: Nutzerverwaltung | ADMIN | Rollen vergeben; API-Keys pro Person einsehen und `auto_approve` schalten |
+| Admin: Gelöschte Einträge | ADMIN | eigene Seite: gelöschte Einträge sehen und wiederherstellen |
+
+Keine eigenen Seiten für Turniere, Teams und Kanäle (vorerst).
+
+## Startseite
+
+### Suche und Filter
+
+| Feld | Eingabe | Logik |
+|---|---|---|
+| Name | Freitext | Teilstring-Suche im Videotitel (`Video.name`) |
+| Team | Freitext | Teilstring-Suche im Teamnamen; trifft `team_one` **oder** `team_two` |
+| Turnier | Freitext | Teilstring-Suche im Turniernamen |
+| Kategorie | Auswahl (Dropdown) | `VideoCategoriesEnum` |
+| Kanal | Auswahl aus durchsuchbarer Liste aller Kanäle | `Video.channel_id` |
+
+Mehrere Filter werden mit UND kombiniert. Groß-/Kleinschreibung wird ignoriert.
+
+### Sortierung
+
+Standard: **JuggerTube: Neueste zuerst**.
+
+| Option | Feld | Richtung |
+|---|---|---|
+| Name A-Z | `Video.name` | aufsteigend |
+| Name Z-A | `Video.name` | absteigend |
+| Aufnahme: Neueste zuerst | `date_of_recording` | absteigend, Videos ohne Datum am Ende |
+| Aufnahme: Älteste zuerst | `date_of_recording` | aufsteigend, Videos ohne Datum am Ende |
+| Upload: Neueste zuerst | `upload_date` | absteigend |
+| JuggerTube: Neueste zuerst | `created_at` | absteigend |
+
+### Paginierung
+
+- 20 Videos pro Seite, klassische Seitennavigation.
+- Gleiche Paginierung (20 pro Seite) für: Pending-Übersicht, Nutzerverwaltung, gelöschte Einträge, eigene Einreichungen auf der Kontoseite.
+- Paginierung gilt für das gefilterte und sortierte Ergebnis.
+- Suche, Filter, Sortierung und Seite stehen in der URL (Query-Parameter), damit Links teilbar sind und der Zurück-Button funktioniert.
+
+## Videodetailseite
+
+- Zeigt alle Informationen zum Video.
+- Nur für MODERATOR/ADMIN sichtbar: `status`, `uploader_id`, `reviewed_by_id`, `reviewed_at`, `created_at`.
+- YouTube-Video (`video_link` mit Host `youtube.com`, `www.youtube.com`, `m.youtube.com` oder `youtu.be`): wird eingebettet.
+- Andere Plattformen: nur Link, keine Einbettung.
+
+## Video einreichen
+
+- Kanal, Teams und Turnier werden aus bestehenden Einträgen gewählt.
+- MODERATOR/ADMIN können fehlende Kanäle, Teams oder Turniere direkt im Formular anlegen (z. B. per Dialog), ohne das Formular zu verlassen.
+- Gast/USER: Fehlt ein Eintrag, wird ein Hinweis angezeigt, dass er fehlt und das Video daher noch nicht eingereicht werden kann (ohne Kontaktmöglichkeit).
+- Felder werden je nach gewählter Kategorie ein- bzw. ausgeblendet (Regeln siehe [datenmodell.md](datenmodell.md)).
+- Kein Spamschutz (vorerst).
