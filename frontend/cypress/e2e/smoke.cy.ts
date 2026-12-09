@@ -1,7 +1,7 @@
 describe('Smoke-Test', () => {
   it('liefert das Frontend unter /', () => {
     cy.visit('/')
-    cy.contains('h1', 'Juggertube')
+    cy.contains('nav .navbar-brand', 'Juggertube')
   })
 
   it('leitet /api an das Backend weiter', () => {

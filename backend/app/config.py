@@ -19,8 +19,23 @@ def build_database_uri(
     )
 
 
+def _bool(value: str | None) -> bool:
+    return (value or "").lower() in ("1", "true", "yes")
+
+
 class Config:
     SECRET_KEY = _env("SECRET_KEY")
+
+    # Öffentliche Adresse der App, für Links in Mails (ohne / am Ende)
+    APP_BASE_URL = (_env("APP_BASE_URL") or "").rstrip("/")
+
+    # Session-Cookie (Sessions selbst liegen in der Tabelle sessions)
+    SESSION_COOKIE_NAME = "juggertube_session"
+    SESSION_COOKIE_SECURE = _bool(_env("SESSION_COOKIE_SECURE", "true"))
+    SESSION_LIFETIME_DAYS = 30
+
+    # Uploads: Profilbild max. 2 MB, etwas Puffer für den Multipart-Overhead
+    MAX_CONTENT_LENGTH = 3 * 1024 * 1024
 
     # Datenbank (MySQL)
     DB_HOST = _env("DB_HOST")
@@ -36,7 +51,7 @@ class Config:
     MAIL_PORT = int(_env("MAIL_PORT", "587"))
     MAIL_USERNAME = _env("MAIL_USERNAME")
     MAIL_PASSWORD = _env("MAIL_PASSWORD")
-    MAIL_USE_TLS = _env("MAIL_USE_TLS", "true").lower() == "true"
+    MAIL_USE_TLS = _bool(_env("MAIL_USE_TLS", "true"))
     MAIL_DEFAULT_SENDER = _env("MAIL_DEFAULT_SENDER")
 
     # Profilbilder

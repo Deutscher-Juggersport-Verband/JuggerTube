@@ -24,6 +24,8 @@ services:
     restart: unless-stopped
     environment:
       SECRET_KEY: ${SECRET_KEY}
+      APP_BASE_URL: ${APP_BASE_URL}
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE}
       DB_HOST: ${DB_HOST}
       DB_PORT: ${DB_PORT}
       DB_NAME: ${DB_NAME}

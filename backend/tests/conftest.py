@@ -27,8 +27,14 @@ def _test_database_uri() -> str:
 
 
 @pytest.fixture(scope="session")
-def app():
-    app = create_app({"TESTING": True, "SQLALCHEMY_DATABASE_URI": _test_database_uri()})
+def app(tmp_path_factory):
+    app = create_app({
+        "TESTING": True,
+        "SQLALCHEMY_DATABASE_URI": _test_database_uri(),
+        "APP_BASE_URL": "https://juggertube.test",
+        "SESSION_COOKIE_SECURE": False,
+        "UPLOAD_FOLDER": str(tmp_path_factory.mktemp("uploads")),
+    })
     with app.app_context():
         reset_database()
         upgrade()
@@ -48,6 +54,7 @@ def reset_database() -> None:
 
 @pytest.fixture(autouse=True)
 def clean_tables(app):
+    app.extensions["outbox"] = []
     yield
     db.session.rollback()
     with db.engine.begin() as conn:
@@ -66,3 +73,8 @@ def client(app):
 @pytest.fixture
 def runner(app):
     return app.test_cli_runner()
+
+
+@pytest.fixture
+def outbox(app):
+    return app.extensions["outbox"]

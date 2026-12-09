@@ -64,10 +64,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Docker-Compose-Stack starten (Beispielwerte aus .env.example)
+      - name: Docker-Compose-Stack mit Mailpit starten (Beispielwerte aus .env.example)
         run: |
           cp .env.example .env
-          docker compose up -d --build --wait
+          docker compose -f docker-compose.yml -f docker-compose.test.yml up -d --build --wait
+      - name: Beispieldaten anlegen
+        run: docker compose exec -T backend flask --app wsgi seed
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -78,6 +80,7 @@ jobs:
           wait-on-timeout: 120
         env:
           CYPRESS_BASE_URL: http://localhost:8080
+          CYPRESS_MAILPIT_URL: http://localhost:8025
       - name: Container-Logs bei Fehler
         if: failure()
-        run: docker compose logs
+        run: docker compose -f docker-compose.yml -f docker-compose.test.yml logs

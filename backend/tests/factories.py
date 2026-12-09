@@ -2,6 +2,8 @@ from datetime import date
 from itertools import count
 
 from app.extensions import db
+from app.models.base import utcnow
+from app.users import hash_password
 from app.models import (
     Channel,
     GameSystemTypesEnum,
@@ -84,3 +86,19 @@ def match_data(**kw) -> dict:
         "team_two_id": make_team().id,
     }
     return {**data, **kw}
+
+
+PASSWORD = "richtig-geheim"
+
+
+def make_account(role: UserRoleEnum = UserRoleEnum.USER, verified: bool = True, **kw) -> User:
+    """Account mit bekanntem Passwort (PASSWORD), standardmäßig bestätigt."""
+    values = {"password_hash": hash_password(PASSWORD), "role": role,
+              "email_verified_at": utcnow() if verified else None, **kw}
+    user = make_user(**values)
+    db.session.commit()
+    return user
+
+
+def login(client, user: User, password: str = PASSWORD):
+    return client.post("/api/auth/login", json={"login": user.username, "password": password})

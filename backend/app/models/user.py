@@ -11,6 +11,7 @@ USERNAME_LENGTH = 64
 EMAIL_LENGTH = 254
 HASH_LENGTH = 255
 LANGUAGES = ("de", "en")
+DEFAULT_LANGUAGE = "en"
 
 
 class User(TimestampMixin, SoftDeleteMixin, db.Model):
@@ -22,7 +23,7 @@ class User(TimestampMixin, SoftDeleteMixin, db.Model):
     username: Mapped[str] = mapped_column(String(USERNAME_LENGTH), nullable=False, unique=True)
     email: Mapped[str] = mapped_column(String(EMAIL_LENGTH), nullable=False, unique=True)
     password_hash: Mapped[str] = mapped_column(String(HASH_LENGTH), nullable=False)
-    password_reset_hash: Mapped[str | None] = mapped_column(String(HASH_LENGTH))
+    password_reset_hash: Mapped[str | None] = mapped_column(String(HASH_LENGTH), index=True)
     name: Mapped[str | None] = mapped_column(String(NAME_LENGTH))
     picture: Mapped[str | None] = mapped_column(String(NAME_LENGTH))
     role: Mapped[UserRoleEnum] = mapped_column(
@@ -31,7 +32,7 @@ class User(TimestampMixin, SoftDeleteMixin, db.Model):
     language: Mapped[str] = mapped_column(String(2), nullable=False)
     email_verified_at: Mapped[datetime | None] = mapped_column(DateTime)
     email_verification_expires_at: Mapped[datetime | None] = mapped_column(DateTime)
-    email_verification_hash: Mapped[str | None] = mapped_column(String(HASH_LENGTH))
+    email_verification_hash: Mapped[str | None] = mapped_column(String(HASH_LENGTH), index=True)
     pending_email: Mapped[str | None] = mapped_column(String(EMAIL_LENGTH))
     password_reset_expires_at: Mapped[datetime | None] = mapped_column(DateTime)
     failed_login_attempts: Mapped[int] = mapped_column(
