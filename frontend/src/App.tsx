@@ -3,6 +3,11 @@ import type { Access } from './auth/RequireRole'
 import RequireRole from './auth/RequireRole'
 import Layout from './components/Layout'
 import AccountPage from './pages/AccountPage'
+import EntityFormPage from './pages/EntityFormPage'
+import EntityListPage from './pages/EntityListPage'
+import ReviewPage from './pages/ReviewPage'
+import SubmitVideoPage from './pages/SubmitVideoPage'
+import VideoEditPage from './pages/VideoEditPage'
 import LoginPage from './pages/LoginPage'
 import NotFoundPage from './pages/NotFoundPage'
 import PlaceholderPage from './pages/PlaceholderPage'
@@ -14,19 +19,19 @@ import VerifyEmailPage from './pages/VerifyEmailPage'
 export const ROUTES: { path: string; access: Access; element: React.ReactNode }[] = [
   { path: '/', access: 'all', element: <PlaceholderPage titleKey="pages.home" /> },
   { path: '/videos/:id', access: 'all', element: <PlaceholderPage titleKey="pages.videoDetail" /> },
-  { path: '/submit', access: 'all', element: <PlaceholderPage titleKey="pages.submitVideo" /> },
-  { path: '/videos/:id/edit', access: 'moderator', element: <PlaceholderPage titleKey="pages.videoForm" /> },
-  { path: '/pending', access: 'moderator', element: <PlaceholderPage titleKey="pages.pending" /> },
-  { path: '/declined', access: 'moderator', element: <PlaceholderPage titleKey="pages.declined" /> },
-  { path: '/tournaments', access: 'moderator', element: <PlaceholderPage titleKey="pages.tournaments" /> },
-  { path: '/tournaments/new', access: 'moderator', element: <PlaceholderPage titleKey="pages.tournamentForm" /> },
-  { path: '/tournaments/:id/edit', access: 'moderator', element: <PlaceholderPage titleKey="pages.tournamentForm" /> },
-  { path: '/teams', access: 'moderator', element: <PlaceholderPage titleKey="pages.teams" /> },
-  { path: '/teams/new', access: 'moderator', element: <PlaceholderPage titleKey="pages.teamForm" /> },
-  { path: '/teams/:id/edit', access: 'moderator', element: <PlaceholderPage titleKey="pages.teamForm" /> },
-  { path: '/channels', access: 'moderator', element: <PlaceholderPage titleKey="pages.channels" /> },
-  { path: '/channels/new', access: 'moderator', element: <PlaceholderPage titleKey="pages.channelForm" /> },
-  { path: '/channels/:id/edit', access: 'moderator', element: <PlaceholderPage titleKey="pages.channelForm" /> },
+  { path: '/submit', access: 'all', element: <SubmitVideoPage /> },
+  { path: '/videos/:id/edit', access: 'moderator', element: <VideoEditPage /> },
+  { path: '/pending', access: 'moderator', element: <ReviewPage key="pending" status="pending" /> },
+  { path: '/declined', access: 'moderator', element: <ReviewPage key="declined" status="declined" /> },
+  { path: '/tournaments', access: 'moderator', element: <EntityListPage key="tournaments" kind="tournaments" /> },
+  { path: '/tournaments/new', access: 'moderator', element: <EntityFormPage kind="tournaments" /> },
+  { path: '/tournaments/:id/edit', access: 'moderator', element: <EntityFormPage kind="tournaments" /> },
+  { path: '/teams', access: 'moderator', element: <EntityListPage key="teams" kind="teams" /> },
+  { path: '/teams/new', access: 'moderator', element: <EntityFormPage kind="teams" /> },
+  { path: '/teams/:id/edit', access: 'moderator', element: <EntityFormPage kind="teams" /> },
+  { path: '/channels', access: 'moderator', element: <EntityListPage key="channels" kind="channels" /> },
+  { path: '/channels/new', access: 'moderator', element: <EntityFormPage kind="channels" /> },
+  { path: '/channels/:id/edit', access: 'moderator', element: <EntityFormPage kind="channels" /> },
   { path: '/admin/users', access: 'admin', element: <PlaceholderPage titleKey="pages.users" /> },
   { path: '/admin/deleted', access: 'admin', element: <PlaceholderPage titleKey="pages.deleted" /> },
   { path: '/register', access: 'guest', element: <RegisterPage /> },

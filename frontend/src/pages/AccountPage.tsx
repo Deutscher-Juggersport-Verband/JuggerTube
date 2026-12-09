@@ -5,11 +5,12 @@ import { accountApi } from '../api/auth'
 import type { User } from '../api/auth'
 import { useAuth } from '../auth/AuthContext'
 import Avatar from '../components/Avatar'
+import OwnSubmissions from '../components/OwnSubmissions'
 import { ErrorAlert, Field, SubmitButton, SuccessAlert } from '../components/forms'
 import { errorText } from '../i18n'
 import { useSubmit } from '../components/useSubmit'
 
-/** Kontoseite (ohne API-Keys und eigene Einreichungen; die folgen in Meilenstein 5 bzw. 8) */
+/** Kontoseite (API-Keys folgen in Meilenstein 8) */
 export default function AccountPage() {
   const { t } = useTranslation()
   const { user } = useAuth()
@@ -28,6 +29,9 @@ export default function AccountPage() {
           <DeleteSection />
         </div>
       </div>
+      <Section title={t('account.submissions')}>
+        <OwnSubmissions />
+      </Section>
     </>
   )
 }

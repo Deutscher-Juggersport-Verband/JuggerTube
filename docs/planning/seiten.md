@@ -52,6 +52,7 @@ Listenseiten für Turniere, Teams und Kanäle gibt es vorerst nur für MODERATOR
 - Gleicher Aufbau: Liste der Videos mit dem jeweiligen Status, Paginierung.
 - Pending-Übersicht: Freigeben (`APPROVED`) oder Ablehnen (`DECLINED`).
 - Declined-Übersicht: Freigeben (`APPROVED`) möglich.
+- In beiden Übersichten gibt es pro Video den Link „Bearbeiten“; Löschen ist auf der Bearbeiten-Seite möglich. Ab der Videodetailseite (Meilenstein 6) zusätzlich dort.
 - Beim Freigeben/Ablehnen werden `reviewed_by_id` und `reviewed_at` gesetzt (siehe [datenmodell.md](datenmodell.md)).
 
 ## Startseite
@@ -97,7 +98,7 @@ Standard: **JuggerTube: Neueste zuerst**.
 
 ## Video einreichen
 
-- Kanal, Teams und Turnier werden aus bestehenden Einträgen gewählt.
+- Kanal, Teams und Turnier werden aus bestehenden Einträgen gewählt (durchsuchbare Auswahlliste: Tippen filtert die Liste).
 - MODERATOR/ADMIN können fehlende Kanäle, Teams oder Turniere direkt im Formular anlegen (z. B. per Dialog), ohne das Formular zu verlassen.
 - Gast/USER: Fehlt ein Eintrag, wird ein Hinweis angezeigt, dass er fehlt und das Video daher noch nicht eingereicht werden kann (ohne Kontaktmöglichkeit).
 - Felder werden je nach gewählter Kategorie ein- bzw. ausgeblendet (Regeln siehe [datenmodell.md](datenmodell.md)).

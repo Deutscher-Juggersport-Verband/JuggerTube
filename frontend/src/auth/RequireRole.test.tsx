@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react'
 import App from '../App'
-import { makeUser, renderApp } from '../test/utils'
+import { makeUser, mockFetch, renderApp } from '../test/utils'
 
 describe('Zugriffsschutz', () => {
   it('leitet Gäste von geschützten Seiten zum Login mit Rücksprung', () => {
@@ -29,6 +29,8 @@ describe('Zugriffsschutz', () => {
   })
 
   it('zeigt öffentliche Seiten allen', () => {
+    const empty = { body: { items: [] } }
+    mockFetch({ 'GET /channels/options': empty, 'GET /teams/options': empty, 'GET /tournaments/options': empty })
     renderApp(<App />, { route: '/submit' })
     expect(screen.getByRole('heading', { name: 'Video einreichen' })).toBeInTheDocument()
   })
