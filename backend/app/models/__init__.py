@@ -9,6 +9,7 @@ from .enums import (
 )
 from .team import Team
 from .tournament import Tournament
+from .session import UserSession
 from .uniqueness import uniqueness_conflicts
 from .user import User
 from .video import Video
@@ -21,6 +22,7 @@ __all__ = [
     "Tournament",
     "User",
     "UserRoleEnum",
+    "UserSession",
     "Video",
     "VideoCategoriesEnum",
     "VideoStatusEnum",

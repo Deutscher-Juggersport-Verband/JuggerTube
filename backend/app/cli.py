@@ -4,8 +4,7 @@ from pathlib import Path
 
 import click
 from flask import Flask
-from sqlalchemy import or_, select
-from werkzeug.security import generate_password_hash
+from sqlalchemy import delete, select
 
 from .extensions import db
 from .models import (
@@ -22,6 +21,7 @@ from .models import (
 )
 from .models.base import utcnow
 from .schemas import NewUserInput, ValidationFailed, validate
+from .users import UNVERIFIED_RETENTION, hash_password, taken_fields
 
 DEFAULT_ACCOUNTS_FILE = Path(__file__).resolve().parent.parent / "seed" / "accounts.example.json"
 
@@ -38,18 +38,13 @@ def create_user(
         NewUserInput,
         {"username": username, "email": email, "password": password, "language": language},
     )
-    taken = db.session.scalars(
-        select(User).where(or_(User.username == data.username, User.email == data.email))
-    ).all()  # gelöschte Accounts zählen mit
-    if any(u.username == data.username for u in taken):
-        raise ValueError(f"username '{data.username}' is already taken")
-    if any(u.email == data.email for u in taken):
-        raise ValueError(f"email '{data.email}' is already taken")
+    for field in taken_fields(username=data.username, email=data.email):  # inkl. gelöschter
+        raise ValueError(f"{field} '{getattr(data, field)}' is already taken")
 
     user = User(
         username=data.username,
         email=data.email,
-        password_hash=generate_password_hash(data.password),
+        password_hash=hash_password(data.password),
         language=data.language,
         role=role,
         email_verified_at=utcnow(),
@@ -78,6 +73,14 @@ def register_cli(app: Flask) -> None:
             raise click.ClickException(str(exc)) from exc
         click.echo(f"ADMIN '{user.username}' angelegt.")
 
+    @app.cli.command("delete-unverified-accounts")
+    def delete_unverified_accounts() -> None:
+        """Accounts, die 5 Tage nach der Registrierung nicht bestätigt sind, endgültig löschen.
+
+        Täglich per Cron (architektur.md).
+        """
+        click.echo(f"{remove_unverified_accounts()} unbestätigte Accounts gelöscht.")
+
     @app.cli.command("seed")
     @click.option(
         "--accounts-file",
@@ -96,6 +99,17 @@ def register_cli(app: Flask) -> None:
             "Beispieldaten angelegt: "
             + ", ".join(f"{name}: {count}" for name, count in counts.items())
         )
+
+
+def remove_unverified_accounts() -> int:
+    result = db.session.execute(
+        delete(User).where(
+            User.email_verified_at.is_(None),
+            User.created_at < utcnow() - UNVERIFIED_RETENTION,
+        )
+    )
+    db.session.commit()
+    return result.rowcount
 
 
 def _get_or_create(model, lookup: dict, values: dict, counts: dict, key: str):

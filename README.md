@@ -21,7 +21,7 @@ ddev start
 ```
 
 - App: https://juggertube.ddev.site (Frontend mit Hot Reload, `/api` → Flask mit Auto-Reload)
-- Mailpit: `ddev mailpit`
+- Mailpit: `ddev mailpit` (fängt alle Mails ab, z. B. Bestätigungs- und Reset-Mails)
 - Datenbank: `ddev mysql`
 
 Datenbank und CLI-Befehle (Migrationen laufen beim Start des Backends automatisch):
@@ -29,6 +29,7 @@ Datenbank und CLI-Befehle (Migrationen laufen beim Start des Backends automatisc
 ```bash
 ddev exec -s backend flask --app wsgi seed           # Beispieldaten (nur lokal/Staging)
 ddev exec -s backend flask --app wsgi create-admin   # ersten ADMIN anlegen
+ddev exec -s backend flask --app wsgi delete-unverified-accounts   # unbestätigte Accounts > 5 Tage löschen
 ddev exec -s backend flask --app wsgi db migrate -m "Beschreibung"   # neue Migration
 ```
 

@@ -19,6 +19,8 @@ services:
     environment:
       # Nur lokale Entwicklungswerte, keine echten Zugangsdaten
       SECRET_KEY: ddev-local-secret-key
+      APP_BASE_URL: https://juggertube.ddev.site
+      SESSION_COOKIE_SECURE: "true"
       DB_HOST: db
       DB_PORT: "3306"
       DB_NAME: db

@@ -80,3 +80,23 @@ def test_seed_accounts_match_example_file(runner):
         user = db.session.scalars(select(User).where(User.username == account["username"])).one()
         assert user.role.value == account["role"]
         assert check_password_hash(user.password_hash, account["password"])
+
+
+def test_delete_unverified_accounts_after_five_days(runner):
+    from datetime import timedelta
+
+    from app.models.base import utcnow
+
+    old_unverified = make_user(created_at=utcnow() - timedelta(days=5, minutes=1))
+    new_unverified = make_user(created_at=utcnow() - timedelta(days=4, hours=23))
+    old_verified = make_user(created_at=utcnow() - timedelta(days=30),
+                             email_verified_at=utcnow())
+    db.session.commit()
+    ids = (old_unverified.id, new_unverified.id, old_verified.id)
+
+    result = runner.invoke(args=["delete-unverified-accounts"])
+
+    assert result.exit_code == 0, result.output
+    db.session.expire_all()
+    remaining = set(db.session.scalars(select(User.id)).all())
+    assert remaining == {ids[1], ids[2]}  # endgültig gelöscht, kein Soft Delete
