@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { makeUser, mockFetch, renderApp } from '../test/utils'
 import App from '../App'
@@ -9,22 +9,29 @@ async function submit(login = 'anna', password = 'geheim-geheim') {
   await userEvent.click(screen.getByRole('button', { name: 'Anmelden' }))
 }
 
+// Seiten nach der Weiterleitung (Startseite, Konto) laden eigene Daten
+const AFTER_LOGIN = {
+  'GET /videos': { body: { items: [], page: 1, per_page: 20, total: 0, pages: 1 } },
+  'GET /channels/options': { body: { items: [] } },
+  'GET /account/videos?page=1': { body: { items: [], page: 1, per_page: 20, total: 0, pages: 1 } },
+}
+
 describe('LoginPage', () => {
   it('meldet an, übernimmt die Sprache des Users und springt zurück', async () => {
-    mockFetch({ 'POST /auth/login': { body: { user: makeUser({ language: 'en' }) } } })
+    mockFetch({ ...AFTER_LOGIN, 'POST /auth/login': { body: { user: makeUser({ language: 'en' }) } } })
     const { i18n } = renderApp(<App />, { route: '/login?next=%2Faccount' })
 
     await submit()
 
-    expect(await screen.findByTestId('location')).toHaveTextContent('/account')
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/account'))
     expect(i18n.language).toBe('en')
   })
 
   it('springt nicht auf fremde Adressen zurück', async () => {
-    mockFetch({ 'POST /auth/login': { body: { user: makeUser() } } })
+    mockFetch({ ...AFTER_LOGIN, 'POST /auth/login': { body: { user: makeUser() } } })
     renderApp(<App />, { route: '/login?next=%2F%2Fevil.example' })
     await submit()
-    expect(await screen.findByTestId('location')).toHaveTextContent(/^\/$/)
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(/^\/$/))
   })
 
   it('zeigt falsche Zugangsdaten an', async () => {

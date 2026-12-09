@@ -212,6 +212,15 @@ def seed_example_data(accounts: list[dict]) -> dict[str, int]:
         ("Lauftraining für Läufer", C.TRAINING, S.APPROVED, "Jugger Berlin", moderator,
          {"date_of_recording": date(2025, 9, 1)}),
         ("Jugger im Schnee", C.OTHER, S.DECLINED, "Jugger Videos", user, {}),
+        # nicht auf YouTube: Detailseite zeigt nur den Link
+        ("Turnierbericht Leipzig (Vimeo)", C.OTHER, S.APPROVED, "Jugger Videos", moderator,
+         {"video_link": "https://vimeo.com/123456789"}),
+    ]
+    # genug freigegebene Videos für mehrere Seiten auf der Startseite (20 pro Seite)
+    videos += [
+        (f"Trainingseinheit {n:02d}", C.TRAINING, S.APPROVED, "Jugger Berlin", moderator,
+         {"date_of_recording": date(2024, 1, 1) + timedelta(days=14 * n)} if n % 2 else {})
+        for n in range(1, 16)
     ]
     now = utcnow()
     for index, (name, category, status, channel, uploader, extra) in enumerate(videos, start=1):
@@ -224,7 +233,7 @@ def seed_example_data(accounts: list[dict]) -> dict[str, int]:
         reviewed = status is not S.PENDING
         _get_or_create(
             Video,
-            {"video_link": f"https://www.youtube.com/watch?v=beispiel{index:03d}"},
+            {"video_link": extra.pop("video_link", f"https://www.youtube.com/watch?v=beispiel{index:03d}")},
             {
                 "name": name,
                 "category": category,

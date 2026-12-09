@@ -14,7 +14,8 @@ export default function VideoEditPage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const location = useLocation()
-  const back = (location.state as { from?: string } | null)?.from ?? '/'
+  const from = (location.state as { from?: string } | null)?.from
+  const back = from ?? `/videos/${id}`
   const [video, setVideo] = useState<Video | null>(null)
   const [error, setError] = useState<ApiError | null>(null)
 
@@ -26,7 +27,8 @@ export default function VideoEditPage() {
     if (!video || !window.confirm(t('entities.deleteConfirm', { name: video.name }))) return
     try {
       await videosApi.remove(video.id)
-      navigate(back)
+      // die Detailseite des gelöschten Videos gibt es nicht mehr
+      navigate(from && !from.startsWith('/videos/') ? from : '/')
     } catch (e) {
       if (e instanceof ApiError) setError(e)
     }

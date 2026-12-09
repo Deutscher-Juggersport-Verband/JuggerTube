@@ -5,6 +5,8 @@ import Layout from './components/Layout'
 import AccountPage from './pages/AccountPage'
 import EntityFormPage from './pages/EntityFormPage'
 import EntityListPage from './pages/EntityListPage'
+import HomePage from './pages/HomePage'
+import VideoDetailPage from './pages/VideoDetailPage'
 import ReviewPage from './pages/ReviewPage'
 import SubmitVideoPage from './pages/SubmitVideoPage'
 import VideoEditPage from './pages/VideoEditPage'
@@ -17,8 +19,8 @@ import VerifyEmailPage from './pages/VerifyEmailPage'
 
 /** Alle Seiten aus seiten.md mit Zugriff; Platzhalter werden in späteren Meilensteinen gefüllt. */
 export const ROUTES: { path: string; access: Access; element: React.ReactNode }[] = [
-  { path: '/', access: 'all', element: <PlaceholderPage titleKey="pages.home" /> },
-  { path: '/videos/:id', access: 'all', element: <PlaceholderPage titleKey="pages.videoDetail" /> },
+  { path: '/', access: 'all', element: <HomePage /> },
+  { path: '/videos/:id', access: 'all', element: <VideoDetailPage /> },
   { path: '/submit', access: 'all', element: <SubmitVideoPage /> },
   { path: '/videos/:id/edit', access: 'moderator', element: <VideoEditPage /> },
   { path: '/pending', access: 'moderator', element: <ReviewPage key="pending" status="pending" /> },
