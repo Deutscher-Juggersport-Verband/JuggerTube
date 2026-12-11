@@ -115,6 +115,10 @@ docker compose exec backend flask --app wsgi seed
 
 Läuft ddev parallel, ist Port 8025 belegt: dann `MAILPIT_PORT=8027` setzen und Cypress mit `CYPRESS_MAILPIT_URL=http://localhost:8027` starten.
 
+## Deployment
+
+Produktion und Staging laufen auf einem Hetzner-Cloud-Server: Push auf `develop` deployt nach Staging, Push auf `main` nach Produktion, jeweils nur nach bestandenen Tests ([.github/workflows/deploy.yml](.github/workflows/deploy.yml)). Einrichtung, Proxy/HTTPS, ersten ADMIN anlegen, Backups und Cron-Jobs: [deploy/README.md](deploy/README.md).
+
 ## CI
 
 GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)) führt bei jedem Pull Request pytest (gegen MySQL 8.4), die Importer-Tests (pytest, inkl. Bau des Importer-Images), Vitest (inkl. TypeScript-Build) und Cypress (gegen den Docker-Compose-Stack) aus.

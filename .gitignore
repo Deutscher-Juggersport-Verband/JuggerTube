@@ -23,3 +23,6 @@ frontend/cypress/screenshots/
 
 # Uploads (Profilbilder)
 uploads/
+
+# Passwortdatei für Staging (Basic Auth), nur auf dem Server
+staging.htpasswd
