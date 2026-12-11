@@ -1,0 +1,41 @@
+# Gemeinsamer Proxy für Produktion und Staging: nimmt Port 80/443 an, HTTPS per Let's Encrypt,
+# HTTP Basic Auth für Staging, leitet je Subdomain an das nginx der Umgebung weiter.
+# Auf dem Server unter /srv/juggertube/proxy (Werte in .env, Vorlage env.example).
+name: juggertube-proxy
+
+services:
+  nginx:
+    image: nginx:1.28-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      PROD_DOMAIN: ${PROD_DOMAIN:?PROD_DOMAIN fehlt}
+      STAGING_DOMAIN: ${STAGING_DOMAIN:?STAGING_DOMAIN fehlt}
+    volumes:
+      - ./templates:/etc/nginx/templates:ro
+      - ./staging.htpasswd:/etc/nginx/staging.htpasswd:ro
+      - certs:/etc/letsencrypt:ro
+      - acme:/var/www/certbot:ro
+    # Erneuerte Zertifikate alle 6 Stunden laden
+    command: ["/bin/sh", "-c", "(while sleep 6h; do nginx -s reload; done) & exec /docker-entrypoint.sh nginx -g 'daemon off;'"]
+    networks: [proxy]
+
+  certbot:
+    image: certbot/certbot:v4.1.1
+    restart: unless-stopped
+    volumes:
+      - certs:/etc/letsencrypt
+      - acme:/var/www/certbot
+    # Erneuerung über das Webroot des laufenden nginx (Erstausstellung: issue-certs.sh)
+    entrypoint: ["/bin/sh", "-c", "trap exit TERM; while :; do certbot renew --quiet --webroot -w /var/www/certbot; sleep 12h & wait $${!}; done"]
+    networks: [proxy]
+
+volumes:
+  certs:
+  acme:
+
+networks:
+  proxy:
+    name: juggertube-proxy

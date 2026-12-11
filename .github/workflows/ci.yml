@@ -1,8 +1,13 @@
 name: CI
 
-# Alle Tests (Backend, Frontend, End-to-End) bei jedem Pull Request
+# Alle Tests (Backend, Importer, Frontend, End-to-End) bei jedem Pull Request;
+# außerdem vor jedem Deployment (deploy.yml ruft diesen Workflow auf).
 on:
   pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
 
 jobs:
   backend:

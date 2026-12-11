@@ -1,0 +1,97 @@
+# Eine Umgebung (Produktion oder Staging) auf dem Server. Images aus der GitHub Container
+# Registry, gebaut und getestet von GitHub Actions (.github/workflows/deploy.yml).
+# Aufruf nicht direkt, sondern über deploy/jt.sh <production|staging> …
+#
+# Werte: .env der Umgebung (Vorlage deploy/env.server.example) und image.env (IMAGE_TAG,
+# schreibt deploy.sh). Das nginx dieser Umgebung ist nur über das Netz des Proxys erreichbar.
+name: juggertube-${DEPLOY_ENV:?DEPLOY_ENV fehlt}
+
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  backend:
+    image: ${IMAGE_PREFIX:?IMAGE_PREFIX fehlt}/backend:${IMAGE_TAG:?IMAGE_TAG fehlt}
+    # Ein Prozess mit Threads: Die Zähler der Ratenbegrenzung liegen im Speicher des Prozesses (api.md)
+    command: sh -c "flask --app wsgi db upgrade && gunicorn --bind 0.0.0.0:5000 --workers 1 --threads 8 wsgi:app"
+    restart: unless-stopped
+    environment:
+      SECRET_KEY: ${SECRET_KEY}
+      APP_BASE_URL: ${APP_BASE_URL}
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-true}
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      MAIL_SERVER: ${MAIL_SERVER}
+      MAIL_PORT: ${MAIL_PORT}
+      MAIL_USERNAME: ${MAIL_USERNAME}
+      MAIL_PASSWORD: ${MAIL_PASSWORD}
+      MAIL_USE_TLS: ${MAIL_USE_TLS}
+      MAIL_DEFAULT_SENDER: ${MAIL_DEFAULT_SENDER}
+      UPLOAD_FOLDER: /uploads
+      RATE_LIMIT_ENABLED: "true"
+      # Proxy (deploy/proxy) + nginx dieser Umgebung
+      PROXY_COUNT: "2"
+    volumes:
+      - uploads:/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/api/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  nginx:
+    image: ${IMAGE_PREFIX}/nginx:${IMAGE_TAG}
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    networks:
+      default:
+      proxy:
+        # Ziel des Proxys: production-app bzw. staging-app
+        aliases: ["${DEPLOY_ENV}-app"]
+
+  # YouTube-Importer (importer.md); nur per Cron: jt.sh production run --rm importer …
+  importer:
+    image: ${IMAGE_PREFIX}/importer:${IMAGE_TAG}
+    profiles: ["importer"]
+    environment:
+      JT_API_URL: http://backend:5000/api
+      JT_API_KEY: ${JT_API_KEY:-}
+      YOUTUBE_CHANNEL_IDS: ${YOUTUBE_CHANNEL_IDS:-}
+      YOUTUBE_API_KEY: ${YOUTUBE_API_KEY:-}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+
+volumes:
+  db-data:
+  uploads:
+
+networks:
+  proxy:
+    name: juggertube-proxy
+    external: true
