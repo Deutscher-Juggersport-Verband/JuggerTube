@@ -4,7 +4,9 @@ import RequireRole from './auth/RequireRole'
 import Layout from './components/Layout'
 import AccountPage from './pages/AccountPage'
 import EntityFormPage from './pages/EntityFormPage'
+import DeletedPage from './pages/DeletedPage'
 import EntityListPage from './pages/EntityListPage'
+import UsersPage from './pages/UsersPage'
 import HomePage from './pages/HomePage'
 import VideoDetailPage from './pages/VideoDetailPage'
 import ReviewPage from './pages/ReviewPage'
@@ -12,7 +14,6 @@ import SubmitVideoPage from './pages/SubmitVideoPage'
 import VideoEditPage from './pages/VideoEditPage'
 import LoginPage from './pages/LoginPage'
 import NotFoundPage from './pages/NotFoundPage'
-import PlaceholderPage from './pages/PlaceholderPage'
 import RegisterPage from './pages/RegisterPage'
 import ResetPasswordPage from './pages/ResetPasswordPage'
 import VerifyEmailPage from './pages/VerifyEmailPage'
@@ -34,8 +35,8 @@ export const ROUTES: { path: string; access: Access; element: React.ReactNode }[
   { path: '/channels', access: 'moderator', element: <EntityListPage key="channels" kind="channels" /> },
   { path: '/channels/new', access: 'moderator', element: <EntityFormPage kind="channels" /> },
   { path: '/channels/:id/edit', access: 'moderator', element: <EntityFormPage kind="channels" /> },
-  { path: '/admin/users', access: 'admin', element: <PlaceholderPage titleKey="pages.users" /> },
-  { path: '/admin/deleted', access: 'admin', element: <PlaceholderPage titleKey="pages.deleted" /> },
+  { path: '/admin/users', access: 'admin', element: <UsersPage /> },
+  { path: '/admin/deleted', access: 'admin', element: <DeletedPage /> },
   { path: '/register', access: 'guest', element: <RegisterPage /> },
   { path: '/login', access: 'guest', element: <LoginPage /> },
   { path: '/reset-password', access: 'guest', element: <ResetPasswordPage /> },

@@ -55,6 +55,22 @@ Listenseiten für Turniere, Teams und Kanäle gibt es vorerst nur für MODERATOR
 - In beiden Übersichten gibt es pro Video den Link „Bearbeiten“; Löschen ist auf der Bearbeiten-Seite möglich. Ab der Videodetailseite (Meilenstein 6) zusätzlich dort.
 - Beim Freigeben/Ablehnen werden `reviewed_by_id` und `reviewed_at` gesetzt (siehe [datenmodell.md](datenmodell.md)).
 
+## Admin: Nutzerverwaltung
+
+- Zugriff: ADMIN.
+- Inhalt: alle nicht gelöschten Nutzerkonten, auch unbestätigte (gekennzeichnet). Gelöschte Konten stehen nur unter „Gelöschte Einträge“.
+- Spalten: `username`, `email`, `name`, Rolle, registriert am (`created_at`); sortiert nach `username` aufsteigend.
+- Rolle pro Konto änderbar; Regeln siehe [rollen-und-rechte.md](rollen-und-rechte.md).
+- Keine Suche (vorerst). Paginierung: 20 pro Seite, Seite in der URL.
+
+## Admin: Gelöschte Einträge
+
+- Zugriff: ADMIN.
+- Ein Tab pro Art: Turniere, Teams, Kanäle, Videos, Nutzerkonten. Tab und Seite stehen in der URL.
+- Sortierung: zuletzt geändert (= gelöscht) zuerst.
+- Pro Eintrag „Wiederherstellen“. Eindeutigkeitsprüfung und Ablehnung bei Konflikt siehe [datenmodell.md](datenmodell.md).
+- Ein Video wird auch dann wiederhergestellt, wenn sein Kanal, Team oder Turnier gelöscht ist; die Verweise und der Status bleiben unverändert.
+
 ## Startseite
 
 ### Suche und Filter

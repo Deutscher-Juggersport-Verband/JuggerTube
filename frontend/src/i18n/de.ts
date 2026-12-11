@@ -47,7 +47,6 @@ const de = {
     close: 'Schließen',
     save: 'Speichern',
     saved: 'Gespeichert.',
-    comingSoon: 'Diese Seite ist noch in Arbeit.',
     toHome: 'Zur Startseite',
     forbiddenText: 'Du hast keine Berechtigung für diese Seite.',
     notFoundText: 'Diese Seite gibt es nicht.',
@@ -234,6 +233,29 @@ const de = {
     internal: 'Intern',
     reviewedBy: 'Geprüft von',
     createdAt: 'Eingetragen am',
+  },
+  admin: {
+    users: {
+      role: 'Rolle',
+      roleOf: 'Rolle von {{name}}',
+      registered: 'Registriert am',
+      unverified: 'unbestätigt',
+      you: 'du',
+      changed: '{{name}} hat jetzt die Rolle {{role}}.',
+      selfConfirm: 'Willst du dir die Admin-Rolle wirklich selbst entziehen? Du verlierst damit den Zugriff auf die Administration.',
+      errors: {
+        admin_protected: 'Einem anderen Admin kann die Rolle nicht entzogen werden.',
+        last_admin: 'Es muss immer mindestens einen Admin geben. Ernenne zuerst einen weiteren Admin.',
+      },
+    },
+    deleted: {
+      tabs: { videos: 'Videos', tournaments: 'Turniere', teams: 'Teams', channels: 'Kanäle', users: 'Nutzerkonten' },
+      restore: 'Wiederherstellen',
+      restored: '„{{name}}“ wurde wiederhergestellt.',
+      conflict: '„{{name}}“ kann nicht wiederhergestellt werden: {{fields}} ist bereits bei einem anderen Eintrag vergeben.',
+      uniqueFields: { name: 'Name', start_date: 'Beginn', channel_link: 'Link zum Kanal', video_link: 'Link zum Video' },
+      empty: 'Keine gelöschten Einträge.',
+    },
   },
   enums: {
     category: {
