@@ -40,6 +40,24 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: pytest
 
+  importers:
+    name: Importer (pytest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: importers
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: importers/requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - run: pytest
+      # Das Image muss sich bauen lassen (Aufruf per Cron in Meilenstein 10)
+      - run: docker build -t juggertube-importer .
+
   frontend:
     name: Frontend (Vitest)
     runs-on: ubuntu-latest

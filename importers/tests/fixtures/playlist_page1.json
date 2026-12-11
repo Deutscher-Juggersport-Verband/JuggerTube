@@ -1,0 +1,22 @@
+{
+  "kind": "youtube#playlistItemListResponse",
+  "nextPageToken": "SEITE2",
+  "items": [
+    {
+      "snippet": {
+        "publishedAt": "2026-06-02T09:00:00Z",
+        "title": "Nexus gegen Anima Equorum | Gussis Rauferei 2026 [Jugger]",
+        "resourceId": {"kind": "youtube#video", "videoId": "vidNexus01"}
+      },
+      "contentDetails": {"videoId": "vidNexus01", "videoPublishedAt": "2026-05-31T23:30:00Z"}
+    },
+    {
+      "snippet": {
+        "publishedAt": "2026-06-20T10:00:00Z",
+        "title": "HALBFINALE Eclipse gegen Rigor Mortis | 27. Deutsche Meisterschaft 2026 [Jugger]",
+        "resourceId": {"kind": "youtube#video", "videoId": "vidEclipse1"}
+      },
+      "contentDetails": {"videoId": "vidEclipse1", "videoPublishedAt": "2026-06-20T10:00:00+02:00"}
+    }
+  ]
+}

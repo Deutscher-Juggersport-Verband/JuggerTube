@@ -59,8 +59,8 @@ def change_role(user_id: int):
 # --- Gelöschte Einträge -----------------------------------------------------------
 
 DELETED = {
-    "tournaments": (Tournament, tournament_json),
-    "teams": (Team, team_json),
+    "tournaments": (Tournament, lambda t: tournament_json(t, aliases=True)),
+    "teams": (Team, lambda t: team_json(t, aliases=True)),
     "channels": (Channel, channel_json),
     "videos": (Video, lambda v: video_json(v, internal=True)),
     "users": (User, admin_user_json),

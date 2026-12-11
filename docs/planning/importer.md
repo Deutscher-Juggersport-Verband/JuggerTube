@@ -147,6 +147,16 @@ Vor jedem Vergleich werden beide Seiten gleich normalisiert:
 
 Alle Variablen kommen in `.env.example` (ohne echte Werte).
 
+## Festlegungen bei der Umsetzung (Meilenstein 9)
+
+- Präfixe und Trenner (`gegen`, `vs`, `vs.`) werden wie oben geschrieben erkannt (Groß-/Kleinschreibung genau so). `[Jugger]` muss am Ende stehen, das Jahr direkt davor; sonst `title_format` (z. B. „Qualifikation Süd 2026 Lauffen [Jugger]“).
+- Upload-Datum bei `youtube_history`: `contentDetails.videoPublishedAt` (Veröffentlichung des Videos), nicht das Datum der Aufnahme in die Playlist.
+- Kann `youtube_history` einen Kanal nicht anlegen, steht der Kanal mit dem Grund ebenfalls in der Fehlerliste.
+- Ratenbegrenzung: Bei HTTP 429 wartet das Skript so lange wie `Retry-After` angibt und versucht es bis zu fünfmal erneut; danach Abbruch.
+- Bricht ein Lauf ab, enthält die Telegram-Nachricht „ABBRUCH“, den Grund und die Zahlen bis dahin. Exit-Code 1, bei fehlender Konfiguration 2; scheitert der Telegram-Versand, ebenfalls 1.
+- Die Nachricht ist deutsch, Zeitpunkt in UTC.
+- Ausführung über den Compose-Service `importer` (Profil `importer`, startet nicht mit `docker compose up`); Standard für `JT_API_URL` im Compose-Netz: `http://backend:5000/api`.
+
 ## Tests
 
 - pytest im Ordner `importers/`, läuft in der CI mit.

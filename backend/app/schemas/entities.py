@@ -1,11 +1,33 @@
 from datetime import date
 
-from pydantic import ValidationInfo, field_validator
+from pydantic import ValidationInfo, field_validator, model_validator
 
-from .common import InputModel, Name, Url
+from .common import Alias, InputModel, Name, Url
 
 
-class TournamentInput(InputModel):
+class AliasesMixin(InputModel):
+    """Aliase (datenmodell.md): Duplikate und ein Alias gleich dem eigenen Namen werden entfernt."""
+
+    aliases: list[Alias] = []
+
+    @field_validator("aliases", mode="before")
+    @classmethod
+    def none_is_empty(cls, value):
+        return [] if value is None else value
+
+    @model_validator(mode="after")
+    def clean_aliases(self):
+        seen: set[str] = set()
+        cleaned = []
+        for alias in self.aliases:
+            if alias != self.name and alias not in seen:
+                seen.add(alias)
+                cleaned.append(alias)
+        self.aliases = cleaned
+        return self
+
+
+class TournamentInput(AliasesMixin):
     name: Name
     city: Name
     start_date: date
@@ -21,7 +43,7 @@ class TournamentInput(InputModel):
         return value
 
 
-class TeamInput(InputModel):
+class TeamInput(AliasesMixin):
     name: Name
     city: Name | None = None
 

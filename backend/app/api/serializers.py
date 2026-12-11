@@ -51,8 +51,9 @@ def datetime_json(value) -> str | None:
     return value.isoformat() + "Z" if value else None
 
 
-def tournament_json(t) -> dict:
-    return {
+def tournament_json(t, aliases: bool = False) -> dict:
+    """aliases: nur für Auswahllisten und Verwaltung, nicht in öffentlichen Videodaten."""
+    data = {
         "id": t.id,
         "name": t.name,
         "city": t.city,
@@ -61,10 +62,16 @@ def tournament_json(t) -> dict:
         "jtr_link": t.jtr_link,
         "is_deleted": t.is_deleted,
     }
+    if aliases:
+        data["aliases"] = list(t.aliases or [])
+    return data
 
 
-def team_json(t) -> dict:
-    return {"id": t.id, "name": t.name, "city": t.city, "is_deleted": t.is_deleted}
+def team_json(t, aliases: bool = False) -> dict:
+    data = {"id": t.id, "name": t.name, "city": t.city, "is_deleted": t.is_deleted}
+    if aliases:
+        data["aliases"] = list(t.aliases or [])
+    return data
 
 
 def channel_json(c) -> dict:

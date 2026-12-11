@@ -205,15 +205,16 @@ def seed_example_data(accounts: list[dict]) -> dict[str, int]:
                 ))
                 counts["api_keys"] += 1
 
+    # Aliase (datenmodell.md) für die Zuordnung durch die YouTube-Importer
     teams = {
-        name: _get_or_create(Team, {"name": name}, {"city": city}, counts, "teams")
-        for name, city in [
-            ("Rigor Mortis", "Berlin"),
-            ("Pink Pain", "Hamburg"),
-            ("Leipziger Nachtwache", "Leipzig"),
-            ("Falco Jugger", "Köln"),
-            ("Zonenkinder", "Halle"),
-            ("Jugger Mainz", None),
+        name: _get_or_create(Team, {"name": name}, {"city": city, "aliases": aliases}, counts, "teams")
+        for name, city, aliases in [
+            ("Rigor Mortis", "Berlin", ["Rigor"]),
+            ("Pink Pain", "Hamburg", []),
+            ("Leipziger Nachtwache", "Leipzig", ["Nachtwache", "LNW"]),
+            ("Falco Jugger", "Köln", ["Falco"]),
+            ("Zonenkinder", "Halle", []),
+            ("Jugger Mainz", None, []),
         ]
     }
 
@@ -221,15 +222,16 @@ def seed_example_data(accounts: list[dict]) -> dict[str, int]:
         name: _get_or_create(
             Tournament,
             {"name": name, "start_date": start},
-            {"city": city, "end_date": start + timedelta(days=days), "jtr_link": link},
+            {"city": city, "end_date": start + timedelta(days=days), "jtr_link": link,
+             "aliases": aliases},
             counts,
             "tournaments",
         )
-        for name, city, start, days, link in [
+        for name, city, start, days, link, aliases in [
             ("Deutsche Meisterschaft", "Berlin", date(2025, 6, 14), 1,
-             "https://turniere.jugger.org/tournament.php?id=1"),
-            ("Bembelcup", "Frankfurt", date(2025, 4, 5), 1, None),
-            ("Leipziger Winterturnier", "Leipzig", date(2026, 1, 17), 0, None),
+             "https://turniere.jugger.org/tournament.php?id=1", ["DM", "26. Deutsche Meisterschaft"]),
+            ("Bembelcup", "Frankfurt", date(2025, 4, 5), 1, None, []),
+            ("Leipziger Winterturnier", "Leipzig", date(2026, 1, 17), 0, None, ["Winterturnier"]),
         ]
     }
 

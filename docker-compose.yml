@@ -51,6 +51,20 @@ services:
       timeout: 5s
       retries: 30
 
+  # YouTube-Importer (docs/planning/importer.md): startet nicht mit "up", nur per
+  #   docker compose run --rm importer python -m importers.youtube_feed
+  # Greift nur über die API zu (JT_API_URL), nicht auf die Datenbank.
+  importer:
+    build: ./importers
+    profiles: ["importer"]
+    environment:
+      JT_API_URL: ${JT_API_URL:-http://backend:5000/api}
+      JT_API_KEY: ${JT_API_KEY:-}
+      YOUTUBE_CHANNEL_IDS: ${YOUTUBE_CHANNEL_IDS:-}
+      YOUTUBE_API_KEY: ${YOUTUBE_API_KEY:-}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+
   nginx:
     build:
       context: .
