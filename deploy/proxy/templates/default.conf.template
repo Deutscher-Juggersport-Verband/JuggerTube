@@ -1,0 +1,67 @@
+# Vorlage; das nginx-Image ersetzt ${PROD_DOMAIN} und ${STAGING_DOMAIN} beim Start.
+
+# Docker-DNS, damit nginx auch startet, wenn eine Umgebung (noch) nicht läuft
+resolver 127.0.0.11 valid=10s ipv6=off;
+
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    ""      close;
+}
+
+# HTTP: nur Let's-Encrypt-Prüfung, sonst Weiterleitung auf HTTPS
+server {
+    listen 80 default_server;
+    server_name _;
+
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+# Unbekannte Hostnamen über HTTPS abweisen
+server {
+    listen 443 ssl default_server;
+    server_name _;
+    ssl_reject_handshake on;
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name ${PROD_DOMAIN};
+
+    ssl_certificate     /etc/letsencrypt/live/${PROD_DOMAIN}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${PROD_DOMAIN}/privkey.pem;
+    include /etc/nginx/templates/tls.inc;
+
+    location / {
+        set $upstream http://production-app;
+        proxy_pass $upstream;
+        include /etc/nginx/templates/proxy.inc;
+    }
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name ${STAGING_DOMAIN};
+
+    ssl_certificate     /etc/letsencrypt/live/${STAGING_DOMAIN}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${STAGING_DOMAIN}/privkey.pem;
+    include /etc/nginx/templates/tls.inc;
+
+    # Staging ist durch ein Passwort geschützt (architektur.md)
+    auth_basic "Juggertube Staging";
+    auth_basic_user_file /etc/nginx/staging.htpasswd;
+    add_header X-Robots-Tag "noindex, nofollow" always;
+
+    location / {
+        set $upstream http://staging-app;
+        proxy_pass $upstream;
+        include /etc/nginx/templates/proxy.inc;
+    }
+}

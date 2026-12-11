@@ -170,10 +170,12 @@ const de = {
     backToList: 'Zurück zur Liste',
   },
   entityFields: {
-    tournaments: { name: 'Name', city: 'Stadt', start_date: 'Beginn', end_date: 'Ende', jtr_link: 'Link (jugger.org / JTR)' },
-    teams: { name: 'Name', city: 'Stadt' },
+    tournaments: { name: 'Name', city: 'Stadt', start_date: 'Beginn', end_date: 'Ende', jtr_link: 'Link (jugger.org / JTR)', aliases: 'Aliase' },
+    teams: { name: 'Name', city: 'Stadt', aliases: 'Aliase' },
     channels: { name: 'Name', channel_link: 'Link zum Kanal' },
   },
+  entityHints: { aliases: 'Weitere Schreibweisen des Namens, eine pro Zeile. Werden nicht öffentlich angezeigt; die YouTube-Importer ordnen Videotitel damit zu.' },
+  entityForm: { line: 'Zeile {{line}}' },
   videoFields: {
     name: 'Titel',
     category: 'Kategorie',

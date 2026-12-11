@@ -36,6 +36,13 @@ ddev exec -s backend flask --app wsgi db migrate -m "Beschreibung"   # neue Migr
 Zugangsdaten der Beispiel-Accounts: [backend/seed/accounts.example.json](backend/seed/accounts.example.json).
 Dort stehen auch Beispiel-API-Keys für Moderator und Admin (nur lokal/Staging; der Key des Admins gibt Importe direkt frei).
 
+Einmaliger Import der Excel-Liste aller Juggervideos (Blätter `DATA-Channels`, `DATA-Teams`, `Output-Tournaments`, `DATA-Videos`; Regeln in [backend/app/excel_import.py](backend/app/excel_import.py)). Die Datei muss im Container liegen, z. B. in `backend/`. Bereits vorhandene Einträge werden übersprungen, fehlerhafte Zeilen mit Blatt, Zeile und Grund ausgegeben:
+
+```bash
+ddev exec -s backend flask --app wsgi import-excel liste.xlsx --dry-run              # nur prüfen
+ddev exec -s backend flask --app wsgi import-excel liste.xlsx --report fehler.json   # importieren, Fehlerliste als JSON
+```
+
 ## API
 
 - Dokumentation (Swagger): `/api/docs/swagger/`, Spezifikation unter `/api/docs/openapi.json`.
@@ -63,6 +70,33 @@ Cypress läuft auf dem Host gegen die laufende App. Die Tests brauchen die Beisp
 cd frontend && npm ci && CYPRESS_BASE_URL=https://juggertube.ddev.site CYPRESS_MAILPIT_URL=http://juggertube.ddev.site:8025 npx cypress run
 ```
 
+## YouTube-Importer
+
+Eigener Ordner [importers/](importers/) mit eigenem Docker-Image. Die Skripte importieren Match-Videos der YouTube-Kanäle aus `YOUTUBE_CHANNEL_IDS`, ordnen Teams und Turnier über den Videotitel zu (Name oder Aliase, Turnier zusätzlich über das Jahr) und schicken nach jedem Lauf die Fehlerliste an Telegram. Regeln: [docs/planning/importer.md](docs/planning/importer.md).
+
+- `youtube_history`: einmalig, alle bisherigen Videos über die YouTube Data API; legt die Kanäle an.
+- `youtube_feed`: neue Videos aus den RSS-Feeds (für den täglichen Cron-Job).
+
+Zugriff nur über die API (`JT_API_URL`) mit dem Key einer MODERATOR-/ADMIN-Person **ohne** `auto_approve` (`JT_API_KEY`); importierte Videos landen in der Pending-Übersicht. Alle Variablen stehen in [.env.example](.env.example).
+
+```bash
+docker compose run --rm importer python -m importers.youtube_feed
+docker compose run --rm importer python -m importers.youtube_history
+```
+
+Lokal gegen ddev, z. B. mit dem Beispiel-Key des Moderators (Telegram-Bot und Chat sind Pflicht):
+
+```bash
+docker build -t juggertube-importer importers
+docker run --rm --network ddev-juggertube_default -e JT_API_URL=http://backend:5000/api -e JT_API_KEY=jt_beispiel-moderator-api-key -e YOUTUBE_CHANNEL_IDS=UC1EXd2J8aqwiKC64yvIMKGQ -e TELEGRAM_BOT_TOKEN=… -e TELEGRAM_CHAT_ID=… juggertube-importer python -m importers.youtube_feed
+```
+
+Tests (Python 3.12):
+
+```bash
+cd importers && pip install -r requirements-dev.txt && pytest
+```
+
 ## Docker Compose (produktionsnah)
 
 ```bash
@@ -81,6 +115,10 @@ docker compose exec backend flask --app wsgi seed
 
 Läuft ddev parallel, ist Port 8025 belegt: dann `MAILPIT_PORT=8027` setzen und Cypress mit `CYPRESS_MAILPIT_URL=http://localhost:8027` starten.
 
+## Deployment
+
+Produktion und Staging laufen auf einem Hetzner-Cloud-Server: Push auf `develop` deployt nach Staging, Push auf `main` nach Produktion, jeweils nur nach bestandenen Tests ([.github/workflows/deploy.yml](.github/workflows/deploy.yml)). Einrichtung, Proxy/HTTPS, ersten ADMIN anlegen, Backups und Cron-Jobs: [deploy/README.md](deploy/README.md).
+
 ## CI
 
-GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)) führt bei jedem Pull Request pytest (gegen MySQL 8.4), Vitest (inkl. TypeScript-Build) und Cypress (gegen den Docker-Compose-Stack) aus.
+GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)) führt bei jedem Pull Request pytest (gegen MySQL 8.4), die Importer-Tests (pytest, inkl. Bau des Importer-Images), Vitest (inkl. TypeScript-Build) und Cypress (gegen den Docker-Compose-Stack) aus.

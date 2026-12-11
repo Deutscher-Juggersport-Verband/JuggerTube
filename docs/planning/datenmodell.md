@@ -34,6 +34,7 @@ Legende: **P** = Pflicht, **O** = optional, **B** = bedingt Pflicht (siehe Valid
 | start_date | date | P | |
 | end_date | date | P | `end_date >= start_date` |
 | jtr_link | url | O | Link zum Turnier auf jugger.org / JTR |
+| aliases | Liste von strings | O | weitere Schreibweisen des Namens, ohne Jahr (siehe [Aliase](#aliase)) |
 
 Eindeutigkeit: `name` + `start_date` (siehe [Eindeutigkeit](#eindeutigkeit))
 
@@ -43,8 +44,19 @@ Eindeutigkeit: `name` + `start_date` (siehe [Eindeutigkeit](#eindeutigkeit))
 |---|---|---|---|
 | name | string | P | |
 | city | string | O | |
+| aliases | Liste von strings | O | weitere Schreibweisen des Namens (siehe [Aliase](#aliase)) |
 
 Eindeutigkeit: nur `name` muss eindeutig sein (siehe [Eindeutigkeit](#eindeutigkeit))
+
+## Aliase
+
+Gilt für `Tournament.aliases` und `Team.aliases`. Zweck: Zuordnung von Videotiteln durch die Importer ([importer.md](importer.md)).
+
+- Standard: leere Liste. Speicherung als JSON-Spalte.
+- Jeder Alias: nicht leer (nach Entfernen von Leerzeichen außen), höchstens so lang wie `name`.
+- Doppelte Aliase im selben Eintrag und ein Alias gleich dem eigenen `name` werden beim Speichern entfernt, kein Fehler.
+- Keine Eindeutigkeitsprüfung über mehrere Einträge hinweg: Gleiche Aliase bei verschiedenen Teams/Turnieren sind erlaubt; die Importer melden solche Treffer als mehrdeutig.
+- Aliase werden nicht öffentlich angezeigt und nicht von der Suche auf der Startseite berücksichtigt.
 
 ## Channel
 

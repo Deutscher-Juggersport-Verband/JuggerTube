@@ -30,6 +30,26 @@ describe('Listenseiten Turniere, Teams, Kanäle', () => {
     cy.contains('.invalid-feedback', 'Ist bereits vergeben.')
   })
 
+  it('pflegt Aliase eines Teams, eine pro Zeile, ohne sie in der Liste zu zeigen', () => {
+    const team = `Cypress-Team ${Date.now()}`
+    cy.visit('/teams/new')
+    cy.get('#field-teams-name').type(team)
+    cy.get('#field-teams-aliases').type(`CT{enter}  {enter}Cypress Team{enter}CT`)
+    cy.contains('button', 'Speichern').click()
+
+    cy.location('pathname').should('eq', '/teams')
+    cy.contains('tr', team).should('not.contain', 'Cypress Team')
+    cy.contains('tr', team).contains('a', 'Bearbeiten').click()
+    // Leerzeilen und doppelte Aliase sind beim Speichern entfernt
+    cy.get('#field-teams-aliases').should('have.value', 'CT\nCypress Team')
+  })
+
+  it('zeigt die Aliase der Beispieldaten im Turnierformular', () => {
+    cy.visit('/tournaments')
+    cy.contains('tr', 'Leipziger Winterturnier').contains('a', 'Bearbeiten').click()
+    cy.get('#field-tournaments-aliases').should('have.value', 'Winterturnier')
+  })
+
   it('sortiert Turniere nach Beginn absteigend', () => {
     cy.visit('/tournaments')
     cy.get('tbody tr').first().should('contain', 'Leipziger Winterturnier')

@@ -1,5 +1,6 @@
 """Turniere, Teams, Kanäle: Listen (Verwaltung), Auswahl, Anlegen, Bearbeiten, Soft Delete."""
 
+from functools import partial
 from dataclasses import dataclass
 from typing import Callable
 
@@ -29,9 +30,9 @@ class EntityConfig:
 
 
 ENTITIES = [
-    EntityConfig("tournaments", Tournament, TournamentInput, tournament_json,
+    EntityConfig("tournaments", Tournament, TournamentInput, partial(tournament_json, aliases=True),
                  lambda: [Tournament.start_date.desc(), Tournament.name]),
-    EntityConfig("teams", Team, TeamInput, team_json, lambda: [Team.name]),
+    EntityConfig("teams", Team, TeamInput, partial(team_json, aliases=True), lambda: [Team.name]),
     EntityConfig("channels", Channel, ChannelInput, channel_json, lambda: [Channel.name]),
 ]
 

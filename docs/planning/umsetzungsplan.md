@@ -10,7 +10,7 @@ Reihenfolge und Abnahmekriterien für den AI-Agent, der Juggertube umsetzt. Inha
 - Nichts umsetzen, was nicht in der Planung steht; nichts weglassen, was dort steht. Bei Unklarheiten oder Widersprüchen nachfragen statt annehmen.
 - Ein Branch und ein Pull Request pro Meilenstein. Die Nutzerin / der Nutzer prüft und merged selbst.
 - Nach Abschluss eines Meilensteins ohne Wartezeit mit dem nächsten weitermachen. Der neue Branch baut auf dem Branch des vorherigen Meilensteins auf, solange dieser noch nicht gemerged ist. Die Pull Requests sind dadurch gestapelt und werden der Reihe nach gemerged.
-- Zuerst wird alles lokal (ddev) gebaut. Das erste Deployment (Staging, Produktion) erfolgt erst in Meilenstein 9, wenn alles lokal läuft.
+- Zuerst wird alles lokal (ddev) gebaut. Das erste Deployment (Staging, Produktion) erfolgt erst in Meilenstein 10, wenn alles lokal läuft.
 
 ## Definition of Done (für jeden Meilenstein)
 
@@ -101,12 +101,26 @@ Referenz: [api.md](api.md)
 - [ ] Ratenbegrenzung (HTTP 429): 60/min pro Key; 30/min pro IP für schreibende Requests ohne Key und ohne Session; lesende Requests ohne Key und Requests mit Session unbegrenzt
 - [ ] OpenAPI-/Swagger-Dokumentation
 
-### 9. Deployment und Betrieb
-Referenz: [architektur.md](architektur.md)
+### 9. Aliase und YouTube-Importer
+Referenz: [importer.md](importer.md), [datenmodell.md](datenmodell.md) (Aliase), [api.md](api.md), [seiten.md](seiten.md)
+- [ ] `aliases` für Tournament und Team: Modell, Migration, Validierung, Import, Auswahl-Endpunkte (`/options`)
+- [ ] Formulare für Turnier und Team um das Feld „Aliase“ ergänzen
+- [ ] Ordner `importers/` mit eigenem Docker-Image, Konfiguration über Umgebungsvariablen (in `.env.example`)
+- [ ] Endpunkt `GET /api/videos/links` (MODERATOR/ADMIN); Importer überspringen vorhandene Videos vor der Zuordnung
+- [ ] Titel auswerten, Normalisierung, Zuordnung von Teams und Turnier über Name/Aliase und Jahr
+- [ ] Import über `POST /api/import` (Status `PENDING`, `game_system` = `sets`), Pakete zu höchstens 500 Einträgen, Ratenbegrenzung beachten
+- [ ] Skript `youtube_history`: einmaliger Import aller Videos über die YouTube Data API, legt die Kanäle an
+- [ ] Skript `youtube_feed`: neue Videos über den RSS-Feed (für Cron)
+- [ ] Telegram-Nachricht bei jedem Lauf (auch ohne Fehler) mit vollständiger Fehlerliste, Aufteilung langer Nachrichten, Abbruch ebenfalls melden
+- [ ] Tests der Importer in der CI
+- [ ] Beispieldaten: Aliase bei einigen Teams und Turnieren
+
+### 10. Deployment und Betrieb
+Referenz: [architektur.md](architektur.md), [importer.md](importer.md) (Cron)
 - [ ] Hetzner Cloud-Server mit Docker Compose, nginx, Let's Encrypt
 - [ ] Staging (eigene Subdomain, eigene DB, HTTP Basic Auth) und Produktion
 - [ ] GitHub Actions: Push auf `develop` → Staging, Push auf `main` → Produktion; kein Deployment bei fehlschlagenden Tests
-- [ ] Cron-Jobs: unbestätigte Accounts löschen (täglich), Backup (wöchentlich)
+- [ ] Cron-Jobs: unbestätigte Accounts löschen (täglich), Backup (wöchentlich), YouTube-Importer `youtube_feed` (täglich)
 - [ ] Backups auf Hetzner Storage Box, Aufbewahrung 2 Monate
 - [ ] SMTP-Postfach des Hosters angebunden
 - [ ] Ersten ADMIN auf Produktion anlegen (Anleitung)

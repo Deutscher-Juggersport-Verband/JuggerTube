@@ -9,7 +9,7 @@ Du setzt die Webapp "Juggertube" (Verwaltung und Darstellung von Juggervideos) u
 
 Vorgehen:
 
-1. Lies zuerst alle Planungsdateien vollständig: README.md, umsetzungsplan.md, datenmodell.md, rollen-und-rechte.md, user-accounts.md, seiten.md, api.md, architektur.md. Die Dateien funktionale-anforderungen.md und tech-stack.md sind veraltete Rohnotizen – bei Abweichungen gelten die anderen Dateien.
+1. Lies zuerst alle Planungsdateien vollständig: README.md, umsetzungsplan.md, datenmodell.md, rollen-und-rechte.md, user-accounts.md, seiten.md, api.md, architektur.md, importer.md. Die Dateien funktionale-anforderungen.md und tech-stack.md sind veraltete Rohnotizen – bei Abweichungen gelten die anderen Dateien.
 
 2. Bevor du Code schreibst: Liste alle Unklarheiten und Widersprüche auf, die du in der Planung findest, und frag mich. Triff keine Annahmen. Erst nach meinen Antworten beginnst du.
 
@@ -19,7 +19,7 @@ Vorgehen:
    - nach einem Meilenstein ohne Warten mit dem nächsten weitermachen
    - nichts umsetzen, was nicht in der Planung steht, und nichts weglassen, was dort steht
    - Tests (pytest, Vitest, Cypress) gehören zu jedem Meilenstein; der Meilenstein ist erst fertig, wenn die CI grün ist
-   - alles läuft zuerst lokal mit ddev; kein Deployment vor Meilenstein 9
+   - alles läuft zuerst lokal mit ddev; kein Deployment vor Meilenstein 10
 
 4. Hake in deinen Pull-Request-Beschreibungen die Checklistenpunkte des Meilensteins ab und nenne Abweichungen oder offene Punkte ausdrücklich.
 

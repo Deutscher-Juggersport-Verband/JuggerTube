@@ -8,6 +8,8 @@ export interface Tournament {
   end_date: string
   jtr_link: string | null
   is_deleted: boolean
+  /** nur Auswahllisten und Verwaltung */
+  aliases?: string[]
 }
 
 export interface Team {
@@ -15,6 +17,7 @@ export interface Team {
   name: string
   city: string | null
   is_deleted: boolean
+  aliases?: string[]
 }
 
 export interface Channel {

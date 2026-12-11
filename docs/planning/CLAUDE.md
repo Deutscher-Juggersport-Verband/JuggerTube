@@ -26,7 +26,7 @@ Diese Datei wird zu Beginn jeder Session automatisch geladen. Sie gilt für jede
 ## Vorhandene Dateien
 
 - `README.md` – Index aller Planungsdokumente mit Status
-- `datenmodell.md`, `rollen-und-rechte.md`, `user-accounts.md`, `seiten.md`, `api.md`, `architektur.md` – Planung
+- `datenmodell.md`, `rollen-und-rechte.md`, `user-accounts.md`, `seiten.md`, `api.md`, `architektur.md`, `importer.md` – Planung
 - `start-prompt.md` – Prompt zum Starten des umsetzenden Agents
 - `umsetzungsplan.md` – Meilensteine und Regeln für den umsetzenden Agent; bei neuen Planungsinhalten Checklisten hier mitpflegen
 - `ai-agent-anweisungen.md` – ursprüngliche Anweisungen der Nutzerin / des Nutzers (Quelle dieser Regeln)

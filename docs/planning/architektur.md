@@ -37,8 +37,9 @@ Status: festgelegt.
 |---|---|---|
 | Unbestätigte Accounts löschen | täglich | Accounts ohne `email_verified_at`, älter als 5 Tage, endgültig löschen |
 | Backup | wöchentlich | siehe Backups |
+| YouTube-Importer (`youtube_feed`) | täglich | neue Match-Videos importieren, siehe [importer.md](importer.md) |
 
-Ausführung: Flask-CLI-Befehl, per Cron auf dem Server aufgerufen. Lokal manuell ausführbar.
+Ausführung: Flask-CLI-Befehl, per Cron auf dem Server aufgerufen. Lokal manuell ausführbar. Ausnahme: Der YouTube-Importer läuft als eigener Container (`importers/`) und greift nur über die API zu.
 
 ## Backups
 
@@ -62,3 +63,27 @@ Ausführung: Flask-CLI-Befehl, per Cron auf dem Server aufgerufen. Lokal manuell
 - Push auf `develop` → automatisches Deployment auf Staging.
 - Push auf `main` → automatisches Deployment auf Produktion.
 - Tests laufen vor jedem Deployment; schlagen sie fehl, wird nicht deployt.
+
+## Festlegungen bei der Umsetzung (Meilenstein 10)
+
+Dateien und Anleitung: [deploy/](../../deploy/README.md).
+
+- **Deployment:**
+  - GitHub Actions baut nach bestandenen Tests die Images (Backend, nginx mit Frontend, Importer) und legt sie in die GitHub Container Registry.
+  - Danach startet der Workflow per SSH die Umgebung mit genau diesen Images (Tag = Commit).
+  - Auf dem Server wird nichts gebaut und kein GitHub-Token gespeichert.
+- **Proxy:**
+  - Ein gemeinsamer Proxy-Stack (nginx + certbot) nimmt Port 80/443 an, stellt die Let's-Encrypt-Zertifikate aus und erneuert sie.
+  - Er leitet je Subdomain an das nginx der Umgebung weiter; die HTTP Basic Auth für Staging sitzt hier.
+  - Jede Umgebung ist ein eigenes Compose-Projekt mit eigener Datenbank und eigenen Profilbildern.
+- **Backend auf dem Server:**
+  - gunicorn mit einem Prozess und mehreren Threads, weil die Zähler der Ratenbegrenzung im Speicher des Prozesses liegen.
+  - `PROXY_COUNT=2` (Proxy + nginx der Umgebung).
+- **Staging:** Die Beispieldaten werden bei jedem Deployment angelegt (bestehende bleiben unverändert).
+- **Backups:**
+  - restic (verschlüsselt) über SFTP auf die Storage Box; `restic forget --keep-within 2m --prune`.
+  - Gesichert wird nur die Produktion, weil Staging nur Beispieldaten enthält.
+- **Cron-Jobs:** im Crontab des Nutzers `deploy` auf dem Server.
+  - Unbestätigte Accounts löschen: beide Umgebungen.
+  - `youtube_feed` und Backup: nur Produktion.
+- **Server-Einrichtung:** Skript [setup-server.sh](../../deploy/setup-server.sh) plus Anleitung. Es richtet Docker, den Nutzer `deploy`, die Firewall (22/80/443), SSH nur mit Schlüssel, restic und die Cron-Jobs ein.

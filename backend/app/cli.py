@@ -104,6 +104,45 @@ def register_cli(app: Flask) -> None:
         )
 
 
+    @app.cli.command("import-excel")
+    @click.argument("path", type=click.Path(exists=True, dir_okay=False, path_type=Path))
+    @click.option(
+        "--report", "report_file", type=click.Path(dir_okay=False, writable=True, path_type=Path),
+        help="Fehlerliste zusätzlich als JSON-Datei schreiben",
+    )
+    @click.option("--dry-run", is_flag=True, help="Nur prüfen, nichts speichern")
+    def import_excel_command(path: Path, report_file: Path | None, dry_run: bool) -> None:
+        """Excel-Liste aller Juggervideos einmalig importieren.
+
+        Bereits vorhandene Einträge werden übersprungen; fehlerhafte Zeilen werden aufgelistet.
+        """
+        from .excel_import import ExcelImportError, import_excel
+
+        try:
+            report = import_excel(path, dry_run=dry_run)
+        except ExcelImportError as exc:
+            raise click.ClickException(str(exc)) from exc
+
+        for entry in report.errors:
+            rows = ", ".join(map(str, entry["rows"][:5])) + (" …" if len(entry["rows"]) > 5 else "")
+            reasons = "; ".join(
+                f"{e.get('column') or e.get('field') or '-'}: {e['message']}" for e in entry["errors"]
+            )
+            click.echo(f"{entry['sheet']} Zeile {rows} ({entry['entity']} „{entry['label']}“): {reasons}")
+        if report_file:
+            report_file.write_text(
+                json.dumps(report.errors, ensure_ascii=False, indent=2, default=str), encoding="utf-8"
+            )
+        prefix = "Probelauf, nichts gespeichert. " if dry_run else ""
+        click.echo(
+            f"{prefix}Angelegt: "
+            + ", ".join(f"{k}: {v}" for k, v in report.created.items())
+            + " | übersprungen (schon vorhanden): "
+            + ", ".join(f"{k}: {v}" for k, v in report.skipped.items())
+            + f" | fehlerhafte Einträge: {len(report.errors)}"
+        )
+
+
 def remove_unverified_accounts() -> int:
     result = db.session.execute(
         delete(User).where(
@@ -166,15 +205,16 @@ def seed_example_data(accounts: list[dict]) -> dict[str, int]:
                 ))
                 counts["api_keys"] += 1
 
+    # Aliase (datenmodell.md) für die Zuordnung durch die YouTube-Importer
     teams = {
-        name: _get_or_create(Team, {"name": name}, {"city": city}, counts, "teams")
-        for name, city in [
-            ("Rigor Mortis", "Berlin"),
-            ("Pink Pain", "Hamburg"),
-            ("Leipziger Nachtwache", "Leipzig"),
-            ("Falco Jugger", "Köln"),
-            ("Zonenkinder", "Halle"),
-            ("Jugger Mainz", None),
+        name: _get_or_create(Team, {"name": name}, {"city": city, "aliases": aliases}, counts, "teams")
+        for name, city, aliases in [
+            ("Rigor Mortis", "Berlin", ["Rigor"]),
+            ("Pink Pain", "Hamburg", []),
+            ("Leipziger Nachtwache", "Leipzig", ["Nachtwache", "LNW"]),
+            ("Falco Jugger", "Köln", ["Falco"]),
+            ("Zonenkinder", "Halle", []),
+            ("Jugger Mainz", None, []),
         ]
     }
 
@@ -182,15 +222,16 @@ def seed_example_data(accounts: list[dict]) -> dict[str, int]:
         name: _get_or_create(
             Tournament,
             {"name": name, "start_date": start},
-            {"city": city, "end_date": start + timedelta(days=days), "jtr_link": link},
+            {"city": city, "end_date": start + timedelta(days=days), "jtr_link": link,
+             "aliases": aliases},
             counts,
             "tournaments",
         )
-        for name, city, start, days, link in [
+        for name, city, start, days, link, aliases in [
             ("Deutsche Meisterschaft", "Berlin", date(2025, 6, 14), 1,
-             "https://turniere.jugger.org/tournament.php?id=1"),
-            ("Bembelcup", "Frankfurt", date(2025, 4, 5), 1, None),
-            ("Leipziger Winterturnier", "Leipzig", date(2026, 1, 17), 0, None),
+             "https://turniere.jugger.org/tournament.php?id=1", ["DM", "26. Deutsche Meisterschaft"]),
+            ("Bembelcup", "Frankfurt", date(2025, 4, 5), 1, None, []),
+            ("Leipziger Winterturnier", "Leipzig", date(2026, 1, 17), 0, None, ["Winterturnier"]),
         ]
     }
 

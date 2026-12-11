@@ -112,3 +112,13 @@ def test_seed_creates_example_api_keys(app, runner):
     assert len(keys) == 2
     admin_key = next(k for k in keys if k.key_hash == hash_token("jt_beispiel-admin-api-key"))
     assert admin_key.auto_approve is True and admin_key.user.username == "beispiel-admin"
+
+
+def test_seed_sets_aliases(app, runner):
+    runner.invoke(args=["seed"])
+    team = db.session.scalars(select(Team).where(Team.name == "Rigor Mortis")).one()
+    tournament = db.session.scalars(
+        select(Tournament).where(Tournament.name == "Deutsche Meisterschaft", Tournament.is_deleted.is_(False))
+    ).one()
+    assert team.aliases == ["Rigor"]
+    assert "DM" in tournament.aliases
