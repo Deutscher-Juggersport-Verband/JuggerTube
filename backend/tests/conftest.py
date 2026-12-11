@@ -34,6 +34,9 @@ def app(tmp_path_factory):
         "APP_BASE_URL": "https://juggertube.test",
         "SESSION_COOKIE_SECURE": False,
         "UPLOAD_FOLDER": str(tmp_path_factory.mktemp("uploads")),
+        # unabhängig von der Umgebung (ddev setzt PROXY_COUNT=2)
+        "RATE_LIMIT_ENABLED": True,
+        "PROXY_COUNT": 1,
     })
     with app.app_context():
         reset_database()
@@ -55,6 +58,7 @@ def reset_database() -> None:
 @pytest.fixture(autouse=True)
 def clean_tables(app):
     app.extensions["outbox"] = []
+    app.extensions["rate_limiter"].reset()
     yield
     db.session.rollback()
     with db.engine.begin() as conn:

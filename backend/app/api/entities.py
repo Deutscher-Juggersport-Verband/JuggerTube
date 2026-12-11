@@ -12,6 +12,8 @@ from ..extensions import db
 from ..models import Channel, Team, Tournament, uniqueness_conflicts
 from ..schemas import ChannelInput, TeamInput, TournamentInput, validate
 from ..users import json_body
+from ..openapi import doc
+from ..schemas.docs import PageQuery
 from . import api
 from .pagination import paginate
 from .serializers import channel_json, team_json, tournament_json
@@ -95,6 +97,16 @@ def register_entity_routes(config: EntityConfig) -> None:
         obj.is_deleted = True  # verknüpfte Videos bleiben unverändert (datenmodell.md)
         db.session.commit()
         return "", 204
+
+    def documented(view, op: str, **kw):
+        return doc("Entitäten", operation_id=f"{name}_{op}", **kw)(view)
+
+    list_entries = documented(list_entries, "list", query=PageQuery)
+    options = documented(options, "options")
+    get_entry = documented(get_entry, "get")
+    create_entry = documented(create_entry, "create", json=config.schema)
+    update_entry = documented(update_entry, "update", json=config.schema)
+    delete_entry = documented(delete_entry, "delete")
 
     api.add_url_rule(f"/{name}", f"{name}_list", list_entries, methods=["GET"])
     api.add_url_rule(f"/{name}/options", f"{name}_options", options, methods=["GET"])

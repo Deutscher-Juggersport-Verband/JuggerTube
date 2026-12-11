@@ -27,6 +27,19 @@ def admin_user_json(user: User) -> dict:
         "verified": user.email_verified_at is not None,
         "created_at": datetime_json(user.created_at),
         "is_deleted": user.is_deleted,
+        "api_key_count": len(user.api_keys),
+    }
+
+
+def api_key_json(api_key) -> dict:
+    """Ohne Hash; der Key selbst wird nur bei der Erzeugung zurückgegeben."""
+    return {
+        "id": api_key.id,
+        "name": api_key.name,
+        "auto_approve": api_key.auto_approve,
+        "created_at": datetime_json(api_key.created_at),
+        "last_used_at": datetime_json(api_key.last_used_at),
+        "revoked_at": datetime_json(api_key.revoked_at),
     }
 
 

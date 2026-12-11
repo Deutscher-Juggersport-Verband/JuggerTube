@@ -8,6 +8,7 @@ import { ApiError } from '../api/client'
 import type { Page } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
 import Loading from '../components/Loading'
+import UserApiKeysDialog from '../components/UserApiKeysDialog'
 import Pagination, { usePageParam } from '../components/Pagination'
 import { errorText } from '../i18n'
 import { useFormat } from '../i18n/format'
@@ -23,6 +24,7 @@ export default function UsersPage() {
   const page = usePageParam()
   const [data, setData] = useState<Page<AdminUser> | null>(null)
   const [message, setMessage] = useState<{ type: 'success' | 'danger'; text: string } | null>(null)
+  const [keysOf, setKeysOf] = useState<AdminUser | null>(null)
 
   const load = useCallback(() => {
     adminApi.users(page).then(setData).catch(() => setData(null))
@@ -71,6 +73,7 @@ export default function UsersPage() {
                 <th>{t('fields.name')}</th>
                 <th>{t('admin.users.registered')}</th>
                 <th>{t('admin.users.role')}</th>
+                <th>{t('apiKeys.title')}</th>
               </tr>
             </thead>
             <tbody>
@@ -100,6 +103,14 @@ export default function UsersPage() {
                         {ROLES.map((r) => <option key={r} value={r}>{t(`enums.role.${r}`)}</option>)}
                       </select>
                     </td>
+                    <td>
+                      {(u.api_key_count > 0 || u.role !== 'user') && (
+                        <button type="button" className="btn btn-sm btn-outline-secondary text-nowrap"
+                          onClick={() => setKeysOf(u)}>
+                          {t('apiKeys.button', { count: u.api_key_count })}
+                        </button>
+                      )}
+                    </td>
                   </tr>
                 )
               })}
@@ -108,6 +119,7 @@ export default function UsersPage() {
         </div>
       )}
       {data && <Pagination page={data.page} pages={data.pages} />}
+      {keysOf && <UserApiKeysDialog user={keysOf} onClose={() => { setKeysOf(null); load() }} />}
     </>
   )
 }

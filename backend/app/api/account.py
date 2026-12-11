@@ -26,17 +26,21 @@ from ..users import (
     taken_fields,
     wrong_password,
 )
+from ..openapi import doc
+from ..schemas.user import AccountUpdateInput, CurrentPasswordInput, EmailChangeInput, PasswordChangeInput
 from . import api
 from .serializers import user_json
 
 
 @api.get("/account")
+@doc("Konto", key=False)
 @login_required
 def get_account():
     return jsonify(user=user_json(current_user()))
 
 
 @api.patch("/account")
+@doc("Konto", json=AccountUpdateInput, key=False)
 @login_required
 def update_account():
     user = current_user()
@@ -62,6 +66,7 @@ def update_account():
 
 
 @api.post("/account/email")
+@doc("Konto", json=EmailChangeInput, key=False)
 @login_required
 def change_email():
     """Neue Adresse kommt nach pending_email und wird per Mail (24 h) bestätigt."""
@@ -83,6 +88,7 @@ def change_email():
 
 
 @api.post("/account/password")
+@doc("Konto", json=PasswordChangeInput, key=False)
 @login_required
 def change_password():
     user = current_user()
@@ -95,6 +101,7 @@ def change_password():
 
 
 @api.delete("/account")
+@doc("Konto", json=CurrentPasswordInput, key=False)
 @login_required
 def delete_account():
     """Soft Delete; username/email bleiben belegt; der letzte ADMIN kann sich nicht löschen."""
@@ -114,6 +121,7 @@ def delete_account():
 
 
 @api.put("/account/picture")
+@doc("Konto", key=False)
 @login_required
 def upload_picture():
     user = current_user()
@@ -126,6 +134,7 @@ def upload_picture():
 
 
 @api.delete("/account/picture")
+@doc("Konto", key=False)
 @login_required
 def remove_picture():
     user = current_user()

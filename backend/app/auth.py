@@ -8,15 +8,22 @@ from sqlalchemy import delete, select
 
 from .errors import ApiError
 from .extensions import db
-from .models import User, UserRoleEnum, UserSession
+from .models import ApiKey, User, UserRoleEnum, UserSession
 from .models.base import utcnow
 from .tokens import hash_token, new_token
 
 
 def load_current_user() -> None:
-    """before_request: g.user aus dem Session-Cookie laden (None für Gäste)."""
+    """before_request: g.user aus dem API-Key (Header ``Authorization: Bearer <key>``) oder dem
+    Session-Cookie laden (None für Gäste). Ein Request mit Key hat die Rechte des Besitzers;
+    ein ungültiger oder widerrufener Key führt zu 401 (kein Rückfall auf die Session)."""
     g.user = None
     g.session = None
+    g.api_key = None
+    header = request.headers.get("Authorization", "")
+    if header[:7].lower() == "bearer ":
+        load_api_key(header[7:].strip())
+        return
     token = request.cookies.get(current_app.config["SESSION_COOKIE_NAME"])
     if not token:
         return
@@ -30,6 +37,25 @@ def load_current_user() -> None:
         return
     g.user = user
     g.session = user_session
+
+
+def load_api_key(key: str) -> None:
+    api_key = db.session.scalars(select(ApiKey).where(ApiKey.key_hash == hash_token(key))).first()
+    if (
+        api_key is None
+        or api_key.revoked_at is not None
+        or api_key.user.is_deleted
+        or api_key.user.email_verified_at is None
+    ):
+        raise ApiError(401, "invalid_api_key", "Invalid or revoked API key")
+    api_key.last_used_at = utcnow()
+    db.session.commit()
+    g.user = api_key.user
+    g.api_key = api_key
+
+
+def current_api_key() -> ApiKey | None:
+    return g.get("api_key")
 
 
 def current_user() -> User | None:

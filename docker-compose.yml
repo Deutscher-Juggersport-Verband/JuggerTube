@@ -38,6 +38,8 @@ services:
       MAIL_USE_TLS: ${MAIL_USE_TLS}
       MAIL_DEFAULT_SENDER: ${MAIL_DEFAULT_SENDER}
       UPLOAD_FOLDER: ${UPLOAD_FOLDER}
+      RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-true}
+      PROXY_COUNT: ${PROXY_COUNT:-1}
     volumes:
       - uploads:${UPLOAD_FOLDER}
     depends_on:

@@ -100,3 +100,15 @@ def test_delete_unverified_accounts_after_five_days(runner):
     db.session.expire_all()
     remaining = set(db.session.scalars(select(User.id)).all())
     assert remaining == {ids[1], ids[2]}  # endgültig gelöscht, kein Soft Delete
+
+
+def test_seed_creates_example_api_keys(app, runner):
+    from app.models import ApiKey
+    from app.tokens import hash_token
+
+    runner.invoke(args=["seed"])
+    runner.invoke(args=["seed"])  # idempotent
+    keys = db.session.scalars(select(ApiKey)).all()
+    assert len(keys) == 2
+    admin_key = next(k for k in keys if k.key_hash == hash_token("jt_beispiel-admin-api-key"))
+    assert admin_key.auto_approve is True and admin_key.user.username == "beispiel-admin"

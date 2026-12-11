@@ -56,3 +56,8 @@ class Config:
 
     # Profilbilder
     UPLOAD_FOLDER = _env("UPLOAD_FOLDER")
+
+    # Ratenbegrenzung (api.md); nur zum Abschalten in End-to-End-Tests
+    RATE_LIMIT_ENABLED = _bool(_env("RATE_LIMIT_ENABLED", "true"))
+    # Anzahl vertrauenswürdiger Reverse-Proxys vor dem Backend (für die Client-IP aus X-Forwarded-For)
+    PROXY_COUNT = int(_env("PROXY_COUNT", "1"))

@@ -12,6 +12,9 @@ from ..models import Channel, Team, Tournament, Video, VideoCategoriesEnum, Vide
 from ..models.base import utcnow
 from ..schemas import ValidationFailed, apply_video_data, validate_video, validate_video_update
 from ..users import json_body
+from ..openapi import doc
+from ..schemas.docs import PageQuery, ReviewQuery, VideoListQuery
+from ..schemas.video import VideoInput
 from . import api
 from .entities import raise_on_conflicts
 from .pagination import paginate
@@ -81,6 +84,7 @@ def text_param(name: str) -> str | None:
 
 
 @api.get("/videos")
+@doc("Videos", query=VideoListQuery)
 def list_videos():
     """Startseite: nur freigegebene, nicht gelöschte Videos (für alle Rollen gleich).
 
@@ -123,6 +127,7 @@ def list_videos():
 
 
 @api.post("/videos")
+@doc("Videos", json=VideoInput)
 def submit_video():
     """Gast/USER -> PENDING; MODERATOR/ADMIN -> APPROVED mit reviewed_by/reviewed_at."""
     data = validate_video(json_body())
@@ -144,6 +149,7 @@ def submit_video():
 
 
 @api.get("/videos/<int:video_id>")
+@doc("Videos")
 def get_video(video_id: int):
     """Gast/USER: nur freigegebene Videos; MODERATOR/ADMIN: alle nicht gelöschten inkl. interner Felder."""
     video = get_video_or_404(video_id, visible_for_all=True)
@@ -151,6 +157,7 @@ def get_video(video_id: int):
 
 
 @api.put("/videos/<int:video_id>")
+@doc("Videos", json=VideoInput)
 @moderator_required
 def update_video(video_id: int):
     """Bearbeiten ändert den Status nicht; bei Kategoriewechsel werden nicht erlaubte Felder geleert."""
@@ -164,6 +171,7 @@ def update_video(video_id: int):
 
 
 @api.delete("/videos/<int:video_id>")
+@doc("Videos")
 @moderator_required
 def delete_video(video_id: int):
     get_video_or_404(video_id).is_deleted = True
@@ -183,18 +191,21 @@ def _review(video_id: int, status: VideoStatusEnum):
 
 
 @api.post("/videos/<int:video_id>/approve")
+@doc("Videos")
 @moderator_required
 def approve_video(video_id: int):
     return _review(video_id, VideoStatusEnum.APPROVED)
 
 
 @api.post("/videos/<int:video_id>/decline")
+@doc("Videos")
 @moderator_required
 def decline_video(video_id: int):
     return _review(video_id, VideoStatusEnum.DECLINED)
 
 
 @api.get("/videos/review")
+@doc("Videos", query=ReviewQuery)
 @moderator_required
 def review_list():
     """?status=pending (älteste Einreichung zuerst) oder ?status=declined (zuletzt abgelehnt zuerst)."""
@@ -211,6 +222,7 @@ def review_list():
 
 
 @api.get("/account/videos")
+@doc("Konto", query=PageQuery, key=False)
 @login_required
 def own_videos():
     """Eigene Einreichungen mit Status (Kontoseite), neueste zuerst."""

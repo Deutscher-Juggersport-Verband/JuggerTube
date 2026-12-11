@@ -24,4 +24,4 @@ class ApiKey(db.Model):
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, nullable=False)
 
-    user = relationship("User")
+    user = relationship("User", back_populates="api_keys")
