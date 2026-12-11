@@ -37,8 +37,9 @@ Status: festgelegt.
 |---|---|---|
 | Unbestätigte Accounts löschen | täglich | Accounts ohne `email_verified_at`, älter als 5 Tage, endgültig löschen |
 | Backup | wöchentlich | siehe Backups |
+| YouTube-Importer (`youtube_feed`) | täglich | neue Match-Videos importieren, siehe [importer.md](importer.md) |
 
-Ausführung: Flask-CLI-Befehl, per Cron auf dem Server aufgerufen. Lokal manuell ausführbar.
+Ausführung: Flask-CLI-Befehl, per Cron auf dem Server aufgerufen. Lokal manuell ausführbar. Ausnahme: Der YouTube-Importer läuft als eigener Container (`importers/`) und greift nur über die API zu.
 
 ## Backups
 

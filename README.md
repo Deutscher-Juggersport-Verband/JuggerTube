@@ -34,6 +34,28 @@ ddev exec -s backend flask --app wsgi db migrate -m "Beschreibung"   # neue Migr
 ```
 
 Zugangsdaten der Beispiel-Accounts: [backend/seed/accounts.example.json](backend/seed/accounts.example.json).
+Dort stehen auch Beispiel-API-Keys für Moderator und Admin (nur lokal/Staging; der Key des Admins gibt Importe direkt frei).
+
+Einmaliger Import der Excel-Liste aller Juggervideos (Blätter `DATA-Channels`, `DATA-Teams`, `Output-Tournaments`, `DATA-Videos`; Regeln in [backend/app/excel_import.py](backend/app/excel_import.py)). Die Datei muss im Container liegen, z. B. in `backend/`. Bereits vorhandene Einträge werden übersprungen, fehlerhafte Zeilen mit Blatt, Zeile und Grund ausgegeben:
+
+```bash
+ddev exec -s backend flask --app wsgi import-excel liste.xlsx --dry-run              # nur prüfen
+ddev exec -s backend flask --app wsgi import-excel liste.xlsx --report fehler.json   # importieren, Fehlerliste als JSON
+```
+
+## API
+
+- Dokumentation (Swagger): `/api/docs/swagger/`, Spezifikation unter `/api/docs/openapi.json`.
+- API-Keys erzeugen MODERATOR und ADMIN auf der Kontoseite; Übergabe per `Authorization: Bearer <key>`.
+- Ratenbegrenzung: 60 Requests/Minute pro Key; ohne Key und ohne Session 30 schreibende Requests/Minute pro IP (HTTP 429). Abschalten nur für End-to-End-Tests (`RATE_LIMIT_ENABLED=false`, gesetzt in `docker-compose.test.yml`).
+
+Massenimport mit dem Beispiel-Key (Format siehe [docs/planning/api.md](docs/planning/api.md)):
+
+```bash
+curl -X POST https://juggertube.ddev.site/api/import \
+  -H "Authorization: Bearer jt_beispiel-moderator-api-key" -H "Content-Type: application/json" \
+  -d '{"teams": [{"name": "Neues Team", "city": "Kiel"}]}'
+```
 
 Tests in ddev (pytest nutzt die eigene Datenbank `juggertube_test`, die ddev beim Start anlegt):
 
