@@ -8,7 +8,9 @@ from flask import Flask
 from sqlalchemy import delete, select
 
 from .extensions import db
+from .tokens import hash_token
 from .models import (
+    ApiKey,
     Channel,
     GameSystemTypesEnum,
     Team,
@@ -138,7 +140,7 @@ def _get_or_create(model, lookup: dict, values: dict, counts: dict, key: str):
 
 
 def seed_example_data(accounts: list[dict]) -> dict[str, int]:
-    counts = {"users": 0, "teams": 0, "tournaments": 0, "channels": 0, "videos": 0}
+    counts = {"users": 0, "api_keys": 0, "teams": 0, "tournaments": 0, "channels": 0, "videos": 0}
 
     users: dict[str, User] = {}
     for account in accounts:
@@ -148,12 +150,21 @@ def seed_example_data(accounts: list[dict]) -> dict[str, int]:
         ).first()
         if existing:
             users[role.value] = existing
-            continue
-        users[role.value] = create_user(
-            account["username"], account["email"], account["password"],
-            account.get("language", "de"), role,
-        )
-        counts["users"] += 1
+        else:
+            users[role.value] = create_user(
+                account["username"], account["email"], account["password"],
+                account.get("language", "de"), role,
+            )
+            counts["users"] += 1
+        # Beispiel-API-Key mit festem Wert (nur lokal/Staging), z. B. für Import-Tests
+        if account.get("api_key"):
+            key_hash = hash_token(account["api_key"])
+            if not db.session.scalars(select(ApiKey).where(ApiKey.key_hash == key_hash)).first():
+                db.session.add(ApiKey(
+                    user=users[role.value], name="Beispiel-Key", key_hash=key_hash,
+                    auto_approve=bool(account.get("api_key_auto_approve")),
+                ))
+                counts["api_keys"] += 1
 
     teams = {
         name: _get_or_create(Team, {"name": name}, {"city": city}, counts, "teams")

@@ -34,6 +34,21 @@ ddev exec -s backend flask --app wsgi db migrate -m "Beschreibung"   # neue Migr
 ```
 
 Zugangsdaten der Beispiel-Accounts: [backend/seed/accounts.example.json](backend/seed/accounts.example.json).
+Dort stehen auch Beispiel-API-Keys für Moderator und Admin (nur lokal/Staging; der Key des Admins gibt Importe direkt frei).
+
+## API
+
+- Dokumentation (Swagger): `/api/docs/swagger/`, Spezifikation unter `/api/docs/openapi.json`.
+- API-Keys erzeugen MODERATOR und ADMIN auf der Kontoseite; Übergabe per `Authorization: Bearer <key>`.
+- Ratenbegrenzung: 60 Requests/Minute pro Key; ohne Key und ohne Session 30 schreibende Requests/Minute pro IP (HTTP 429). Abschalten nur für End-to-End-Tests (`RATE_LIMIT_ENABLED=false`, gesetzt in `docker-compose.test.yml`).
+
+Massenimport mit dem Beispiel-Key (Format siehe [docs/planning/api.md](docs/planning/api.md)):
+
+```bash
+curl -X POST https://juggertube.ddev.site/api/import \
+  -H "Authorization: Bearer jt_beispiel-moderator-api-key" -H "Content-Type: application/json" \
+  -d '{"teams": [{"name": "Neues Team", "city": "Kiel"}]}'
+```
 
 Tests in ddev (pytest nutzt die eigene Datenbank `juggertube_test`, die ddev beim Start anlegt):
 
@@ -42,7 +57,7 @@ ddev exec -s backend pytest
 ddev exec -s frontend npm test
 ```
 
-Cypress läuft auf dem Host gegen die laufende App. Die Tests brauchen die Beispieldaten (`flask seed`) und lesen Mails aus Mailpit:
+Cypress läuft auf dem Host gegen die laufende App. Die Tests brauchen die Beispieldaten (`flask seed`) und lesen Mails aus Mailpit. In ddev ist die Ratenbegrenzung aktiv; da sich Cypress oft hintereinander anmeldet, kann ein vollständiger Lauf dort an das Limit von 30 Anmeldungen pro Minute stoßen. Dann den Docker-Compose-Teststack nutzen (siehe unten), der sie abschaltet:
 
 ```bash
 cd frontend && npm ci && CYPRESS_BASE_URL=https://juggertube.ddev.site CYPRESS_MAILPIT_URL=http://juggertube.ddev.site:8025 npx cypress run

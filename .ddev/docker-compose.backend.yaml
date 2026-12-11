@@ -34,6 +34,8 @@ services:
       MAIL_DEFAULT_SENDER: juggertube@ddev.site
       UPLOAD_FOLDER: /uploads
       TEST_DB_NAME: juggertube_test
+      # ddev-router und nginx im web-Container stehen vor dem Backend
+      PROXY_COUNT: "2"
     labels:
       com.ddev.site-name: ${DDEV_SITENAME}
       com.ddev.approot: ${DDEV_APPROOT}

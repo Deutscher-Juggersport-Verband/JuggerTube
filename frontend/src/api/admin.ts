@@ -11,6 +11,7 @@ export interface AdminUser {
   verified: boolean
   created_at: string
   is_deleted: boolean
+  api_key_count: number
 }
 
 export type DeletedKind = 'tournaments' | 'teams' | 'channels' | 'videos' | 'users'

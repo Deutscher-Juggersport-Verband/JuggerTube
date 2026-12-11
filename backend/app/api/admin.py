@@ -10,6 +10,8 @@ from ..models import Channel, Team, Tournament, User, UserRoleEnum, Video
 from ..schemas import validate
 from ..schemas.common import InputModel
 from ..users import active_admin_count, json_body
+from ..openapi import doc
+from ..schemas.docs import PageQuery, RoleBody
 from . import api
 from .entities import raise_on_conflicts
 from .pagination import paginate
@@ -24,6 +26,7 @@ class RoleInput(InputModel):
 
 
 @api.get("/admin/users")
+@doc("Administration", query=PageQuery, key=False)
 @admin_required
 def list_users():
     """Alle nicht gelöschten Konten (auch unbestätigte), sortiert nach username."""
@@ -32,6 +35,7 @@ def list_users():
 
 
 @api.put("/admin/users/<int:user_id>/role")
+@doc("Administration", json=RoleBody, key=False)
 @admin_required
 def change_role(user_id: int):
     """Regeln (rollen-und-rechte.md): einem anderen ADMIN die Rolle nicht entziehen;
@@ -70,6 +74,7 @@ def deleted_config(kind: str):
 
 
 @api.get("/admin/deleted/<kind>")
+@doc("Administration", query=PageQuery, key=False)
 @admin_required
 def list_deleted(kind: str):
     """Gelöschte Einträge einer Art; zuletzt geändert (= gelöscht) zuerst."""
@@ -81,6 +86,7 @@ def list_deleted(kind: str):
 
 
 @api.post("/admin/deleted/<kind>/<int:item_id>/restore")
+@doc("Administration", key=False)
 @admin_required
 def restore(kind: str, item_id: int):
     """Wiederherstellen; Tournament/Team/Channel/Video nur, wenn die eindeutigen Werte frei sind

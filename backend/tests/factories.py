@@ -102,3 +102,18 @@ def make_account(role: UserRoleEnum = UserRoleEnum.USER, verified: bool = True, 
 
 def login(client, user: User, password: str = PASSWORD):
     return client.post("/api/auth/login", json={"login": user.username, "password": password})
+
+
+def make_api_key(user: User, **kw):
+    """API-Key für user; gibt (Klartext-Key, ApiKey) zurück."""
+    from app.api.api_keys import new_api_key
+    from app.models import ApiKey
+
+    key, key_hash = new_api_key()
+    api_key = add(ApiKey(user=user, name=kw.pop("name", "Skript"), key_hash=key_hash, **kw))
+    db.session.commit()
+    return key, api_key
+
+
+def bearer(key: str) -> dict:
+    return {"Authorization": f"Bearer {key}"}

@@ -3,14 +3,15 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { accountApi } from '../api/auth'
 import type { User } from '../api/auth'
-import { useAuth } from '../auth/AuthContext'
+import { hasRole, useAuth } from '../auth/AuthContext'
+import ApiKeysSection from '../components/ApiKeysSection'
 import Avatar from '../components/Avatar'
 import OwnSubmissions from '../components/OwnSubmissions'
 import { ErrorAlert, Field, SubmitButton, SuccessAlert } from '../components/forms'
 import { errorText } from '../i18n'
 import { useSubmit } from '../components/useSubmit'
 
-/** Kontoseite (API-Keys folgen in Meilenstein 8) */
+/** Kontoseite; API-Keys nur für MODERATOR/ADMIN */
 export default function AccountPage() {
   const { t } = useTranslation()
   const { user } = useAuth()
@@ -32,6 +33,11 @@ export default function AccountPage() {
       <Section title={t('account.submissions')}>
         <OwnSubmissions />
       </Section>
+      {hasRole(user, 'moderator') && (
+        <Section title={t('apiKeys.title')}>
+          <ApiKeysSection />
+        </Section>
+      )}
     </>
   )
 }

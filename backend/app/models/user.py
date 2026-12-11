@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from sqlalchemy import DateTime, Integer, String
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from ..extensions import db
 from .base import NAME_LENGTH, SoftDeleteMixin, TimestampMixin, enum_column
@@ -39,3 +39,5 @@ class User(TimestampMixin, SoftDeleteMixin, db.Model):
         Integer, nullable=False, default=0, server_default="0"
     )
     locked_until: Mapped[datetime | None] = mapped_column(DateTime)
+
+    api_keys = relationship("ApiKey", back_populates="user")
