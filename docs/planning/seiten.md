@@ -69,6 +69,10 @@ Listenseiten für Turniere, Teams und Kanäle gibt es vorerst nur für MODERATOR
 
 Mehrere Filter werden mit UND kombiniert. Groß-/Kleinschreibung wird ignoriert.
 
+- Die Startseite zeigt für alle Rollen nur Videos mit Status `APPROVED`; `PENDING` und `DECLINED` erscheinen nur in den eigenen Übersichten.
+- Verweist ein Video auf einen gelöschten Kanal, ein gelöschtes Team oder Turnier, wird dessen Name weiter angezeigt (Liste und Detailseite) und von der Team- bzw. Turniersuche gefunden. In der Auswahlliste des Kanalfilters stehen nur nicht gelöschte Kanäle.
+- Darstellung: Raster aus Karten mit YouTube-Vorschaubild (andere Plattformen: Platzhalter), Titel, Kategorie, Kanal, Teams bzw. Turnier und Datum; Klick führt zur Videodetailseite.
+
 ### Sortierung
 
 Standard: **JuggerTube: Neueste zuerst**.

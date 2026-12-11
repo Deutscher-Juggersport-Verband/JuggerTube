@@ -3,7 +3,19 @@ import type { Page, Video } from './types'
 
 export type VideoInput = Record<string, string | number | null>
 
+/** Parameter der Startseite; stehen 1:1 in der URL (seiten.md, Paginierung) */
+export const LIST_PARAMS = ['name', 'team', 'tournament', 'category', 'channel_id', 'sort', 'page'] as const
+
 export const videosApi = {
+  list: (params: URLSearchParams) => {
+    const query = new URLSearchParams()
+    for (const key of LIST_PARAMS) {
+      const value = params.get(key)
+      if (value) query.set(key, value)
+    }
+    const qs = query.toString()
+    return request<Page<Video>>('GET', qs ? `/videos?${qs}` : '/videos')
+  },
   submit: (data: VideoInput) =>
     request<{ video: Video }>('POST', '/videos', data).then((r) => r.video),
   get: (id: number) => request<{ video: Video }>('GET', `/videos/${id}`).then((r) => r.video),

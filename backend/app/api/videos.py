@@ -1,12 +1,14 @@
-"""Videos: einreichen (alle), bearbeiten/löschen/freigeben (MODERATOR, ADMIN), eigene Einreichungen."""
+"""Videos: Liste und Detail (alle), einreichen (alle), bearbeiten/löschen/freigeben (MODERATOR, ADMIN),
+eigene Einreichungen."""
 
 from flask import jsonify, request
 from sqlalchemy import select
+from sqlalchemy.orm import selectinload
 
 from ..auth import current_user, has_role, login_required, moderator_required
 from ..errors import ApiError
 from ..extensions import db
-from ..models import Channel, Team, Tournament, Video, VideoStatusEnum
+from ..models import Channel, Team, Tournament, Video, VideoCategoriesEnum, VideoStatusEnum
 from ..models.base import utcnow
 from ..schemas import ValidationFailed, apply_video_data, validate_video, validate_video_update
 from ..users import json_body
@@ -59,6 +61,65 @@ def get_video_or_404(video_id: int, visible_for_all: bool = False) -> Video:
     if visible_for_all and video.status is not VideoStatusEnum.APPROVED and not is_moderator():
         raise ApiError(404, "not_found", "Video not found")
     return video
+
+
+# Sortierung der Startseite (seiten.md); id als stabiler Gleichstand-Brecher
+SORTS = {
+    "name_asc": [Video.name.asc()],
+    "name_desc": [Video.name.desc()],
+    "recorded_desc": [Video.date_of_recording.is_(None), Video.date_of_recording.desc()],
+    "recorded_asc": [Video.date_of_recording.is_(None), Video.date_of_recording.asc()],
+    "uploaded_desc": [Video.upload_date.desc()],
+    "created_desc": [Video.created_at.desc()],
+}
+DEFAULT_SORT = "created_desc"
+
+
+def text_param(name: str) -> str | None:
+    value = request.args.get(name, "").strip()
+    return value or None
+
+
+@api.get("/videos")
+def list_videos():
+    """Startseite: nur freigegebene, nicht gelöschte Videos (für alle Rollen gleich).
+
+    Filter (UND-verknüpft, Groß-/Kleinschreibung egal): name, team (team_one oder team_two),
+    tournament, category, channel_id. Gelöschte Teams/Turniere werden von der Suche gefunden.
+    """
+    query = select(Video).where(Video.is_deleted.is_(False), Video.status == VideoStatusEnum.APPROVED)
+    errors = []
+
+    if name := text_param("name"):
+        query = query.where(Video.name.icontains(name, autoescape=True))
+    if team := text_param("team"):
+        matches = Team.name.icontains(team, autoescape=True)
+        query = query.where(Video.team_one.has(matches) | Video.team_two.has(matches))
+    if tournament := text_param("tournament"):
+        query = query.where(Video.tournament.has(Tournament.name.icontains(tournament, autoescape=True)))
+    if category := text_param("category"):
+        try:
+            query = query.where(Video.category == VideoCategoriesEnum(category))
+        except ValueError:
+            errors.append({"field": "category", "code": "enum", "message": "Unknown category"})
+    if channel_id := text_param("channel_id"):
+        if channel_id.isdigit():
+            query = query.where(Video.channel_id == int(channel_id))
+        else:
+            errors.append({"field": "channel_id", "code": "int_parsing", "message": "Invalid id"})
+    sort = text_param("sort") or DEFAULT_SORT
+    if sort not in SORTS:
+        errors.append({"field": "sort", "code": "enum", "message": "Unknown sort order"})
+    if errors:
+        raise ValidationFailed(errors)
+
+    query = query.order_by(*SORTS[sort], Video.id.desc()).options(
+        selectinload(Video.channel),
+        selectinload(Video.tournament),
+        selectinload(Video.team_one),
+        selectinload(Video.team_two),
+    )
+    return jsonify(paginate(query, video_json))
 
 
 @api.post("/videos")
