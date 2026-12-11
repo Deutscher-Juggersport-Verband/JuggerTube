@@ -1,7 +1,7 @@
 from datetime import UTC, datetime
 from enum import Enum
 
-from sqlalchemy import Boolean, DateTime, Enum as SAEnum, false
+from sqlalchemy import JSON, Boolean, DateTime, Enum as SAEnum, false, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 # Längen für Spalten mit Index (utf8mb4: max. 3072 Byte pro Index)
@@ -22,6 +22,11 @@ def enum_column(enum_cls: type[Enum]) -> SAEnum:
         values_callable=lambda members: [m.value for m in members],
         validate_strings=True,
     )
+
+
+def aliases_column():
+    """Aliase (datenmodell.md): JSON-Liste von strings, Standard leere Liste."""
+    return mapped_column(JSON, nullable=False, default=list, server_default=text("(JSON_ARRAY())"))
 
 
 class TimestampMixin:

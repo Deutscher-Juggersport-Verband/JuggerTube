@@ -1,0 +1,11 @@
+{
+  "kind": "youtube#channelListResponse",
+  "items": [
+    {
+      "kind": "youtube#channel",
+      "id": "UCIp0Z0R5BNYoRTFG-1s5Y9g",
+      "snippet": {"title": "Jugger Media", "description": ""},
+      "contentDetails": {"relatedPlaylists": {"likes": "", "uploads": "UUIp0Z0R5BNYoRTFG-1s5Y9g"}}
+    }
+  ]
+}

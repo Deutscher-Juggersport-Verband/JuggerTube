@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/" xmlns="http://www.w3.org/2005/Atom">
+ <link rel="self" href="http://www.youtube.com/feeds/videos.xml?channel_id=UC1EXd2J8aqwiKC64yvIMKGQ"/>
+ <id>yt:channel:1EXd2J8aqwiKC64yvIMKGQ</id>
+ <yt:channelId>1EXd2J8aqwiKC64yvIMKGQ</yt:channelId>
+ <title>Watch JUGGER</title>
+ <author><name>Watch JUGGER</name><uri>https://www.youtube.com/channel/UC1EXd2J8aqwiKC64yvIMKGQ</uri></author>
+ <published>2015-01-01T00:00:00+00:00</published>
+ <entry>
+  <id>yt:video:vidDualCam1</id>
+  <yt:videoId>vidDualCam1</yt:videoId>
+  <yt:channelId>UC1EXd2J8aqwiKC64yvIMKGQ</yt:channelId>
+  <title>DUAL CAM Anima Equorum gegen Schergen von Monasteria | 27. Deutsche Meisterschaft 2026 [Jugger]</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=vidDualCam1"/>
+  <author><name>Watch JUGGER</name></author>
+  <published>2026-06-21T22:15:00+00:00</published>
+  <updated>2026-06-22T08:00:00+00:00</updated>
+ </entry>
+ <entry>
+  <id>yt:video:vidUnknown1</id>
+  <yt:videoId>vidUnknown1</yt:videoId>
+  <yt:channelId>UC1EXd2J8aqwiKC64yvIMKGQ</yt:channelId>
+  <title>Nexus vs. Unbekannte Helden | Gussis Rauferei 2026 [Jugger]</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=vidUnknown1"/>
+  <author><name>Watch JUGGER</name></author>
+  <published>2026-06-01T12:00:00+00:00</published>
+  <updated>2026-06-01T12:00:00+00:00</updated>
+ </entry>
+ <entry>
+  <id>yt:video:vidExisting</id>
+  <yt:videoId>vidExisting</yt:videoId>
+  <yt:channelId>UC1EXd2J8aqwiKC64yvIMKGQ</yt:channelId>
+  <title>FINALE Nexus gegen Eclipse | Gussis Rauferei 2026 [Jugger]</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=vidExisting"/>
+  <author><name>Watch JUGGER</name></author>
+  <published>2026-06-01T15:00:00+00:00</published>
+  <updated>2026-06-01T15:00:00+00:00</updated>
+ </entry>
+</feed>

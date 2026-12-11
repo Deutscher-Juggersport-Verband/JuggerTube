@@ -2,7 +2,8 @@ import type { Entity, EntityKind, Tournament } from './api/types'
 
 export interface EntityField {
   name: string
-  type: 'text' | 'date' | 'url'
+  /** lines: Liste von strings, ein Eintrag pro Zeile (Aliase) */
+  type: 'text' | 'date' | 'url' | 'lines'
   required: boolean
 }
 
@@ -15,6 +16,7 @@ export const ENTITY_CONFIG: Record<EntityKind, { fields: EntityField[]; columns:
       { name: 'start_date', type: 'date', required: true },
       { name: 'end_date', type: 'date', required: true },
       { name: 'jtr_link', type: 'url', required: false },
+      { name: 'aliases', type: 'lines', required: false },
     ],
     columns: ['name', 'city', 'start_date', 'end_date'],
   },
@@ -22,6 +24,7 @@ export const ENTITY_CONFIG: Record<EntityKind, { fields: EntityField[]; columns:
     fields: [
       { name: 'name', type: 'text', required: true },
       { name: 'city', type: 'text', required: false },
+      { name: 'aliases', type: 'lines', required: false },
     ],
     columns: ['name', 'city'],
   },

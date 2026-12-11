@@ -1,0 +1,13 @@
+{
+  "kind": "youtube#playlistItemListResponse",
+  "items": [
+    {
+      "snippet": {
+        "publishedAt": "2026-06-21T08:00:00Z",
+        "title": "Trainingsvideo aus Basel",
+        "resourceId": {"kind": "youtube#video", "videoId": "vidTraining"}
+      },
+      "contentDetails": {"videoId": "vidTraining", "videoPublishedAt": "2026-06-21T08:00:00Z"}
+    }
+  ]
+}

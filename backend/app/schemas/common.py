@@ -14,6 +14,8 @@ def _check_url(value: str) -> str:
 
 
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=NAME_LENGTH)]
+# Alias: nicht leer nach Trimmen, höchstens so lang wie name (datenmodell.md, Aliase)
+Alias = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=NAME_LENGTH)]
 OptionalText = Annotated[str, StringConstraints(strip_whitespace=True)]
 Url = Annotated[
     str,

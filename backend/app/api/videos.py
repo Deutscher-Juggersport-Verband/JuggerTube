@@ -204,6 +204,17 @@ def decline_video(video_id: int):
     return _review(video_id, VideoStatusEnum.DECLINED)
 
 
+@api.get("/videos/links")
+@doc("Videos")
+@moderator_required
+def video_links():
+    """video_link aller nicht gelöschten Videos (alle Status), ohne Paginierung; für die Importer."""
+    links = db.session.scalars(
+        select(Video.video_link).where(Video.is_deleted.is_(False)).order_by(Video.id)
+    ).all()
+    return jsonify(items=links)
+
+
 @api.get("/videos/review")
 @doc("Videos", query=ReviewQuery)
 @moderator_required

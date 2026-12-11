@@ -171,10 +171,12 @@ const en: Translations = {
     backToList: 'Back to list',
   },
   entityFields: {
-    tournaments: { name: 'Name', city: 'City', start_date: 'Start', end_date: 'End', jtr_link: 'Link (jugger.org / JTR)' },
-    teams: { name: 'Name', city: 'City' },
+    tournaments: { name: 'Name', city: 'City', start_date: 'Start', end_date: 'End', jtr_link: 'Link (jugger.org / JTR)', aliases: 'Aliases' },
+    teams: { name: 'Name', city: 'City', aliases: 'Aliases' },
     channels: { name: 'Name', channel_link: 'Channel link' },
   },
+  entityHints: { aliases: 'Other spellings of the name, one per line. Not shown publicly; the YouTube importers use them to match video titles.' },
+  entityForm: { line: 'Line {{line}}' },
   videoFields: {
     name: 'Title',
     category: 'Category',
