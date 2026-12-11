@@ -49,7 +49,6 @@ const en: Translations = {
     close: 'Close',
     save: 'Save',
     saved: 'Saved.',
-    comingSoon: 'This page is still under construction.',
     toHome: 'Go to home page',
     forbiddenText: 'You are not allowed to view this page.',
     notFoundText: 'This page does not exist.',
@@ -235,6 +234,29 @@ const en: Translations = {
     internal: 'Internal',
     reviewedBy: 'Reviewed by',
     createdAt: 'Added on',
+  },
+  admin: {
+    users: {
+      role: 'Role',
+      roleOf: 'Role of {{name}}',
+      registered: 'Registered on',
+      unverified: 'unverified',
+      you: 'you',
+      changed: '{{name}} now has the role {{role}}.',
+      selfConfirm: 'Do you really want to give up your admin role? You will lose access to the administration.',
+      errors: {
+        admin_protected: 'The role of another admin cannot be changed.',
+        last_admin: 'There must always be at least one admin. Make someone else an admin first.',
+      },
+    },
+    deleted: {
+      tabs: { videos: 'Videos', tournaments: 'Tournaments', teams: 'Teams', channels: 'Channels', users: 'User accounts' },
+      restore: 'Restore',
+      restored: '“{{name}}” has been restored.',
+      conflict: '“{{name}}” cannot be restored: {{fields}} is already used by another entry.',
+      uniqueFields: { name: 'Name', start_date: 'Start', channel_link: 'Channel link', video_link: 'Video link' },
+      empty: 'No deleted entries.',
+    },
   },
   enums: {
     category: {

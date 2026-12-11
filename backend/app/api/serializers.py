@@ -16,6 +16,20 @@ def user_json(user: User) -> dict:
     }
 
 
+def admin_user_json(user: User) -> dict:
+    """Nutzerverwaltung und gelöschte Konten (nur ADMIN)."""
+    return {
+        "id": user.id,
+        "username": user.username,
+        "email": user.email,
+        "name": user.name,
+        "role": user.role.value,
+        "verified": user.email_verified_at is not None,
+        "created_at": datetime_json(user.created_at),
+        "is_deleted": user.is_deleted,
+    }
+
+
 def date_json(value) -> str | None:
     return value.isoformat() if value else None
 

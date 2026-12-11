@@ -1,4 +1,5 @@
 import json
+import secrets
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -110,6 +111,16 @@ def remove_unverified_accounts() -> int:
     )
     db.session.commit()
     return result.rowcount
+
+
+def _get_or_create_deleted(model, lookup: dict, values: dict, counts: dict, key: str):
+    """Gelöschter Beispieleintrag (für die Admin-Seite „Gelöschte Einträge“)."""
+    query = select(model).where(*(getattr(model, k) == v for k, v in lookup.items()))
+    if db.session.scalars(query.where(model.is_deleted.is_(True))).first():
+        return
+    db.session.add(model(**lookup, **values, is_deleted=True))
+    db.session.flush()
+    counts[key] += 1
 
 
 def _get_or_create(model, lookup: dict, values: dict, counts: dict, key: str):
@@ -249,6 +260,33 @@ def seed_example_data(accounts: list[dict]) -> dict[str, int]:
             counts,
             "videos",
         )
+
+    # Gelöschte Einträge je Art; das gelöschte Team „Pink Pain“ kollidiert beim Wiederherstellen
+    # mit dem aktiven Team gleichen Namens (409)
+    _get_or_create_deleted(Team, {"name": "Pink Pain"}, {"city": "Bremen"}, counts, "teams")
+    _get_or_create_deleted(Team, {"name": "Aufgelöste Ritter"}, {"city": "Kassel"}, counts, "teams")
+    _get_or_create_deleted(
+        Tournament, {"name": "Abgesagtes Turnier", "start_date": date(2025, 9, 6)},
+        {"city": "Hannover", "end_date": date(2025, 9, 7)}, counts, "tournaments",
+    )
+    _get_or_create_deleted(
+        Channel, {"channel_link": "https://www.youtube.com/@jugger-beispiel-alt"},
+        {"name": "Alter Jugger-Kanal"}, counts, "channels",
+    )
+    _get_or_create_deleted(
+        Video, {"video_link": "https://www.youtube.com/watch?v=beispiel-geloescht"},
+        {"name": "Doppelt eingereichtes Spiel", "category": C.OTHER, "status": S.APPROVED,
+         "upload_date": date(2025, 3, 1), "channel": channels["Jugger Videos"],
+         "uploader": user, "reviewed_by": moderator, "reviewed_at": now},
+        counts, "videos",
+    )
+    if not db.session.scalars(select(User).where(User.username == "beispiel-geloescht")).first():
+        db.session.add(User(
+            username="beispiel-geloescht", email="beispiel-geloescht@example.org",
+            password_hash=hash_password(secrets.token_urlsafe(32)), language="de",
+            role=UserRoleEnum.USER, email_verified_at=now, is_deleted=True,
+        ))
+        counts["users"] += 1
 
     db.session.commit()
     return counts
