@@ -53,7 +53,24 @@ Listenseiten für Turniere, Teams und Kanäle gibt es vorerst nur für MODERATOR
 - Gleicher Aufbau: Liste der Videos mit dem jeweiligen Status, Paginierung.
 - Pending-Übersicht: Freigeben (`APPROVED`) oder Ablehnen (`DECLINED`).
 - Declined-Übersicht: Freigeben (`APPROVED`) möglich.
+- In beiden Übersichten gibt es pro Video den Link „Bearbeiten“; Löschen ist auf der Bearbeiten-Seite möglich. Ab der Videodetailseite (Meilenstein 6) zusätzlich dort.
 - Beim Freigeben/Ablehnen werden `reviewed_by_id` und `reviewed_at` gesetzt (siehe [datenmodell.md](datenmodell.md)).
+
+## Admin: Nutzerverwaltung
+
+- Zugriff: ADMIN.
+- Inhalt: alle nicht gelöschten Nutzerkonten, auch unbestätigte (gekennzeichnet). Gelöschte Konten stehen nur unter „Gelöschte Einträge“.
+- Spalten: `username`, `email`, `name`, Rolle, registriert am (`created_at`); sortiert nach `username` aufsteigend.
+- Rolle pro Konto änderbar; Regeln siehe [rollen-und-rechte.md](rollen-und-rechte.md).
+- Keine Suche (vorerst). Paginierung: 20 pro Seite, Seite in der URL.
+
+## Admin: Gelöschte Einträge
+
+- Zugriff: ADMIN.
+- Ein Tab pro Art: Turniere, Teams, Kanäle, Videos, Nutzerkonten. Tab und Seite stehen in der URL.
+- Sortierung: zuletzt geändert (= gelöscht) zuerst.
+- Pro Eintrag „Wiederherstellen“. Eindeutigkeitsprüfung und Ablehnung bei Konflikt siehe [datenmodell.md](datenmodell.md).
+- Ein Video wird auch dann wiederhergestellt, wenn sein Kanal, Team oder Turnier gelöscht ist; die Verweise und der Status bleiben unverändert.
 
 ## Startseite
 
@@ -68,6 +85,10 @@ Listenseiten für Turniere, Teams und Kanäle gibt es vorerst nur für MODERATOR
 | Kanal | Auswahl aus durchsuchbarer Liste aller Kanäle | `Video.channel_id` |
 
 Mehrere Filter werden mit UND kombiniert. Groß-/Kleinschreibung wird ignoriert.
+
+- Die Startseite zeigt für alle Rollen nur Videos mit Status `APPROVED`; `PENDING` und `DECLINED` erscheinen nur in den eigenen Übersichten.
+- Verweist ein Video auf einen gelöschten Kanal, ein gelöschtes Team oder Turnier, wird dessen Name weiter angezeigt (Liste und Detailseite) und von der Team- bzw. Turniersuche gefunden. In der Auswahlliste des Kanalfilters stehen nur nicht gelöschte Kanäle.
+- Darstellung: Raster aus Karten mit YouTube-Vorschaubild (andere Plattformen: Platzhalter), Titel, Kategorie, Kanal, Teams bzw. Turnier und Datum; Klick führt zur Videodetailseite.
 
 ### Sortierung
 
@@ -98,7 +119,7 @@ Standard: **JuggerTube: Neueste zuerst**.
 
 ## Video einreichen
 
-- Kanal, Teams und Turnier werden aus bestehenden Einträgen gewählt.
+- Kanal, Teams und Turnier werden aus bestehenden Einträgen gewählt (durchsuchbare Auswahlliste: Tippen filtert die Liste).
 - MODERATOR/ADMIN können fehlende Kanäle, Teams oder Turniere direkt im Formular anlegen (z. B. per Dialog), ohne das Formular zu verlassen.
 - Gast/USER: Fehlt ein Eintrag, wird ein Hinweis angezeigt, dass er fehlt und das Video daher noch nicht eingereicht werden kann (ohne Kontaktmöglichkeit).
 - Felder werden je nach gewählter Kategorie ein- bzw. ausgeblendet (Regeln siehe [datenmodell.md](datenmodell.md)).

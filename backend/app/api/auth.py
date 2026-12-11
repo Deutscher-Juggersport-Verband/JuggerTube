@@ -30,6 +30,8 @@ from ..users import (
     start_password_reset,
     taken_fields,
 )
+from ..openapi import doc
+from ..schemas.user import EmailRequestInput, LoginInput, PasswordResetInput, RegisterInput, TokenInput
 from . import api
 from .serializers import user_json
 
@@ -44,6 +46,7 @@ def _send_verification(user: User, to: str, language: str) -> None:
 
 
 @api.post("/auth/register")
+@doc("Anmeldung", json=RegisterInput, key=False)
 def register():
     data = validate(RegisterInput, json_body())
     raise_if_taken(taken_fields(username=data.username, email=data.email))
@@ -61,6 +64,7 @@ def register():
 
 
 @api.post("/auth/resend-verification")
+@doc("Anmeldung", json=EmailRequestInput, key=False)
 def resend_verification():
     """Immer dieselbe Antwort; Mail nur an unbestätigte, nicht gelöschte Accounts."""
     data = validate(EmailRequestInput, json_body())
@@ -77,6 +81,7 @@ def resend_verification():
 
 
 @api.post("/auth/verify-email")
+@doc("Anmeldung", json=TokenInput, key=False)
 def verify_email():
     """Bestätigt die Registrierung bzw. eine geänderte E-Mail-Adresse (pending_email)."""
     data = validate(TokenInput, json_body())
@@ -101,6 +106,7 @@ def verify_email():
 
 
 @api.post("/auth/login")
+@doc("Anmeldung", json=LoginInput, key=False)
 def login():
     data = validate(LoginInput, json_body())
     field = User.email if "@" in data.login else User.username
@@ -141,6 +147,7 @@ def _locked(user: User) -> ApiError:
 
 
 @api.post("/auth/logout")
+@doc("Anmeldung", key=False)
 def logout():
     response = make_response("", 204)
     end_session(response)
@@ -148,12 +155,14 @@ def logout():
 
 
 @api.get("/auth/me")
+@doc("Anmeldung")
 def me():
     user = current_user()
     return jsonify(user=user_json(user) if user else None)
 
 
 @api.post("/auth/password-reset")
+@doc("Anmeldung", json=EmailRequestInput, key=False)
 def request_password_reset():
     """Immer dieselbe Antwort; Mail nur an bestätigte, nicht gelöschte Accounts."""
     data = validate(EmailRequestInput, json_body())
@@ -175,6 +184,7 @@ def request_password_reset():
 
 
 @api.post("/auth/password-reset/confirm")
+@doc("Anmeldung", json=PasswordResetInput, key=False)
 def confirm_password_reset():
     data = validate(PasswordResetInput, json_body())
     user = db.session.scalars(

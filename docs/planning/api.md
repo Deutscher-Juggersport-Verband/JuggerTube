@@ -32,6 +32,8 @@ Status: festgelegt.
 | ohne Key, lesend (`GET`) | keine Begrenzung |
 | mit Session (eingeloggt im Frontend) | keine Begrenzung |
 - Dokumentation: automatisch erzeugte OpenAPI-/Swagger-Seite.
+- Die Zähler der Ratenbegrenzung liegen im Speicher des Backend-Prozesses (gleitendes Fenster von 60 Sekunden). Sie gelten pro Prozess und beginnen nach einem Neustart neu; bei mehreren Backend-Prozessen auf einen gemeinsamen Speicher (MySQL oder Redis) umstellen.
+- Nutzerverwaltung: In der Zeile jeder Person öffnet ein Button „API-Keys (n)“ einen Dialog mit Name, erstellt am, zuletzt benutzt, Status und dem Schalter `auto_approve`.
 
 Neue Entität `ApiKey` (ohne `is_deleted` und `updated_at`; ein Key wird über `revoked_at` ungültig, nicht gelöscht):
 
@@ -58,6 +60,36 @@ Neue Entität `ApiKey` (ohne `is_deleted` und `updated_at`; ein Key wird über `
 - `GET /api/videos/links`: nur MODERATOR/ADMIN (Session oder API-Key). Liefert die `video_link`-Werte aller nicht gelöschten Videos, alle Status (`PENDING`, `APPROVED`, `DECLINED`), ohne Paginierung: `{"items": ["https://…", …]}`. Zweck: Die Importer überspringen bereits vorhandene Videos (siehe [importer.md](importer.md)).
 - Die Auswahl-Endpunkte `GET /api/teams/options` und `GET /api/tournaments/options` liefern `aliases` mit (Grundlage für die Importer, siehe [importer.md](importer.md)).
 - Es gelten dieselben Validierungsregeln wie bei einzelnen Einträgen ([datenmodell.md](datenmodell.md)).
+
+### Format
+
+`POST /api/import` mit je einer Liste pro Art; jede Liste ist optional. Videos verweisen über die Merkmale statt über IDs:
+
+```json
+{
+  "channels": [{"name": "Jugger TV", "channel_link": "https://youtube.com/@tv"}],
+  "teams": [{"name": "Pink Pain", "city": "Hamburg"}],
+  "tournaments": [{"name": "DM", "city": "Berlin", "start_date": "2025-06-14", "end_date": "2025-06-15"}],
+  "videos": [{
+    "name": "Finale", "category": "match", "video_link": "https://youtu.be/x",
+    "upload_date": "2025-06-20", "game_system": "stones",
+    "channel_link": "https://youtube.com/@tv",
+    "team_one": "Pink Pain", "team_two": "Rigor Mortis",
+    "tournament": {"name": "DM", "start_date": "2025-06-14"}
+  }]
+}
+```
+
+Die Antwort hat dieselbe Struktur; jeder Eintrag wird über seine Position (`index`) in der jeweiligen Liste zugeordnet:
+
+```json
+{
+  "channels": [{"index": 0, "result": "created", "id": 4}],
+  "teams": [{"index": 0, "result": "skipped", "id": 2}],
+  "tournaments": [],
+  "videos": [{"index": 0, "result": "error", "errors": [{"field": "team_two", "code": "not_found", "message": "..."}]}]
+}
+```
 
 ### Fehler und Duplikate
 

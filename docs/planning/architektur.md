@@ -11,7 +11,7 @@ Status: festgelegt.
 | ORM | SQLAlchemy |
 | Migrationen | Flask-Migrate (Alembic) |
 | Validierung | Pydantic |
-| API-Dokumentation | OpenAPI/Swagger, automatisch aus den Pydantic-Modellen erzeugt (z. B. `flask-openapi3`) |
+| API-Dokumentation | OpenAPI/Swagger, automatisch aus den Pydantic-Modellen erzeugt mit SpecTree (Dekoratoren an den bestehenden Flask-Routen, ohne eigene Validierung); Swagger-UI unter `/api/docs/swagger/` |
 | Frontend | React mit TypeScript, Vite, Bootstrap, SCSS |
 | Lokale Entwicklung | ddev (inkl. Mailpit für Mails) |
 | Produktion | Hetzner Cloud-Server, Docker Compose |

@@ -11,13 +11,16 @@
     "username": "beispiel-moderator",
     "email": "moderator@example.org",
     "password": "beispiel-moderator-passwort",
-    "language": "de"
+    "language": "de",
+    "api_key": "jt_beispiel-moderator-api-key"
   },
   {
     "role": "admin",
     "username": "beispiel-admin",
     "email": "admin@example.org",
     "password": "beispiel-admin-passwort",
-    "language": "en"
+    "language": "en",
+    "api_key": "jt_beispiel-admin-api-key",
+    "api_key_auto_approve": true
   }
 ]

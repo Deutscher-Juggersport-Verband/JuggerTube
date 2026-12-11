@@ -8,4 +8,4 @@ def health():
     return jsonify(status="ok")
 
 
-from . import account, auth  # noqa: E402,F401  (Routen registrieren)
+from . import account, admin, api_keys, auth, bulk_import, entities, videos  # noqa: E402,F401  (Routen registrieren)

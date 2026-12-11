@@ -25,7 +25,12 @@ class ApiError(Exception):
 def register_error_handlers(app: Flask) -> None:
     @app.errorhandler(ApiError)
     def api_error(exc: ApiError):
-        return jsonify(errors=exc.errors), exc.status
+        headers = {}
+        if exc.status == 429:
+            headers["Retry-After"] = str(exc.errors[0]["retry_after"])
+        elif exc.status == 401 and exc.errors[0]["code"] == "invalid_api_key":
+            headers["WWW-Authenticate"] = "Bearer"
+        return jsonify(errors=exc.errors), exc.status, headers
 
     @app.errorhandler(ValidationFailed)
     def validation_failed(exc: ValidationFailed):

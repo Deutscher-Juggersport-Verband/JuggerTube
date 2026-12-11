@@ -43,6 +43,8 @@ describe('AccountPage', () => {
   it('meldet, dass der letzte Admin sich nicht löschen kann', async () => {
     vi.spyOn(window, 'confirm').mockReturnValue(true)
     mockFetch({
+      'GET /account/api-keys': { body: { items: [] } },
+      'GET /account/videos?page=1': { body: { items: [], page: 1, per_page: 20, total: 0, pages: 1 } },
       'DELETE /account': {
         status: 409,
         body: { errors: [{ code: 'last_admin', message: 'x' }] },

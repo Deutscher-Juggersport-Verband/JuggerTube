@@ -64,7 +64,7 @@ ddev exec -s backend pytest
 ddev exec -s frontend npm test
 ```
 
-Cypress läuft auf dem Host gegen die laufende App. Die Tests brauchen die Beispieldaten (`flask seed`) und lesen Mails aus Mailpit:
+Cypress läuft auf dem Host gegen die laufende App. Die Tests brauchen die Beispieldaten (`flask seed`) und lesen Mails aus Mailpit. In ddev ist die Ratenbegrenzung aktiv; da sich Cypress oft hintereinander anmeldet, kann ein vollständiger Lauf dort an das Limit von 30 Anmeldungen pro Minute stoßen. Dann den Docker-Compose-Teststack nutzen (siehe unten), der sie abschaltet:
 
 ```bash
 cd frontend && npm ci && CYPRESS_BASE_URL=https://juggertube.ddev.site CYPRESS_MAILPIT_URL=http://juggertube.ddev.site:8025 npx cypress run

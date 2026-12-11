@@ -109,6 +109,7 @@ Gilt für `Tournament.aliases` und `Team.aliases`. Zweck: Zuordnung von Videotit
 - Kanal, Team und Turnier eines Videos müssen bereits existieren (nicht gelöscht).
 - Nur MODERATOR und ADMIN dürfen fehlende Kanäle, Teams oder Turniere neu anlegen.
 - Gast oder USER: Fehlt eine benötigte Entität, kann das Video nicht eingereicht werden.
+- Bearbeiten: Nur neu gewählte Verweise müssen existieren und nicht gelöscht sein. Ein unveränderter Verweis auf einen inzwischen gelöschten Eintrag bleibt beim Speichern erhalten.
 
 ### Review
 
