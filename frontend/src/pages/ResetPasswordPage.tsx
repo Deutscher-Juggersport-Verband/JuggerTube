@@ -13,7 +13,7 @@ export default function ResetPasswordPage() {
   const token = params.get('token')
   return (
     <div className="row justify-content-center">
-      <div className="col-md-6 col-lg-5">
+      <div className="col-md-7 col-lg-5 form-card">
         <h1>{t('pages.resetPassword')}</h1>
         {token ? <NewPasswordForm token={token} /> : <RequestForm />}
       </div>

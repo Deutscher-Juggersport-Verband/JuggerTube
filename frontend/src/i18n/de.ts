@@ -1,5 +1,5 @@
 const de = {
-  app: { name: 'Juggertube' },
+  app: { name: 'Juggertube', tagline: 'Das Videoarchiv für Jugger' },
   language: { label: 'Sprache', de: 'Deutsch', en: 'English' },
   nav: {
     home: 'Videos',

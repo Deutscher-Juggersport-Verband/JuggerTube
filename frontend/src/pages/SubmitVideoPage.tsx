@@ -12,7 +12,7 @@ export default function SubmitVideoPage() {
 
   return (
     <div className="row justify-content-center">
-      <div className="col-lg-8">
+      <div className="col-lg-8 form-card">
         <h1>{t('pages.submitVideo')}</h1>
         {saved && (
           <SuccessAlert>

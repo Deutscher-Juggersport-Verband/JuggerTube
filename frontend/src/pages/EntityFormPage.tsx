@@ -25,7 +25,7 @@ export default function EntityFormPage({ kind }: { kind: EntityKind }) {
 
   return (
     <div className="row justify-content-center">
-      <div className="col-md-8 col-lg-6">
+      <div className="col-md-8 col-lg-6 form-card">
         <h1>{title}</h1>
         <ErrorAlert error={error} />
         {id && !entity && !error ? (

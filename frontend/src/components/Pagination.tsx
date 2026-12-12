@@ -1,3 +1,4 @@
+import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 
@@ -27,20 +28,26 @@ export default function Pagination({ page, pages, name = 'page' }: { page: numbe
 
   return (
     <nav aria-label={t('pagination.label')}>
-      <ul className="pagination">
+      <ul className="pagination flex-wrap">
         <li className={`page-item ${page <= 1 ? 'disabled' : ''}`}>
           <button type="button" className="page-link" onClick={() => go(page - 1)} disabled={page <= 1}>
             {t('pagination.previous')}
           </button>
         </li>
         {numbers.map((n, index) => (
-          <li key={n} className={`page-item ${n === page ? 'active' : ''}`}>
-            {index > 0 && n - numbers[index - 1] > 1 && <span className="page-link disabled">…</span>}
-            <button type="button" className="page-link" onClick={() => go(n)}
-              aria-current={n === page ? 'page' : undefined}>
-              {n}
-            </button>
-          </li>
+          <Fragment key={n}>
+            {index > 0 && n - numbers[index - 1] > 1 && (
+              <li className="page-item disabled" aria-hidden="true">
+                <span className="page-link">…</span>
+              </li>
+            )}
+            <li className={`page-item ${n === page ? 'active' : ''}`}>
+              <button type="button" className="page-link" onClick={() => go(n)}
+                aria-current={n === page ? 'page' : undefined}>
+                {n}
+              </button>
+            </li>
+          </Fragment>
         ))}
         <li className={`page-item ${page >= pages ? 'disabled' : ''}`}>
           <button type="button" className="page-link" onClick={() => go(page + 1)} disabled={page >= pages}>

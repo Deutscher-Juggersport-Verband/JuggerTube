@@ -1,7 +1,7 @@
 import type { Translations } from './de'
 
 const en: Translations = {
-  app: { name: 'Juggertube' },
+  app: { name: 'Juggertube', tagline: 'The video archive for Jugger' },
   language: { label: 'Language', de: 'Deutsch', en: 'English' },
   nav: {
     home: 'Videos',

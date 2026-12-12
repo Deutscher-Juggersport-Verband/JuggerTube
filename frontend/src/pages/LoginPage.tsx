@@ -19,7 +19,7 @@ export default function LoginPage() {
 
   return (
     <div className="row justify-content-center">
-      <div className="col-md-6 col-lg-5">
+      <div className="col-md-7 col-lg-5 form-card">
         <h1>{t('pages.login')}</h1>
         <form onSubmit={onSubmit} noValidate>
           <ErrorAlert error={error}>
@@ -37,7 +37,7 @@ export default function LoginPage() {
             autoComplete="current-password" required />
           <SubmitButton busy={busy}>{t('login.submit')}</SubmitButton>
         </form>
-        <ul className="list-unstyled mt-3">
+        <ul className="list-unstyled auth-links">
           <li><Link to="/reset-password">{t('login.forgotPassword')}</Link></li>
           <li><Link to="/verify-email">{t('login.resendVerification')}</Link></li>
           <li>

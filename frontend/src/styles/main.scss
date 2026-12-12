@@ -1,4 +1,367 @@
-@use 'bootstrap/scss/bootstrap';
+// Design: schlichtes, helles Theme auf Bootstrap-Basis.
+// Eine Akzentfarbe (Orange), neutrale Grautöne, weiße Flächen auf hellgrauem Grund.
+
+@use 'sass:color';
+
+$jt-accent: #c2410c; // Kontrast auf Weiß ≈ 5,2:1 (WCAG AA)
+$jt-ink: #1d2025;
+$jt-nav: #17191e;
+$jt-surface: #ffffff;
+$jt-canvas: #f3f4f6;
+$jt-line: #e3e5e9;
+$jt-muted: #5f6673;
+
+@use 'bootstrap/scss/bootstrap' with (
+  $primary: $jt-accent,
+  $secondary: #5f6673,
+  $success: #15803d,
+  $danger: #b91c1c,
+  $warning: #d97706,
+  $info: #0e7490,
+  $dark: $jt-nav,
+
+  $body-bg: $jt-surface,
+  $body-color: $jt-ink,
+  $body-secondary-color: $jt-muted,
+  $border-color: $jt-line,
+
+  $font-size-base: 0.9375rem,
+  $headings-font-weight: 650,
+  $headings-color: $jt-ink,
+  $h1-font-size: 1.75rem,
+  $h2-font-size: 1.375rem,
+  $h3-font-size: 1.2rem,
+  $h4-font-size: 1.1rem,
+  $h5-font-size: 1.05rem,
+  $h6-font-size: 1rem,
+
+  $link-color: $jt-accent,
+  $link-decoration: none,
+  $link-hover-decoration: underline,
+
+  $border-radius: 0.5rem,
+  $border-radius-sm: 0.375rem,
+  $border-radius-lg: 0.75rem,
+
+  $box-shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06),
+  $box-shadow: 0 4px 16px rgba(16, 24, 40, 0.08),
+
+  $btn-font-weight: 500,
+  $btn-padding-x: 0.9rem,
+
+  $input-border-color: #d3d6dc,
+  $input-placeholder-color: #9aa0aa,
+  $form-label-font-weight: 500,
+  $form-label-margin-bottom: 0.35rem,
+
+  $card-border-color: $jt-line,
+  $card-cap-bg: $jt-surface,
+  $card-spacer-y: 1.25rem,
+  $card-spacer-x: 1.25rem,
+
+  $table-cell-padding-y: 0.65rem,
+  $table-cell-padding-x: 0.75rem,
+  $table-th-font-weight: 600,
+  $table-border-color: $jt-line,
+
+  $badge-font-weight: 600,
+  $badge-padding-x: 0.6em,
+  $badge-border-radius: 999px,
+
+  $navbar-padding-y: 0.65rem,
+  $navbar-dark-color: rgba(255, 255, 255, 0.72),
+  $navbar-dark-hover-color: #fff,
+  $navbar-dark-active-color: #fff,
+
+  $dropdown-border-color: $jt-line,
+  $dropdown-box-shadow: 0 8px 24px rgba(16, 24, 40, 0.12),
+  $dropdown-link-active-bg: $jt-accent,
+
+  $pagination-border-color: $jt-line,
+  $pagination-disabled-bg: $jt-surface
+);
+
+// ---------------------------------------------------------------- Grundlayout
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+// Komponenten nutzen $body-bg (Weiß); die Seite selbst liegt auf hellem Grau
+body {
+  background-color: $jt-canvas;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.app-main {
+  flex: 1 0 auto;
+}
+
+h1 {
+  letter-spacing: -0.01em;
+  margin-bottom: 1.25rem;
+}
+
+// ---------------------------------------------------------------- Navigation
+
+.app-navbar {
+  border-bottom: 3px solid $jt-accent;
+
+  .navbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .nav-link {
+    font-weight: 500;
+    border-radius: 0.375rem;
+    padding-inline: 0.75rem !important;
+  }
+
+  .nav-link.active {
+    background-color: rgba(255, 255, 255, 0.08);
+  }
+}
+
+.brand-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.45rem;
+  background-color: $jt-accent;
+  color: #fff;
+
+  svg {
+    width: 0.8rem;
+    height: 0.8rem;
+    margin-left: 0.1rem;
+  }
+}
+
+// ---------------------------------------------------------------- Footer
+
+.app-footer {
+  flex-shrink: 0;
+  border-top: 1px solid $jt-line;
+  background-color: $jt-surface;
+  color: $jt-muted;
+  font-size: 0.85rem;
+}
+
+// ---------------------------------------------------------------- Flächen
+
+.card {
+  box-shadow: bootstrap.$box-shadow-sm;
+}
+
+.card-header {
+  font-weight: 600;
+}
+
+// Seitentitel mit Aktionen rechts
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+
+  h1 {
+    margin-bottom: 0;
+  }
+}
+
+// Formular-/Auth-Seiten: Inhalt in einer Karte
+.form-card {
+  background-color: $jt-surface;
+  border: 1px solid $jt-line;
+  border-radius: 0.75rem;
+  box-shadow: bootstrap.$box-shadow-sm;
+  padding: 1.5rem;
+
+  @include bootstrap.media-breakpoint-up(md) {
+    padding: 2rem;
+  }
+
+  > h1 {
+    font-size: 1.5rem;
+  }
+}
+
+.auth-links {
+  border-top: 1px solid $jt-line;
+  padding-top: 1rem;
+  margin-top: 1.5rem;
+  margin-bottom: 0;
+  font-size: 0.9rem;
+
+  li + li {
+    margin-top: 0.35rem;
+  }
+}
+
+// Tabellen auf Listenseiten: weiße Karte
+.table-card {
+  background-color: $jt-surface;
+  border: 1px solid $jt-line;
+  border-radius: 0.75rem;
+  box-shadow: bootstrap.$box-shadow-sm;
+  margin-bottom: 1.25rem;
+
+  .table {
+    margin-bottom: 0;
+  }
+
+  .table > :not(caption) > * > * {
+    padding-inline: 1rem;
+  }
+
+  tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+}
+
+.table > thead th {
+  color: $jt-muted;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.table > thead {
+  --bs-table-bg: #fafbfc;
+}
+
+.nav-tabs .nav-link {
+  font-weight: 500;
+}
+
+.btn-sm {
+  --bs-btn-font-size: 0.8125rem;
+}
+
+// ---------------------------------------------------------------- Startseite
+
+.filter-panel {
+  .form-label {
+    font-size: 0.8rem;
+    color: $jt-muted;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 600;
+  }
+}
+
+.result-count {
+  color: $jt-muted;
+  font-size: 0.875rem;
+  margin-bottom: 0.75rem;
+}
+
+.video-card {
+  overflow: hidden;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &:hover,
+  &:focus-within {
+    transform: translateY(-2px);
+    box-shadow: bootstrap.$box-shadow;
+  }
+
+  .video-thumb {
+    position: relative;
+    overflow: hidden;
+    background-color: #e7e9ed;
+  }
+
+  img {
+    width: 100%;
+    height: 100%;
+    transition: transform 0.25s ease;
+  }
+
+  &:hover img {
+    transform: scale(1.03);
+  }
+
+  .card-body {
+    padding: 0.9rem 1rem 0.75rem;
+  }
+
+  .card-title a {
+    color: $jt-ink;
+    text-decoration: none;
+  }
+
+  &:hover .card-title a {
+    color: $jt-accent;
+  }
+
+  .card-footer {
+    background-color: transparent;
+    padding: 0.6rem 1rem;
+  }
+}
+
+.category-badge {
+  background-color: color.adjust($jt-accent, $lightness: 50%);
+  color: color.adjust($jt-accent, $lightness: -12%);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+// ---------------------------------------------------------------- Videodetail
+
+.video-player {
+  border-radius: 0.75rem;
+  overflow: hidden;
+  background-color: #000;
+  box-shadow: bootstrap.$box-shadow;
+
+  iframe {
+    border: 0;
+  }
+}
+
+.detail-list {
+  margin-bottom: 0;
+
+  dt {
+    color: $jt-muted;
+    font-weight: 500;
+  }
+
+  > dt,
+  > dd {
+    padding-block: 0.6rem;
+    margin-bottom: 0;
+    border-bottom: 1px solid $jt-line;
+  }
+
+  > dt:last-of-type,
+  > dd:last-of-type {
+    border-bottom: 0;
+  }
+}
+
+// ---------------------------------------------------------------- Komponenten
 
 .avatar {
   display: inline-block;
@@ -11,6 +374,10 @@
   background-color: #6c8ebf;
 }
 
+.app-navbar .avatar {
+  outline: 2px solid rgba(255, 255, 255, 0.25);
+}
+
 .searchable-select-list {
   z-index: 1050;
   max-height: 16rem;
@@ -18,11 +385,15 @@
   cursor: pointer;
 }
 
-.video-card img {
-  width: 100%;
-  height: 100%;
-}
-
 .searchable-filter > .mb-3 {
   margin-bottom: 0 !important;
+}
+
+.empty-state {
+  background-color: $jt-surface;
+  border: 1px dashed #cfd3da;
+  border-radius: 0.75rem;
+  color: $jt-muted;
+  padding: 2.5rem 1rem;
+  text-align: center;
 }

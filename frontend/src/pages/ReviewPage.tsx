@@ -40,9 +40,9 @@ export default function ReviewPage({ status }: { status: 'pending' | 'declined' 
       {!data ? (
         <Loading />
       ) : data.items.length === 0 ? (
-        <p className="text-body-secondary">{t(`review.empty.${status}`)}</p>
+        <p className="empty-state">{t(`review.empty.${status}`)}</p>
       ) : (
-        <div className="table-responsive">
+        <div className="table-responsive table-card">
           <table className="table align-middle">
             <thead>
               <tr>

@@ -40,9 +40,12 @@ export default function NavBar() {
   }
 
   return (
-    <nav className="navbar navbar-expand-lg navbar-dark bg-dark">
+    <nav className="navbar navbar-expand-lg navbar-dark bg-dark app-navbar sticky-top">
       <div className="container">
         <Link className="navbar-brand" to="/" onClick={close}>
+          <span className="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 10 12" fill="currentColor"><path d="M0 0v12l10-6z" /></svg>
+          </span>
           {t('app.name')}
         </Link>
         <button
@@ -56,7 +59,7 @@ export default function NavBar() {
           <span className="navbar-toggler-icon" />
         </button>
         <div className={`collapse navbar-collapse ${open ? 'show' : ''}`} id="main-nav">
-          <ul className="navbar-nav me-auto">
+          <ul className="navbar-nav me-auto gap-lg-1 my-2 my-lg-0">
             <Item to="/" label={t('nav.home')} onClick={close} />
             <Item to="/submit" label={t('nav.submitVideo')} onClick={close} />
             {hasRole(user, 'moderator') && (
@@ -76,7 +79,7 @@ export default function NavBar() {
               </NavDropdown>
             )}
           </ul>
-          <div className="d-flex align-items-center gap-3">
+          <div className="d-flex align-items-center gap-2 gap-lg-3 pb-2 pb-lg-0">
             <LanguageSwitcher />
             {user ? (
               <>
@@ -92,7 +95,7 @@ export default function NavBar() {
                 <Link className="btn btn-sm btn-outline-light" to="/login" onClick={close}>
                   {t('nav.login')}
                 </Link>
-                <Link className="btn btn-sm btn-light" to="/register" onClick={close}>
+                <Link className="btn btn-sm btn-primary" to="/register" onClick={close}>
                   {t('nav.register')}
                 </Link>
               </>
