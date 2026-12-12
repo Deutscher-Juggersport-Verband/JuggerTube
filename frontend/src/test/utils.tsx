@@ -5,6 +5,7 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import { vi } from 'vitest'
 import type { Language, Role, User } from '../api/auth'
 import { AuthProvider } from '../auth/AuthContext'
+import { CONSENT_KEY, CONSENT_VERSION, ConsentProvider } from '../consent/ConsentContext'
 import { createI18n } from '../i18n'
 
 export function makeUser(overrides: Partial<User> = {}): User {
@@ -31,18 +32,25 @@ interface Options {
   user?: User | null
   route?: string
   language?: Language
+  /** YouTube-Einwilligung vorab speichern; undefined = noch keine Entscheidung */
+  consent?: boolean
 }
 
-export function renderApp(ui: ReactElement, { user = null, route = '/', language = 'de' }: Options = {}) {
+export function renderApp(ui: ReactElement, { user = null, route = '/', language = 'de', consent }: Options = {}) {
+  if (consent !== undefined) {
+    localStorage.setItem(CONSENT_KEY, JSON.stringify({ version: CONSENT_VERSION, youtube: consent, decidedAt: '2025-01-01T00:00:00Z' }))
+  }
   const i18n = createI18n(language)
   const result = render(
     <I18nextProvider i18n={i18n}>
       <MemoryRouter initialEntries={[route]}>
         <AuthProvider initialUser={user}>
-          <Routes>
-            <Route path="*" element={ui} />
-          </Routes>
-          <LocationProbe />
+          <ConsentProvider>
+            <Routes>
+              <Route path="*" element={ui} />
+            </Routes>
+            <LocationProbe />
+          </ConsentProvider>
         </AuthProvider>
       </MemoryRouter>
     </I18nextProvider>,

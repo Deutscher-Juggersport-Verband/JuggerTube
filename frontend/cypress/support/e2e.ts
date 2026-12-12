@@ -19,6 +19,16 @@ declare global {
   }
 }
 
+// Consent-Banner standardmäßig vorab beantworten (YouTube erlaubt), damit er keine Elemente verdeckt.
+// Tests zum Banner selbst setzen `{ env: { consent: null } }` (keine Entscheidung) oder `false`.
+Cypress.on('window:before:load', (win) => {
+  const consent = Cypress.env('consent')
+  if (consent === null) return
+  win.localStorage.setItem('jt-consent', JSON.stringify({
+    version: 1, youtube: consent !== false, decidedAt: new Date().toISOString(),
+  }))
+})
+
 Cypress.Commands.add('loginAs', (role) => {
   return cy.readFile<Account[]>('../backend/seed/accounts.example.json').then((accounts) => {
     const account = accounts.find((a) => a.role === role)!
