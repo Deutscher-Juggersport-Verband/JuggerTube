@@ -64,7 +64,7 @@ export default function UsersPage() {
       {!data ? (
         <Loading />
       ) : (
-        <div className="table-responsive">
+        <div className="table-responsive table-card">
           <table className="table align-middle">
             <thead>
               <tr>

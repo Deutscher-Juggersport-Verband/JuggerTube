@@ -14,7 +14,7 @@ export default function VideoCard({ video }: { video: Video }) {
 
   return (
     <div className="card h-100 video-card">
-      <Link to={`/videos/${video.id}`} className="ratio ratio-16x9 bg-body-secondary" tabIndex={-1} aria-hidden="true">
+      <Link to={`/videos/${video.id}`} className="ratio ratio-16x9 video-thumb" tabIndex={-1} aria-hidden="true">
         {id ? (
           <img src={youtubeThumbnail(id)} alt="" loading="lazy" className="card-img-top object-fit-cover" />
         ) : (
@@ -24,16 +24,16 @@ export default function VideoCard({ video }: { video: Video }) {
         )}
       </Link>
       <div className="card-body">
-        <span className="badge text-bg-secondary mb-2">{t(`enums.category.${video.category}`)}</span>
-        <h2 className="h6 card-title">
+        <span className="badge category-badge mb-2">{t(`enums.category.${video.category}`)}</span>
+        <h2 className="h6 card-title mb-1">
           <Link to={`/videos/${video.id}`} className="stretched-link text-decoration-none">{video.name}</Link>
         </h2>
-        {teams && <div className="small">{teams}</div>}
-        {video.tournament && <div className="small">{video.tournament.name}</div>}
+        {teams && <div className="small text-body-secondary">{teams}</div>}
+        {video.tournament && <div className="small text-body-secondary">{video.tournament.name}</div>}
       </div>
       <div className="card-footer small text-body-secondary d-flex justify-content-between">
-        <span>{video.channel.name}</span>
-        <span title={t(video.date_of_recording ? 'videoFields.date_of_recording' : 'videoFields.upload_date')}>
+        <span className="text-truncate me-2">{video.channel.name}</span>
+        <span className="text-nowrap" title={t(video.date_of_recording ? 'videoFields.date_of_recording' : 'videoFields.upload_date')}>
           {format.date(date)}
         </span>
       </div>

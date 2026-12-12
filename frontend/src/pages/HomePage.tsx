@@ -57,58 +57,58 @@ export default function HomePage() {
     <>
       <h1 className="visually-hidden">{t('pages.home')}</h1>
       <form
-        className="row g-2 align-items-end mb-3"
+        className="card card-body filter-panel mb-4"
         role="search"
         onSubmit={(e) => { e.preventDefault(); update(text) }}
       >
-        {TEXT_FILTERS.map((field) => (
-          <div className="col-sm-6 col-lg-3" key={field}>
-            <label htmlFor={`filter-${field}`} className="form-label">{t(`home.filter.${field}`)}</label>
-            <input id={`filter-${field}`} type="search" className="form-control" value={text[field]}
-              onChange={(e) => setText({ ...text, [field]: e.target.value })} />
+        <div className="row g-3 align-items-end">
+          {TEXT_FILTERS.map((field) => (
+            <div className="col-6 col-lg-3" key={field}>
+              <label htmlFor={`filter-${field}`} className="form-label">{t(`home.filter.${field}`)}</label>
+              <input id={`filter-${field}`} type="search" className="form-control" value={text[field]}
+                onChange={(e) => setText({ ...text, [field]: e.target.value })} />
+            </div>
+          ))}
+          <div className="col-6 col-lg-3">
+            <label htmlFor="filter-category" className="form-label">{t('home.filter.category')}</label>
+            <select id="filter-category" className="form-select" value={params.get('category') ?? ''}
+              onChange={(e) => update({ ...text, category: e.target.value })}>
+              <option value="">{t('home.filter.all')}</option>
+              {CATEGORIES.map((c) => <option key={c} value={c}>{t(`enums.category.${c}`)}</option>)}
+            </select>
           </div>
-        ))}
-        <div className="col-sm-6 col-lg-3">
-          <label htmlFor="filter-category" className="form-label">{t('home.filter.category')}</label>
-          <select id="filter-category" className="form-select" value={params.get('category') ?? ''}
-            onChange={(e) => update({ ...text, category: e.target.value })}>
-            <option value="">{t('home.filter.all')}</option>
-            {CATEGORIES.map((c) => <option key={c} value={c}>{t(`enums.category.${c}`)}</option>)}
-          </select>
-        </div>
-        <div className="col-sm-6 col-lg-3 searchable-filter">
-          <SearchableSelect id="filter-channel" label={t('home.filter.channel')} options={channelOptions}
-            value={channelId} onChange={(value) => update({ ...text, channel_id: value ? String(value) : null })} />
-        </div>
-        <div className="col-sm-6 col-lg-3">
-          <label htmlFor="sort" className="form-label">{t('home.sort.label')}</label>
-          <select id="sort" className="form-select" value={params.get('sort') ?? 'created_desc'}
-            onChange={(e) => update({ ...text, sort: e.target.value === 'created_desc' ? null : e.target.value })}>
-            {SORTS.map((s) => <option key={s} value={s}>{t(`home.sort.${s}`)}</option>)}
-          </select>
-        </div>
-        <div className="col-auto">
-          <button type="submit" className="btn btn-primary">{t('home.search')}</button>
-        </div>
-        {hasFilters && (
-          <div className="col-auto">
-            <button type="button" className="btn btn-outline-secondary" onClick={() => {
-              setParams(params.get('sort') ? { sort: params.get('sort')! } : {})
-            }}>
-              {t('home.reset')}
-            </button>
+          <div className="col-6 col-lg-3 searchable-filter">
+            <SearchableSelect id="filter-channel" label={t('home.filter.channel')} options={channelOptions}
+              value={channelId} onChange={(value) => update({ ...text, channel_id: value ? String(value) : null })} />
           </div>
-        )}
+          <div className="col-6 col-lg-3">
+            <label htmlFor="sort" className="form-label">{t('home.sort.label')}</label>
+            <select id="sort" className="form-select" value={params.get('sort') ?? 'created_desc'}
+              onChange={(e) => update({ ...text, sort: e.target.value === 'created_desc' ? null : e.target.value })}>
+              {SORTS.map((s) => <option key={s} value={s}>{t(`home.sort.${s}`)}</option>)}
+            </select>
+          </div>
+          <div className="col-12 col-lg-6 d-flex flex-wrap gap-2 justify-content-lg-end">
+            <button type="submit" className="btn btn-primary px-4">{t('home.search')}</button>
+            {hasFilters && (
+              <button type="button" className="btn btn-outline-secondary" onClick={() => {
+                setParams(params.get('sort') ? { sort: params.get('sort')! } : {})
+              }}>
+                {t('home.reset')}
+              </button>
+            )}
+          </div>
+        </div>
       </form>
 
       <ErrorAlert error={error} />
       {!data && !error ? (
         <Loading />
       ) : data && data.items.length === 0 ? (
-        <p className="text-body-secondary">{t(hasFilters ? 'home.noResults' : 'home.empty')}</p>
+        <p className="empty-state">{t(hasFilters ? 'home.noResults' : 'home.empty')}</p>
       ) : data && (
         <>
-          <p className="text-body-secondary small">{t('home.count', { count: data.total })}</p>
+          <p className="result-count">{t('home.count', { count: data.total })}</p>
           <div className="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-3 mb-4">
             {data.items.map((video) => <div className="col" key={video.id}><VideoCard video={video} /></div>)}
           </div>

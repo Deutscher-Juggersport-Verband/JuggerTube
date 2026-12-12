@@ -45,7 +45,7 @@ export default function EntityListPage({ kind }: { kind: EntityKind }) {
 
   return (
     <>
-      <div className="d-flex justify-content-between align-items-center mb-3">
+      <div className="page-header">
         <h1 className="mb-0">{t(`pages.${kind}`)}</h1>
         <Link to={`/${kind}/new`} className="btn btn-primary">{t('entities.new')}</Link>
       </div>
@@ -53,9 +53,9 @@ export default function EntityListPage({ kind }: { kind: EntityKind }) {
       {!data ? (
         <Loading />
       ) : data.items.length === 0 ? (
-        <p className="text-body-secondary">{t('entities.empty')}</p>
+        <p className="empty-state">{t('entities.empty')}</p>
       ) : (
-        <div className="table-responsive">
+        <div className="table-responsive table-card">
           <table className="table align-middle">
             <thead>
               <tr>

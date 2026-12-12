@@ -101,9 +101,9 @@ export default function DeletedPage() {
       {!data ? (
         <Loading />
       ) : data.items.length === 0 ? (
-        <p className="text-body-secondary">{t('admin.deleted.empty')}</p>
+        <p className="empty-state">{t('admin.deleted.empty')}</p>
       ) : (
-        <div className="table-responsive">
+        <div className="table-responsive table-card">
           <table className="table align-middle">
             <thead>
               <tr>

@@ -22,7 +22,7 @@ export default function RegisterPage() {
 
   return (
     <div className="row justify-content-center">
-      <div className="col-md-6 col-lg-5">
+      <div className="col-md-7 col-lg-5 form-card">
         <h1>{t('pages.register')}</h1>
         {done ? (
           <SuccessAlert>{t('register.success')}</SuccessAlert>
@@ -43,7 +43,7 @@ export default function RegisterPage() {
             <SubmitButton busy={busy}>{t('register.submit')}</SubmitButton>
           </form>
         )}
-        <p className="mt-3">
+        <p className="auth-links">
           {t('register.haveAccount')} <Link to="/login">{t('nav.login')}</Link>
         </p>
       </div>

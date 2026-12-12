@@ -19,7 +19,7 @@ export default function VerifyEmailPage() {
   const token = params.get('token')
   return (
     <div className="row justify-content-center">
-      <div className="col-md-6 col-lg-5">
+      <div className="col-md-7 col-lg-5 form-card">
         <h1>{t('pages.verifyEmail')}</h1>
         {token ? <ConfirmToken token={token} /> : <ResendForm />}
       </div>

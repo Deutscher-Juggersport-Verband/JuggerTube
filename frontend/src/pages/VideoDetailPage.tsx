@@ -53,8 +53,8 @@ export default function VideoDetailPage() {
 
   return (
     <article>
-      <div className="d-flex justify-content-between align-items-start gap-2 mb-3">
-        <h1 className="mb-0">{video.name}</h1>
+      <div className="page-header align-items-start">
+        <h1>{video.name}</h1>
         {hasRole(user, 'moderator') && (
           <Link to={`/videos/${video.id}/edit`} state={{ from: location.pathname }}
             className="btn btn-outline-primary text-nowrap">
@@ -63,19 +63,20 @@ export default function VideoDetailPage() {
         )}
       </div>
       {ytId ? (
-        <div className="ratio ratio-16x9 mb-3">
+        <div className="ratio ratio-16x9 mb-3 video-player">
           <iframe src={youtubeEmbed(ytId)} title={video.name} allowFullScreen
             allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" />
         </div>
       ) : null}
-      <p>
+      <p className="mb-4">
         <a href={video.video_link} target="_blank" rel="noreferrer" className={ytId ? '' : 'btn btn-primary'}>
           {t(ytId ? 'detail.openOnYoutube' : 'detail.openVideo')}
         </a>
       </p>
-      <div className="row">
+      <div className="row g-4">
         <div className="col-lg-8">
-          <dl className="row">
+          <div className="card">
+          <dl className="row card-body mx-0 detail-list">
             {rows.filter(([, value]) => value).map(([field, value]) => (
               <Fragment key={field}>
                 <dt className="col-sm-4">{t(`videoFields.${field}`)}</dt>
@@ -83,12 +84,13 @@ export default function VideoDetailPage() {
               </Fragment>
             ))}
           </dl>
+          </div>
         </div>
         {internal && (
           <aside className="col-lg-4">
             <div className="card">
               <div className="card-header">{t('detail.internal')}</div>
-              <dl className="card-body mb-0">
+              <dl className="card-body mb-0 small">
                 <dt>{t('review.status')}</dt>
                 <dd>{t(`enums.status.${video.status}`)}</dd>
                 <dt>{t('review.uploader')}</dt>
