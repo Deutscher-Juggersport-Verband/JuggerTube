@@ -52,6 +52,26 @@ describe('Startseite und Videodetailseite', () => {
     cy.contains('a', 'Video ansehen').should('have.attr', 'href', 'https://vimeo.com/123456789')
   })
 
+  it('Consent: ohne Zustimmung nichts von YouTube, Entscheidung bleibt gespeichert', { env: { consent: null } }, () => {
+    cy.visit('/')
+    cy.get('[role=dialog]').should('contain', 'Cookies und externe Inhalte')
+    cy.get('img[src*="ytimg.com"]').should('not.exist')
+    cy.contains('button', 'Nur notwendige').click()
+    cy.get('[role=dialog]').should('not.exist')
+
+    cy.get('#filter-name').type('DM 2025 Finale{enter}')
+    cy.contains('a', 'DM 2025 Finale').click()
+    cy.get('iframe').should('not.exist')
+    cy.contains('button', 'Video laden').click()
+    cy.get('iframe[src^="https://www.youtube-nocookie.com/embed/"]')
+
+    cy.contains('button', 'Cookie-Einstellungen').click()
+    cy.contains('button', 'YouTube-Inhalte erlauben').click()
+    cy.visit('/')
+    cy.get('[role=dialog]').should('not.exist')
+    cy.get('img[src*="ytimg.com"]').should('exist')
+  })
+
   it('Gäste sehen ausstehende Videos nicht, MODERATOR schon (mit internen Feldern)', () => {
     cy.loginAs('moderator')
     cy.visit('/pending')

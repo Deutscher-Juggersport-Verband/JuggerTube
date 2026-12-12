@@ -8,7 +8,8 @@ import { videosApi } from '../api/videos'
 import { hasRole, useAuth } from '../auth/AuthContext'
 import Loading from '../components/Loading'
 import { useFormat } from '../i18n/format'
-import { youtubeEmbed, youtubeId } from '../youtube'
+import YoutubePlayer from '../consent/YoutubePlayer'
+import { youtubeId } from '../youtube'
 import NotFoundPage from './NotFoundPage'
 
 /** Videodetailseite: alle Felder; interne Felder nur für MODERATOR/ADMIN (seiten.md) */
@@ -62,12 +63,7 @@ export default function VideoDetailPage() {
           </Link>
         )}
       </div>
-      {ytId ? (
-        <div className="ratio ratio-16x9 mb-3 video-player">
-          <iframe src={youtubeEmbed(ytId)} title={video.name} allowFullScreen
-            allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" />
-        </div>
-      ) : null}
+      {ytId ? <YoutubePlayer id={ytId} title={video.name} /> : null}
       <p className="mb-4">
         <a href={video.video_link} target="_blank" rel="noreferrer" className={ytId ? '' : 'btn btn-primary'}>
           {t(ytId ? 'detail.openOnYoutube' : 'detail.openVideo')}
