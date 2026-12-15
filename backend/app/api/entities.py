@@ -4,9 +4,10 @@ from functools import partial
 from dataclasses import dataclass
 from typing import Callable
 
-from flask import jsonify
+from flask import jsonify, request
 from sqlalchemy import select
 
+from ..aliases import search_condition, tournament_alias_conflicts
 from ..auth import moderator_required
 from ..errors import ApiError
 from ..extensions import db
@@ -14,7 +15,7 @@ from ..models import Channel, Team, Tournament, uniqueness_conflicts
 from ..schemas import ChannelInput, TeamInput, TournamentInput, validate
 from ..users import json_body
 from ..openapi import doc
-from ..schemas.docs import PageQuery
+from ..schemas.docs import EntityListQuery
 from . import api
 from .pagination import paginate
 from .serializers import channel_json, team_json, tournament_json
@@ -45,13 +46,22 @@ def get_active_or_404(model, entity_id: int):
 
 
 def raise_on_conflicts(obj) -> None:
-    conflicts = uniqueness_conflicts(obj)
-    if conflicts:
+    errors = [
+        {"code": "taken", "field": field, "message": f"{field} is already taken"}
+        for field in uniqueness_conflicts(obj)
+    ]
+    if isinstance(obj, Tournament):
+        errors += tournament_alias_conflicts(obj)
+    if errors:
         db.session.rollback()
-        raise ApiError.many(409, [
-            {"code": "taken", "field": field, "message": f"{field} is already taken"}
-            for field in conflicts
-        ])
+        raise ApiError.many(409, errors)
+
+
+def search_params() -> tuple[str, bool]:
+    """?q=Suchbegriff, ?aliases=0 schließt Aliase aus der Suche aus (Standard: mit Aliasen)."""
+    term = request.args.get("q", "").strip()
+    include_aliases = request.args.get("aliases", "1").lower() not in ("0", "false")
+    return term, include_aliases
 
 
 def register_entity_routes(config: EntityConfig) -> None:
@@ -62,7 +72,11 @@ def register_entity_routes(config: EntityConfig) -> None:
 
     @moderator_required
     def list_entries():
-        return jsonify(paginate(active().order_by(*config.order_by()), config.serialize))
+        query = active()
+        term, include_aliases = search_params()
+        if term:
+            query = query.where(search_condition(model, term, include_aliases))
+        return jsonify(paginate(query.order_by(*config.order_by()), config.serialize))
 
     def options():
         """Alle nicht gelöschten Einträge für Auswahllisten (öffentlich, z. B. Video einreichen)."""
@@ -102,7 +116,7 @@ def register_entity_routes(config: EntityConfig) -> None:
     def documented(view, op: str, **kw):
         return doc("Entitäten", operation_id=f"{name}_{op}", **kw)(view)
 
-    list_entries = documented(list_entries, "list", query=PageQuery)
+    list_entries = documented(list_entries, "list", query=EntityListQuery)
     options = documented(options, "options")
     get_entry = documented(get_entry, "get")
     create_entry = documented(create_entry, "create", json=config.schema)

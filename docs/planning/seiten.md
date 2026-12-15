@@ -46,6 +46,7 @@ Listenseiten für Turniere, Teams und Kanäle gibt es vorerst nur für MODERATOR
 - Spalten: Turnier: `name`, `city`, `start_date`, `end_date`; Team: `name`, `city`; Kanal: `name`, `channel_link`.
 - Sortierung: Turniere nach `start_date` absteigend, Teams und Kanäle nach `name` aufsteigend.
 - Paginierung: 20 pro Seite, Seite in der URL.
+- Suche: Suchfeld „Suche nach Name“ (Teilstring, Groß-/Kleinschreibung egal). Bei Turnieren und Teams zusätzlich die Checkbox „Auch Aliase durchsuchen“ (Standard: an); passt dann nur ein Alias, steht unter dem Namen „Gefunden über Alias „…““. Suche in der URL (`?q=…`, `aliases=0` bei abgewählter Checkbox); eine neue Suche beginnt bei Seite 1.
 - Formulare für Turnier und Team: zusätzliches Feld „Aliase“ (`aliases`), ein Alias pro Zeile. In den Listen wird es nicht angezeigt.
 
 ## Pending- und Declined-Übersicht

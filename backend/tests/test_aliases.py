@@ -40,9 +40,71 @@ def test_invalid_aliases(client, moderator, aliases, field):
     assert response.get_json()["errors"][0]["field"] == field
 
 
-def test_same_alias_on_different_entries_is_allowed(client, moderator):
+def test_same_team_alias_on_different_teams_is_allowed(client, moderator):
     assert client.post("/api/teams", json={"name": "A", "aliases": ["X"]}).status_code == 201
     assert client.post("/api/teams", json={"name": "B", "aliases": ["X"]}).status_code == 201
+
+
+def test_tournament_alias_used_by_other_tournament_in_same_year_is_rejected(client, moderator):
+    make_tournament(name="World Club Championship Dresden", start_date=date(2025, 8, 1),
+                    end_date=date(2025, 8, 3), aliases=["WCC"])
+    make_tournament(name="Deutsche Meisterschaft", start_date=date(2025, 6, 1),
+                    end_date=date(2025, 6, 2))
+    db.session.commit()
+
+    response = client.post("/api/tournaments", json={
+        "name": "Winter Cup", "city": "Berlin", "start_date": "2025-12-01", "end_date": "2025-12-01",
+        "aliases": ["ok", "wcc", "deutsche-meisterschaft"],  # normalisiert wie die Importer
+    })
+    assert response.status_code == 409
+    errors = response.get_json()["errors"]
+    assert [(e["code"], e["field"], e["conflict"]) for e in errors] == [
+        ("alias_taken", "aliases.1", "World Club Championship Dresden"),
+        ("alias_taken", "aliases.2", "Deutsche Meisterschaft"),
+    ]
+    assert errors[0]["conflict_start_date"] == "2025-08-01"
+
+
+def test_tournament_alias_allowed_in_other_year_for_deleted_and_for_itself(client, moderator):
+    make_tournament(name="WCC 2024", start_date=date(2024, 8, 1), end_date=date(2024, 8, 3), aliases=["WCC"])
+    make_tournament(name="Alt", start_date=date(2025, 1, 1), end_date=date(2025, 1, 1),
+                    aliases=["WCC"], is_deleted=True)
+    db.session.commit()
+
+    response = client.post("/api/tournaments", json={**TOURNAMENT, "aliases": ["WCC"]})
+    assert response.status_code == 201, response.get_json()
+    tournament_id = response.get_json()["item"]["id"]
+    # erneutes Speichern mit unveränderten Aliasen kollidiert nicht mit sich selbst
+    assert client.put(f"/api/tournaments/{tournament_id}", json={**TOURNAMENT, "aliases": ["WCC"]}).status_code == 200
+
+
+def test_import_reports_tournament_alias_conflicts(client):
+    key, _ = make_api_key(make_account(role=UserRoleEnum.MODERATOR))
+    response = client.post("/api/import", headers=bearer(key), json={"tournaments": [
+        {**TOURNAMENT, "aliases": ["WCC"]},
+        {**TOURNAMENT, "name": "Winter Cup", "aliases": ["WCC"]},
+    ]})
+    result = response.get_json()["tournaments"]
+    assert [t["result"] for t in result] == ["created", "error"]
+    assert result[1]["errors"][0]["code"] == "alias_taken"
+
+
+def test_list_search_by_name_and_aliases(client, moderator):
+    make_team(name="Rigor Mortis", aliases=["Totenstarre"])
+    make_team(name="Pink Pain")
+    make_tournament(name="Deutsche Meisterschaft", aliases=["DM"])
+    db.session.commit()
+
+    def names(url):
+        return [item["name"] for item in client.get(url).get_json()["items"]]
+
+    assert names("/api/teams?q=rigor") == ["Rigor Mortis"]
+    assert names("/api/teams?q=TOTEN") == ["Rigor Mortis"]
+    assert names("/api/teams?q=toten&aliases=0") == []
+    assert names("/api/teams?q=%25") == []  # Platzhalter werden maskiert
+    assert names("/api/teams") == ["Pink Pain", "Rigor Mortis"]
+    assert names("/api/tournaments?q=dm") == ["Deutsche Meisterschaft"]
+    assert client.get("/api/teams?q=pink").get_json()["total"] == 1
 
 
 def test_update_replaces_aliases(client, moderator):
