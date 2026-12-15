@@ -26,6 +26,27 @@ from importers.titles import ParsedTitle, TitleFormatError, normalize, parse_tit
      ParsedTitle("Pink Pain", "Rigor Mortis", "Bembel Cup", 2025)),
     # Präfix-Wörter mitten im Namen bleiben erhalten
     ("Team FINALE gegen B | Cup 2025 [Jugger]", ParsedTitle("Team FINALE", "B", "Cup", 2025)),
+    # Groß-/Kleinschreibung und Nummern beliebig
+    ("Kleines Finale A gegen B | Cup 2025 [Jugger]", ParsedTitle("A", "B", "Cup", 2025)),
+    ("QF 9-16 A gegen B | Cup 2025 [Jugger]", ParsedTitle("A", "B", "Cup", 2025)),
+    ("Platz 11-12 A gegen B | Cup 2025 [Jugger]", ParsedTitle("A", "B", "Cup", 2025)),
+    ("Spiel um den 5 Platz A gegen B | Cup 2025 [Jugger]", ParsedTitle("A", "B", "Cup", 2025)),
+    ("MainCam Semi Final A gegen B | Cup 2025 [Jugger]", ParsedTitle("A", "B", "Cup", 2025)),
+    ("(KO-Match) A gegen B | Cup 2025 [Jugger]", ParsedTitle("A", "B", "Cup", 2025)),
+    ("FINALE - A gegen B | Cup 2025 [Jugger]", ParsedTitle("A", "B", "Cup", 2025)),
+    # Präfixe am Ende der Teams
+    ("A gegen B (Samstag) | Cup 2025 [Jugger]", ParsedTitle("A", "B", "Cup", 2025)),
+    ("A gegen B - (Gruppe Samstag) | Cup 2025 [Jugger]", ParsedTitle("A", "B", "Cup", 2025)),
+    ("A gegen B (QF 1-8) (unvollständig) | Cup 2025 [Jugger]", ParsedTitle("A", "B", "Cup", 2025)),
+    ("A gegen B Halbfinale | Cup 2025 [Jugger]", ParsedTitle("A", "B", "Cup", 2025)),
+    ("DUAL CAM A gegen B (5-6) | Cup 2025 [Jugger]", ParsedTitle("A", "B", "Cup", 2025)),
+    # Präfixe nach dem |
+    ("A gegen B | FINALE Cup 2025 [Jugger]", ParsedTitle("A", "B", "Cup", 2025)),
+    ("A gegen B | (Relegation 1-16) Bembel Cup 2025 [Jugger]", ParsedTitle("A", "B", "Bembel Cup", 2025)),
+    # Klammer-Präfixe ohne Klammern und Namensteile bleiben erhalten
+    ("A gegen Team 5-6 | Cup 2025 [Jugger]", ParsedTitle("A", "Team 5-6", "Cup", 2025)),
+    ("A gegen B Samstag | Cup 2025 [Jugger]", ParsedTitle("A", "B Samstag", "Cup", 2025)),
+    ("A gegen B | Finale 2025 [Jugger]", ParsedTitle("A", "B", "Finale", 2025)),
 ])
 def test_parse_title(title, expected):
     assert parse_title(title) == expected
