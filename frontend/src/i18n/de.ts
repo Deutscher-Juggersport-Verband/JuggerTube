@@ -130,6 +130,7 @@ const de = {
     forbidden: 'Dafür fehlt dir die Berechtigung.',
     invalid_token: 'Der Link ist ungültig oder abgelaufen.',
     taken: 'Ist bereits vergeben.',
+    alias_taken: 'Wird im selben Jahr schon von „{{conflict}}“ ({{conflict_start_date}}) verwendet.',
     wrong_password: 'Das Passwort ist falsch.',
     unchanged: 'Das ist bereits deine E-Mail-Adresse.',
     not_found: 'Dieser Eintrag existiert nicht (mehr).',
@@ -168,6 +169,13 @@ const de = {
     deleteConfirm: '„{{name}}“ wirklich löschen?',
     empty: 'Noch keine Einträge.',
     backToList: 'Zurück zur Liste',
+    search: {
+      label: 'Suche nach Name',
+      aliases: 'Auch Aliase durchsuchen',
+      reset: 'Suche zurücksetzen',
+      noResults: 'Keine Einträge gefunden.',
+      matchedAlias: 'Gefunden über Alias „{{alias}}“',
+    },
   },
   entityFields: {
     tournaments: { name: 'Name', city: 'Stadt', start_date: 'Beginn', end_date: 'Ende', jtr_link: 'Link (jugger.org / JTR)', aliases: 'Aliase' },

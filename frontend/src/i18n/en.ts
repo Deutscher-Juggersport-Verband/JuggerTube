@@ -131,6 +131,7 @@ const en: Translations = {
     forbidden: 'You are not allowed to do this.',
     invalid_token: 'The link is invalid or has expired.',
     taken: 'Is already taken.',
+    alias_taken: 'Already used by “{{conflict}}” ({{conflict_start_date}}) in the same year.',
     wrong_password: 'The password is incorrect.',
     unchanged: 'This is already your email address.',
     not_found: 'This entry does not exist (anymore).',
@@ -169,6 +170,13 @@ const en: Translations = {
     deleteConfirm: 'Really delete “{{name}}”?',
     empty: 'No entries yet.',
     backToList: 'Back to list',
+    search: {
+      label: 'Search by name',
+      aliases: 'Also search aliases',
+      reset: 'Reset search',
+      noResults: 'No entries found.',
+      matchedAlias: 'Found via alias “{{alias}}”',
+    },
   },
   entityFields: {
     tournaments: { name: 'Name', city: 'City', start_date: 'Start', end_date: 'End', jtr_link: 'Link (jugger.org / JTR)', aliases: 'Aliases' },

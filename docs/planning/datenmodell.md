@@ -55,8 +55,9 @@ Gilt für `Tournament.aliases` und `Team.aliases`. Zweck: Zuordnung von Videotit
 - Standard: leere Liste. Speicherung als JSON-Spalte.
 - Jeder Alias: nicht leer (nach Entfernen von Leerzeichen außen), höchstens so lang wie `name`.
 - Doppelte Aliase im selben Eintrag und ein Alias gleich dem eigenen `name` werden beim Speichern entfernt, kein Fehler.
-- Keine Eindeutigkeitsprüfung über mehrere Einträge hinweg: Gleiche Aliase bei verschiedenen Teams/Turnieren sind erlaubt; die Importer melden solche Treffer als mehrdeutig.
-- Aliase werden nicht öffentlich angezeigt und nicht von der Suche auf der Startseite berücksichtigt.
+- Turniere: Beim Speichern (Anlegen, Bearbeiten, Massenimport) darf kein Alias – normalisiert wie bei den Importern ([importer.md](importer.md), Normalisierung) – gleich dem `name` oder einem Alias eines anderen nicht gelöschten Turniers mit demselben Jahr von `start_date` sein. Sonst HTTP 409 (beim Import: Ergebnis `error`) mit Code `alias_taken`, Feld `aliases.<Index>` sowie `conflict` (Name) und `conflict_start_date` des anderen Turniers. Grund: Solche Doppelungen machen die Zuordnung der Importer mehrdeutig. Gleiche Aliase in verschiedenen Jahren sind erlaubt.
+- Teams: keine Prüfung über mehrere Einträge hinweg; gleiche Aliase bei verschiedenen Teams sind erlaubt, die Importer melden solche Treffer als mehrdeutig.
+- Aliase werden nicht öffentlich angezeigt und nicht von der Suche auf der Startseite berücksichtigt. Die Suche auf den Listenseiten der Verwaltung kann sie berücksichtigen ([seiten.md](seiten.md)).
 
 ## Channel
 

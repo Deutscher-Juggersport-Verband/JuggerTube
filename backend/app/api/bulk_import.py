@@ -14,6 +14,7 @@ from flask import jsonify, request
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
+from ..aliases import tournament_alias_conflicts
 from ..auth import current_api_key, current_user, has_role
 from ..errors import ApiError
 from ..extensions import db
@@ -49,7 +50,8 @@ def error(index: int, errors: list[dict]) -> dict:
     return {"index": index, "result": "error", "errors": errors}
 
 
-def import_entity(index: int, item, schema, model, key_fields: tuple[str, ...]) -> dict:
+def import_entity(index: int, item, schema, model, key_fields: tuple[str, ...],
+                  check: Callable[[object], list[dict]] | None = None) -> dict:
     if not isinstance(item, dict):
         return error(index, [{"code": "invalid_entry", "message": "Entry must be an object"}])
     try:
@@ -59,7 +61,10 @@ def import_entity(index: int, item, schema, model, key_fields: tuple[str, ...]) 
     existing = find_active(model, **{f: getattr(data, f) for f in key_fields})
     if existing is not None:
         return {"index": index, "result": "skipped", "id": existing.id}
-    return create(index, lambda: model(**data.model_dump()))
+    obj = model(**data.model_dump())
+    if check and (errors := check(obj)):
+        return error(index, errors)
+    return create(index, lambda: obj)
 
 
 def create(index: int, build: Callable[[], object]) -> dict:
@@ -179,7 +184,8 @@ def bulk_import():
                      for i, x in enumerate(lists["channels"])],
         "teams": [import_entity(i, x, TeamInput, Team, ("name",))
                   for i, x in enumerate(lists["teams"])],
-        "tournaments": [import_entity(i, x, TournamentInput, Tournament, ("name", "start_date"))
+        "tournaments": [import_entity(i, x, TournamentInput, Tournament, ("name", "start_date"),
+                                      check=tournament_alias_conflicts)
                         for i, x in enumerate(lists["tournaments"])],
     }
     results["videos"] = [import_video(i, x, api_key.auto_approve) for i, x in enumerate(lists["videos"])]
