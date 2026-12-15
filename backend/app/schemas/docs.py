@@ -26,6 +26,11 @@ class PageQuery(BaseModel):
     page: int = Field(1, ge=1, description="Seite (20 Einträge pro Seite)")
 
 
+class EntityListQuery(PageQuery):
+    q: str | None = Field(None, description="Teilstring im Namen (Turniere/Teams auch in den Aliasen)")
+    aliases: bool = Field(True, description="Bei Turnieren/Teams auch die Aliase durchsuchen")
+
+
 class VideoListQuery(PageQuery):
     name: str | None = Field(None, description="Teilstring im Videotitel")
     team: str | None = Field(None, description="Teilstring im Namen von Team 1 oder Team 2")

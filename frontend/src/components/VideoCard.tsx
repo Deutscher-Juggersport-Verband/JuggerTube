@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import type { Video } from '../api/types'
+import { useConsent } from '../consent/ConsentContext'
 import { useFormat } from '../i18n/format'
 import { youtubeId, youtubeThumbnail } from '../youtube'
 
@@ -8,6 +9,7 @@ import { youtubeId, youtubeThumbnail } from '../youtube'
 export default function VideoCard({ video }: { video: Video }) {
   const { t } = useTranslation()
   const format = useFormat()
+  const { youtube } = useConsent()
   const id = youtubeId(video.video_link)
   const teams = [video.team_one?.name, video.team_two?.name].filter(Boolean).join(' – ')
   const date = video.date_of_recording ?? video.upload_date
@@ -15,11 +17,11 @@ export default function VideoCard({ video }: { video: Video }) {
   return (
     <div className="card h-100 video-card">
       <Link to={`/videos/${video.id}`} className="ratio ratio-16x9 video-thumb" tabIndex={-1} aria-hidden="true">
-        {id ? (
+        {id && youtube ? (
           <img src={youtubeThumbnail(id)} alt="" loading="lazy" className="card-img-top object-fit-cover" />
         ) : (
           <div className="d-flex align-items-center justify-content-center text-body-secondary">
-            {t('home.noPreview')}
+            {t(id ? 'consent.previewHidden' : 'home.noPreview')}
           </div>
         )}
       </Link>

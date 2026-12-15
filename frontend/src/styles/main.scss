@@ -158,6 +158,53 @@ h1 {
   background-color: $jt-surface;
   color: $jt-muted;
   font-size: 0.85rem;
+
+  .footer-link {
+    color: $jt-muted;
+    font-size: inherit;
+    vertical-align: baseline;
+
+    &:hover,
+    &:focus-visible {
+      color: $jt-accent;
+    }
+  }
+}
+
+// ---------------------------------------------------------------- Consent
+
+.consent-banner {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 1080;
+  padding-bottom: 1rem;
+  pointer-events: none;
+
+  &__box {
+    pointer-events: auto;
+    max-width: 44rem;
+    margin-left: auto;
+    padding: 1.1rem 1.25rem;
+    background-color: $jt-surface;
+    border: 1px solid $jt-line;
+    border-radius: 0.75rem;
+    box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.18);
+  }
+}
+
+.video-consent {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: linear-gradient(135deg, #22252b, $jt-nav);
+  color: #e7e9ed;
+  text-align: center;
+
+  &__inner {
+    max-width: 28rem;
+    font-size: 0.9rem;
+  }
 }
 
 // ---------------------------------------------------------------- Flächen

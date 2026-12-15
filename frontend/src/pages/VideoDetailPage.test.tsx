@@ -1,4 +1,5 @@
 import { screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { Route, Routes } from 'react-router'
 import { makeUser, mockFetch, renderApp } from '../test/utils'
 import VideoDetailPage from './VideoDetailPage'
@@ -12,10 +13,10 @@ const base = {
   team_two: { id: 2, name: 'Rigor Mortis' },
 }
 
-function renderDetail(user = makeUser({ role: 'user' })) {
+function renderDetail(user = makeUser({ role: 'user' }), { consent }: { consent?: boolean } = { consent: true }) {
   return renderApp(
     <Routes><Route path="/videos/:id" element={<VideoDetailPage />} /></Routes>,
-    { route: '/videos/5', user },
+    { route: '/videos/5', user, consent },
   )
 }
 
@@ -31,6 +32,26 @@ describe('VideoDetailPage', () => {
     }
     expect(screen.queryByText('Intern')).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Bearbeiten' })).not.toBeInTheDocument()
+  })
+
+  it('lädt den Player ohne Einwilligung erst nach Klick (einmalig)', async () => {
+    mockFetch({ 'GET /videos/5': { body: { video: base } } })
+    renderDetail(undefined, {})
+
+    await screen.findByRole('heading', { name: 'Finale' })
+    expect(document.querySelector('iframe')).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Video laden' }))
+    expect(screen.getByTitle('Finale')).toHaveAttribute('src', 'https://www.youtube-nocookie.com/embed/abcdefg')
+    expect(localStorage.getItem('jt-consent')).toBeNull()
+  })
+
+  it('„YouTube immer laden“ speichert die Einwilligung', async () => {
+    mockFetch({ 'GET /videos/5': { body: { video: base } } })
+    renderDetail(undefined, { consent: false })
+
+    await userEvent.click(await screen.findByRole('button', { name: 'YouTube immer laden' }))
+    expect(screen.getByTitle('Finale')).toBeInTheDocument()
+    expect(JSON.parse(localStorage.getItem('jt-consent')!)).toMatchObject({ youtube: true })
   })
 
   it('zeigt bei anderen Plattformen nur den Link', async () => {

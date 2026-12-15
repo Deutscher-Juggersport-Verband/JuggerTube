@@ -16,13 +16,22 @@ const location = () => screen.getByTestId('location').textContent
 describe('HomePage', () => {
   it('zeigt Videos als Karten mit Vorschaubild bzw. Platzhalter', async () => {
     mockFetch({ ...CHANNELS, 'GET /videos': page([video(1, 'Finale'), video(2, 'Bericht', 'https://vimeo.com/1')]) })
-    renderApp(<HomePage />)
+    renderApp(<HomePage />, { consent: true })
 
     expect(await screen.findByRole('link', { name: 'Finale' })).toHaveAttribute('href', '/videos/1')
     expect(screen.getByText('2 Videos')).toBeInTheDocument()
     expect(screen.getAllByText('Pink Pain – Rigor Mortis')).toHaveLength(2)
     expect(document.querySelectorAll('img[src*="i.ytimg.com/vi/abcdef1/"]')).toHaveLength(1)
     expect(screen.getByText('Keine Vorschau')).toBeInTheDocument()
+  })
+
+  it('lädt ohne Einwilligung keine Vorschaubilder von YouTube', async () => {
+    mockFetch({ ...CHANNELS, 'GET /videos': page([video(1, 'Finale')]) })
+    renderApp(<HomePage />)
+
+    expect(await screen.findByRole('link', { name: 'Finale' })).toBeInTheDocument()
+    expect(document.querySelector('img[src*="ytimg"]')).toBeNull()
+    expect(screen.getByText('Vorschau ausgeblendet')).toBeInTheDocument()
   })
 
   it('übernimmt Filter, Sortierung und Seite aus der URL', async () => {

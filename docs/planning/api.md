@@ -58,6 +58,8 @@ Neue Entität `ApiKey` (ohne `is_deleted` und `updated_at`; ein Key wird über `
 - Reihenfolge der Verarbeitung: Kanäle, Teams, Turniere, dann Videos.
 - Teams und Turniere dürfen das Feld `aliases` (Liste von strings, optional) enthalten. Beim Überspringen eines Duplikats werden die Aliase des bestehenden Eintrags nicht verändert.
 - `GET /api/videos/links`: nur MODERATOR/ADMIN (Session oder API-Key). Liefert die `video_link`-Werte aller nicht gelöschten Videos, alle Status (`PENDING`, `APPROVED`, `DECLINED`), ohne Paginierung: `{"items": ["https://…", …]}`. Zweck: Die Importer überspringen bereits vorhandene Videos (siehe [importer.md](importer.md)).
+- Listen `GET /api/tournaments`, `GET /api/teams`, `GET /api/channels`: optional `q` (Teilstring im `name`; bei Turnieren und Teams auch in `aliases`) und `aliases=0` (Aliase nicht durchsuchen).
+- Turniere mit einem Alias, der im selben Jahr schon von einem anderen Turnier verwendet wird, werden beim Import als `error` mit Code `alias_taken` gemeldet ([datenmodell.md](datenmodell.md), Aliase).
 - Die Auswahl-Endpunkte `GET /api/teams/options` und `GET /api/tournaments/options` liefern `aliases` mit (Grundlage für die Importer, siehe [importer.md](importer.md)).
 - Es gelten dieselben Validierungsregeln wie bei einzelnen Einträgen ([datenmodell.md](datenmodell.md)).
 
