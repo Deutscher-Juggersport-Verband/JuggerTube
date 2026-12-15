@@ -66,7 +66,7 @@ Kanal-IDs über die Umgebungsvariable `YOUTUBE_CHANNEL_IDS` (kommagetrennt). Akt
 Alle Videos dieser Kanäle sind Matches. Aufbau des Titels:
 
 ```text
-[<Präfix> ]<Team A> gegen <Team B> | <Turnier> <Jahr> [Jugger]
+[<Präfix> ]<Team A> gegen <Team B>[ <Präfix>] | [<Präfix> ]<Turnier> <Jahr> [Jugger]
 ```
 
 Beispiele:
@@ -77,7 +77,8 @@ HALBFINALE Eclipse gegen Rigor Mortis | 27. Deutsche Meisterschaft 2026 [Jugger]
 DUAL CAM Anima Equorum gegen Schergen von Monasteria | 27. Deutsche Meisterschaft 2026 [Jugger]
 ```
 
-- Präfix: optional, aus einer festen Liste im Code: `FINALE`, `HALBFINALE`, `VIERTELFINALE`, `SEMIFINAL`, `DUAL CAM`, `SPIEL UM PLATZ 3`. Auch Kombinationen (z. B. `DUAL CAM FINALE`). Das Präfix wird für die Zuordnung entfernt.
+- Präfix: optional, erkannt über Muster im Code (`PREFIXES` in `importers/titles.py`), Groß-/Kleinschreibung egal, Nummern/Platzbereiche beliebig: Kameras (`DUAL CAM`, `MAINCAM`, `SIDECAM`), Runden (`FINALE`, `KLEINES FINALE`, `HALBFINALE`, `VIERTELFINALE 9-16`, `SEMI FINAL`, `QUARTERFINAL`, `WCC GRAND FINAL`), Kürzel mit Nummer (`F 3-4`, `HF 9`, `QF 1-8`, `PL 9-16`, `Platz 11-12`, `RANK 5`), `SPIEL UM PLATZ 3`, `Spiel um den 5 Platz`, Gruppen (`Gruppenphase`, `Gruppenspiel`, `Vorgruppe`, `KO-Gruppe`, `Powergruppe`, `Gruppe Samstag`), `Round Robin`, `Relegation 1-8`, `KO-Match`, `Repechage`, `Seeding`. Jedes Präfix darf in Klammern stehen; nur in Klammern zusätzlich ein reiner Bereich (`(5-6)`), Wochentage (`(Samstag)`) und `(unv)`/`(unvollständig)`.
+- Präfixe stehen am Anfang der Teams, am Ende der Teams (nach Team B) oder direkt nach dem `|` vor dem Turnier, auch mehrere hintereinander (z. B. `DUAL CAM FINALE`, `(QF 1-8) (unv)`), getrennt durch Leerzeichen oder `-`, `–`, `:`, `,`. Sie werden für die Zuordnung entfernt. Ein Präfix-Wort mitten in einem Namen oder am Ende von Team A bleibt erhalten.
 - Trenner zwischen den Teams: `gegen`, `vs` oder `vs.`, mit Leerzeichen davor und danach.
 - `<Jahr>`: vierstellig, direkt vor `[Jugger]`.
 - Mehrfache Leerzeichen werden ignoriert.
@@ -149,7 +150,7 @@ Alle Variablen kommen in `.env.example` (ohne echte Werte).
 
 ## Festlegungen bei der Umsetzung (Meilenstein 9)
 
-- Präfixe und Trenner (`gegen`, `vs`, `vs.`) werden wie oben geschrieben erkannt (Groß-/Kleinschreibung genau so). `[Jugger]` muss am Ende stehen, das Jahr direkt davor; sonst `title_format` (z. B. „Qualifikation Süd 2026 Lauffen [Jugger]“).
+- Trenner (`gegen`, `vs`, `vs.`) werden wie oben geschrieben erkannt (Groß-/Kleinschreibung genau so); Präfixe unabhängig von Groß-/Kleinschreibung. `[Jugger]` muss am Ende stehen, das Jahr direkt davor; sonst `title_format` (z. B. „Qualifikation Süd 2026 Lauffen [Jugger]“).
 - Upload-Datum bei `youtube_history`: `contentDetails.videoPublishedAt` (Veröffentlichung des Videos), nicht das Datum der Aufnahme in die Playlist.
 - Kann `youtube_history` einen Kanal nicht anlegen, steht der Kanal mit dem Grund ebenfalls in der Fehlerliste.
 - Ratenbegrenzung: Bei HTTP 429 wartet das Skript so lange wie `Retry-After` angibt und versucht es bis zu fünfmal erneut; danach Abbruch.
