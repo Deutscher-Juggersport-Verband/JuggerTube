@@ -337,6 +337,7 @@ const de = {
   },
   enums: {
     category: {
+      analysis: 'Analyse',
       awards: 'Siegerehrung',
       highlights: 'Highlights',
       match: 'Spiel',

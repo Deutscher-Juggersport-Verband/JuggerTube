@@ -31,11 +31,12 @@ CONDITIONAL_FIELDS = (
 # Kategorie -> (Pflichtfelder, optionale Felder) unter den bedingten Feldern
 CATEGORY_RULES: dict[Cat, tuple[set[str], set[str]]] = {
     Cat.MATCH: ({"game_system", "tournament_id", "team_one_id", "team_two_id"}, set()),
+    Cat.ANALYSIS: (set(), set()),
     Cat.AWARDS: (set(), {"tournament_id"}),
     Cat.HIGHLIGHTS: (set(), {"tournament_id"}),
     Cat.REPORTS: ({"topic"}, set()),
     Cat.SPARBUILDING: ({"weapon_type"}, set()),
-    Cat.OTHER: (set(), set()),
+    Cat.OTHER: (set(), {"tournament_id"}),
     Cat.PODCAST: (set(), set()),
     Cat.SONG: (set(), set()),
     Cat.TRAINING: (set(), set()),

@@ -63,7 +63,7 @@ def test_feed_run_imports_matches_and_reports_failures(env, capsys):
     }]
     text = telegram_text()
     assert text.startswith("youtube_feed – ")
-    assert "Angelegt: 1 | übersprungen: 1 | fehlerhaft: 1" in text
+    assert "Angelegt: 1 (match 1) | übersprungen: 1 | fehlerhaft: 1" in text
     assert "Kanäle mit täglichem Import: 1" in text
     feed_calls = [c.request.url for c in responses.calls if c.request.url.startswith(FEED_URL)]
     assert feed_calls == [f"{FEED_URL}?channel_id=UC1EXd2J8aqwiKC64yvIMKGQ"]
@@ -166,15 +166,22 @@ def test_history_run_creates_channels_and_imports_all_pages(env):
     assert imported("channels") == [
         {"name": "Jugger Media", "channel_link": "https://www.youtube.com/channel/UCIp0Z0R5BNYoRTFG-1s5Y9g"}]
     videos = imported()
-    assert [v["video_link"].split("v=")[1] for v in videos] == ["vidNexus01", "vidEclipse1"]
+    assert [v["video_link"].split("v=")[1] for v in videos] == ["vidNexus01", "vidEclipse1", "vidTraining"]
     assert videos[0]["upload_date"] == "2026-05-31"
     assert videos[0]["tournament"] == {"name": "Gussis Rauferei", "start_date": "2026-05-30"}
     assert videos[1]["team_two"] == "Rigor Mortis"
     text = telegram_text()
     assert text.startswith("youtube_history – ")
     assert "Kanäle angelegt: 1" in text
-    assert "Angelegt: 2 | übersprungen: 0 | fehlerhaft: 1" in text
-    assert "Trainingsvideo aus Basel\nhttps://www.youtube.com/watch?v=vidTraining\nGrund: title_format" in text
+    # kein Match-Kandidat → als „other“ importiert, nicht in der Fehlerliste
+    assert videos[2] == {
+        "name": "Trainingsvideo aus Basel",
+        "category": "other",
+        "video_link": "https://www.youtube.com/watch?v=vidTraining",
+        "upload_date": videos[2]["upload_date"],
+        "channel_link": "https://www.youtube.com/channel/UCIp0Z0R5BNYoRTFG-1s5Y9g",
+    }
+    assert "Angelegt: 3 (match 2, other 1) | übersprungen: 0 | fehlerhaft: 0" in text
 
 
 @responses.activate
@@ -218,3 +225,61 @@ def test_history_with_several_channels(env):
     channel_request = next(c.request for c in responses.calls if c.request.url.startswith(f"{DATA_API}/channels"))
     assert "id=UCaaa%2CUCbbb&" in channel_request.url
     assert "Kanal nicht gefunden: UCaaa, UCbbb" in telegram_text()
+
+
+@responses.activate
+def test_non_matches_are_imported_with_their_category(env):
+    feed = (fixture_text("feed.xml")
+            .replace("DUAL CAM Anima Equorum gegen Schergen von Monasteria | 27. Deutsche Meisterschaft 2026 [Jugger]",
+                     "Analyse: Nexus gegen Eclipse Gussis Rauferei 2026 [Jugger]")
+            .replace("Nexus vs. Unbekannte Helden | Gussis Rauferei 2026 [Jugger]",
+                     "Gussis Rauferei 2026 [Jugger]")
+            .replace("FINALE Nexus gegen Eclipse | Gussis Rauferei 2026 [Jugger]",
+                     "Tutorial Pompfenbau | Kette"))
+    responses.get(FEED_URL, body=feed)
+    mock_juggertube()
+
+    assert youtube_feed.run(env) == 0
+
+    videos = {v["video_link"].split("v=")[1]: v for v in imported()}
+    assert videos["vidDualCam1"]["category"] == "analysis"
+    assert "tournament" not in videos["vidDualCam1"] and "team_one" not in videos["vidDualCam1"]
+    # Gesamtvideo: Turnier verknüpft, wenn eindeutig
+    assert videos["vidUnknown1"]["category"] == "other"
+    assert videos["vidUnknown1"]["tournament"] == {"name": "Gussis Rauferei", "start_date": "2026-05-30"}
+    assert videos["vidExisting"]["category"] == "sparbuilding"
+    assert videos["vidExisting"]["weapon_type"] == "chain"
+    assert "game_system" not in videos["vidExisting"]
+    text = telegram_text()
+    assert "Angelegt: 3 (analysis 1, other 1, sparbuilding 1) | übersprungen: 0 | fehlerhaft: 0" in text
+    assert text.endswith("Keine Fehler.")
+
+
+@responses.activate
+def test_highlights_without_known_tournament_are_imported_without_tournament(env):
+    feed = fixture_text("feed.xml").replace(
+        "DUAL CAM Anima Equorum gegen Schergen von Monasteria | 27. Deutsche Meisterschaft 2026 [Jugger]",
+        "JBB Qwik Highlights 2-2023")
+    responses.get(FEED_URL, body=feed)
+    mock_juggertube(links=["https://youtu.be/vidUnknown1", "https://youtu.be/vidExisting"])
+
+    assert youtube_feed.run(env) == 0
+    assert imported() == [{
+        "name": "JBB Qwik Highlights 2-2023",
+        "category": "highlights",
+        "video_link": "https://www.youtube.com/watch?v=vidDualCam1",
+        "upload_date": "2026-06-21",
+        "channel_link": "https://www.youtube.com/channel/UC1EXd2J8aqwiKC64yvIMKGQ",
+    }]
+
+
+@responses.activate
+def test_malformed_match_title_stays_title_format(env):
+    feed = fixture_text("feed.xml").replace(
+        "DUAL CAM Anima Equorum gegen Schergen von Monasteria", "Anima Equorum gegenSchergen")
+    responses.get(FEED_URL, body=feed)
+    mock_juggertube(links=["https://youtu.be/vidUnknown1", "https://youtu.be/vidExisting"])
+
+    assert youtube_feed.run(env) == 0
+    assert imported() == []
+    assert "Grund: title_format" in telegram_text()

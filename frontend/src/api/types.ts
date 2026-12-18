@@ -32,7 +32,7 @@ export interface Channel {
 export type Entity = Tournament | Team | Channel
 
 export type VideoCategory =
-  | 'awards' | 'highlights' | 'match' | 'other' | 'podcast'
+  | 'analysis' | 'awards' | 'highlights' | 'match' | 'other' | 'podcast'
   | 'reports' | 'song' | 'sparbuilding' | 'training'
 export type GameSystem = 'nrw' | 'stones' | 'sets'
 export type WeaponType = 'longsword' | 'qtip' | 'chain' | 'shield' | 'staff' | 'qwik'

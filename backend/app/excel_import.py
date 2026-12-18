@@ -92,6 +92,7 @@ CATEGORIES: dict[str, Cat] = {
     "other // diverse": Cat.OTHER,
     "reports // berichte": Cat.REPORTS,
     "highlights": Cat.HIGHLIGHTS,
+    "analyse": Cat.ANALYSIS,
     "podcast": Cat.PODCAST,
     "how to make spars // pompfenbau": Cat.SPARBUILDING,
     "musik": Cat.SONG,
