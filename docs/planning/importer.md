@@ -4,7 +4,7 @@ Status: festgelegt.
 
 ## Zweck
 
-Match-Videos von festgelegten YouTube-Kanälen automatisch nach Juggertube importieren. Teams und Turniere werden über den Videotitel zugeordnet. Videos, die nicht zugeordnet werden können, werden als Fehlerliste an einen Telegram-Bot geschickt.
+Videos von festgelegten YouTube-Kanälen automatisch nach Juggertube importieren. Die Kategorie kommt aus dem Videotitel; bei Matches werden Teams und Turnier über den Titel zugeordnet. Match-Videos, die nicht zugeordnet werden können, werden als Fehlerliste an einen Telegram-Bot geschickt.
 
 ## Nicht Teil der Importer
 
@@ -66,12 +66,53 @@ Bis Dezember 2026 kamen die Kanal-IDs aus der Umgebungsvariable `YOUTUBE_CHANNEL
 | `UC1EXd2J8aqwiKC64yvIMKGQ` | Watch JUGGER |
 | `UCvdd5RoFdmzJhBTeesXZ6og` | Jugger Basel |
 
-## Titel auswerten
+## Einordnung eines Videos
 
-Alle Videos dieser Kanäle sind Matches. Aufbau des Titels:
+Jeder Titel wird der Reihe nach geprüft (`importers/categories.py`); die erste passende Regel gilt. Groß-/Kleinschreibung der Schlüsselwörter ist egal. Die Einordnung gilt für alle Kanäle gleich.
+
+| # | Regel | Kategorie | Beispiel |
+|---|---|---|---|
+| 1 | Titel beginnt mit `Analyse` (auch `Analyse in English`) | `analysis` | `Analyse: Cranium gegen WTF 9. Kieler Nordderby 2025 [Jugger]` |
+| 2 | Titel beginnt mit `Tutorial` und enthält `Pompfenbau` | `sparbuilding` (Waffe aus dem Titel) | `Tutorial Pompfenbau \| Langpompfe 2021[Jugger]` |
+| 3 | Titel beginnt mit `Tutorial` (sonst) | `training` | `Tutorial Laufwege` |
+| 4 | Titel enthält das Wort `Highlight` oder `Highlights` | `highlights` | `JBB Qwik Highlights 2-2023` |
+| 5 | Match-Kandidat: Titel enthält `gegen` (auch direkt vor einem Wort) oder das Wort `vs` **und** `\|`, `[Jugger]` oder ` - ` | `match` (siehe [Match-Titel auswerten](#match-titel-auswerten)) | `Schatten gegen HaWu GT \| 3. Darmstädter Meisterschaft 2026` |
+| 6 | alles andere | `other` | `Alex pt 11`, `manu vs luca`, `Freiburg Derby 2024 [Jugger]` |
+
+- Ein Match-Kandidat, der nicht zu den Match-Regeln passt, bleibt ein Fehler `title_format` in der Fehlerliste und wird nicht als `other` importiert. So fallen Tippfehler auf (z. B. `Leipziger Partyhände gegenLikedeeler | …`).
+- Kurze Clips mit `vs`/`gegen` ohne `|`, `[Jugger]` und ` - ` (`manu vs luca`, `Mael gegen Alle`) sind keine Match-Kandidaten und werden `other`.
+
+### Pompfenbau-Tutorials (`sparbuilding`)
+
+`weapon_type` (Pflicht) kommt aus dem Titel:
+
+| Wort im Titel (auch Mehrzahl) | `weapon_type` |
+|---|---|
+| `Langpompfe`, `Langschwert` | `longsword` |
+| `Q-Tip`, `QTip` | `qtip` |
+| `Kette` | `chain` |
+| `Schild` | `shield` |
+| `Stab` | `staff` |
+| `Qwik`, `Kurzpompfe`, `Kurzschwert` | `qwik` |
+
+Keine oder mehrere verschiedene Waffen im Titel → `other`, kein Eintrag in der Fehlerliste.
+
+### Turnier bei `other` und `highlights`
+
+Gesamtvideos eines Turniers oder einer Gruppe (`other` mit `[Jugger]` im Titel, z. B. `Freiburg Derby 01-2025 [Jugger]`, `Gruppe 3 | 3. Rheinische Meisterschaft 2022 [Jugger]`) und Highlights werden mit einem Turnier verknüpft, wenn es eindeutig gefunden wird; sonst ohne Turnier importiert, kein Eintrag in der Fehlerliste.
+
+- Turniername: Text vor `[Jugger]`; steht ein `|` darin, nur der Teil danach; Präfixe am Anfang entfernt.
+- Highlights: zusätzlich ohne das Wort `Highlight`/`Highlights`; `[Jugger]` ist nicht nötig (dann der ganze Titel). Beispiel: `JBB Qwik Highlights 2-2023` → Suche nach „JBB Qwik“ mit Jahr 2023.
+- Jahr wie bei Matches, zusätzlich in der Form `<Monat>-<Jahr>` (`05-2025`).
+- Zuordnung wie bei Matches, mit und ohne Jahr (siehe [Turniere](#turniere)).
+- `other` ohne `[Jugger]` (Clips, Trailer) wird ohne Turnier importiert.
+
+## Match-Titel auswerten
+
+Aufbau:
 
 ```text
-[<Präfix> ]<Team A> gegen <Team B>[ <Präfix>] | [<Präfix> ]<Turnier> <Jahr> [Jugger]
+[<Präfixe> ]<Team A> <Trenner> <Team B>[ <Präfixe>] <Teil-Trenner> [<Präfixe> ]<Turnier>[ <Jahr>][ <Zusatz>][<Endung>][ <Rest>]
 ```
 
 Beispiele:
@@ -80,14 +121,21 @@ Beispiele:
 Nexus gegen Anima Equorum | Gussis Rauferei 2026 [Jugger]
 HALBFINALE Eclipse gegen Rigor Mortis | 27. Deutsche Meisterschaft 2026 [Jugger]
 DUAL CAM Anima Equorum gegen Schergen von Monasteria | 27. Deutsche Meisterschaft 2026 [Jugger]
+Micks-Team gegen Fischkoppkrieger (Finale, Maincam) | 9. Hanseatic Jugger Cup [Jugger]
+Weserkraken vs. Kieler Orcas - 10. Kieler Nordderby
+Rigor Mortis gegen Beast Pirates | 8. Leipziger Juggernächte 2024 Double Match [Jugger]
 ```
 
-- Präfix: optional, erkannt über Muster im Code (`PREFIXES` in `importers/titles.py`), Groß-/Kleinschreibung egal, Nummern/Platzbereiche beliebig: Kameras (`DUAL CAM`, `MAINCAM`, `SIDECAM`), Runden (`FINALE`, `KLEINES FINALE`, `HALBFINALE`, `VIERTELFINALE 9-16`, `SEMI FINAL`, `QUARTERFINAL`, `WCC GRAND FINAL`), Kürzel mit Nummer (`F 3-4`, `HF 9`, `QF 1-8`, `PL 9-16`, `Platz 11-12`, `RANK 5`), `SPIEL UM PLATZ 3`, `Spiel um den 5 Platz`, Gruppen (`Gruppenphase`, `Gruppenspiel`, `Vorgruppe`, `KO-Gruppe`, `Powergruppe`, `Gruppe Samstag`), `Round Robin`, `Relegation 1-8`, `KO-Match`, `Repechage`, `Seeding`. Jedes Präfix darf in Klammern stehen; nur in Klammern zusätzlich ein reiner Bereich (`(5-6)`), Wochentage (`(Samstag)`) und `(unv)`/`(unvollständig)`.
-- Präfixe stehen am Anfang der Teams, am Ende der Teams (nach Team B) oder direkt nach dem `|` vor dem Turnier, auch mehrere hintereinander (z. B. `DUAL CAM FINALE`, `(QF 1-8) (unv)`), getrennt durch Leerzeichen oder `-`, `–`, `:`, `,`. Sie werden für die Zuordnung entfernt. Ein Präfix-Wort mitten in einem Namen oder am Ende von Team A bleibt erhalten.
-- Trenner zwischen den Teams: `gegen`, `vs` oder `vs.`, mit Leerzeichen davor und danach.
-- `<Jahr>`: vierstellig, direkt vor `[Jugger]`.
+- Präfix: optional, erkannt über Muster im Code (`PREFIXES` in `importers/titles.py`), Groß-/Kleinschreibung egal, Nummern/Platzbereiche beliebig: Kameras (`DUAL CAM`, `MAINCAM`, `SIDECAM`, `MULTICAM`), Runden (`FINALE`, `KLEINES FINALE`, `HALBFINALE`, `VIERTELFINALE 9-16`, `SEMI FINAL`, `QUARTERFINAL`, `WCC GRAND FINAL`, `GRAND FINAL WCC 2023`), Kürzel mit Nummer (`F 3-4`, `HF 9`, `VF 9-16`, `QF 1-8`, `PL 9-16`, `Platz 11-12`, `RANK 5`), `SPIEL UM PLATZ 3`, `Spiel um den 5 Platz`, Gruppen (`Gruppenphase`, `Gruppenspiel`, `Vorgruppe`, `KO-Gruppe`, `Powergruppe`, `Gruppe Samstag`), `Round Robin`, `Relegation 1-8`, `Re-Relegation`, `KO-Match`, `Repechage`, `Seeding`. Jedes Präfix darf in Klammern stehen, auch mehrere in einer Klammer, getrennt durch Komma oder Leerzeichen (`(Finale, Maincam)`); nur in Klammern zusätzlich ein reiner Bereich (`(5-6)`), Wochentage (`(Samstag)`), `(unv)`/`(unvollständig)`, `(Q8)` (beliebige Nummer) und `(Platzierung)`.
+- Präfixe stehen am Anfang der Teams, am Ende der Teams (nach Team B) oder direkt nach dem Teil-Trenner vor dem Turnier, auch mehrere hintereinander (z. B. `DUAL CAM FINALE`, `(QF 1-8) (unv)`, `Halbfinale und Gruppenspiel`), getrennt durch Leerzeichen, `und` oder `-`, `–`, `:`, `,`. Sie werden für die Zuordnung entfernt. Ein Präfix-Wort mitten in einem Namen oder am Ende von Team A bleibt erhalten.
+- Trenner zwischen den Teams: `gegen`, `vs` oder `vs.`, mit Leerzeichen davor und danach. `gegen` direkt vor einem Namen (`gegenLikedeeler`) wird nicht erkannt → `title_format`.
+- Teil-Trenner: `|`, mit oder ohne Leerzeichen. Ohne `|` trennt das erste ` - ` nach dem Team-Trenner Teams und Turnier.
+- Endung optional: `[Jugger]`, `| [Jugger]`, `| Jugger` oder keine. Text nach `[Jugger]` wird ignoriert (`[Jugger] +Live-Kommentar`).
+- `<Jahr>`: optional. Eine eigenständige Zahl von 1900 bis 2099 (davor ein Leerzeichen, danach ein Leerzeichen oder das Ende des Turnierteils); gibt es mehrere, gilt die letzte. An ein Wort angehängte Zahlen gehören zum Namen (`WCC2020+`, `RitterSport2024`).
+- `<Zusatz>`: Text nach dem Jahr wird ignoriert (`2024 Double Match`, `2023 1.Spieltag`). Ohne Jahr werden diese Zusätze am Ende entfernt: `Tag <n>`, `<n>. Spieltag`, `Double Match`, `Match <n>[ und <m>]`.
+- Präfixe vor dem Turnier werden erst nach dem Abtrennen des Jahres entfernt (`A gegen B | Finale 2025` → Turnier „Finale“). Bleibt kein Turniername übrig (`A gegen B | Finale - 2025`) → `title_format`.
 - Mehrfache Leerzeichen werden ignoriert.
-- Passt ein Titel nicht zu diesem Aufbau → Fehler `title_format`.
+- Passt ein Match-Kandidat nicht zu diesem Aufbau → Fehler `title_format`.
 
 ## Zuordnung
 
@@ -109,23 +157,30 @@ Vor jedem Vergleich werden beide Seiten gleich normalisiert:
 ### Turniere
 
 - Ein Turnier passt, wenn der normalisierte Turniername aus dem Titel gleich dem normalisierten `name` **oder** einem normalisierten Eintrag in `aliases` ist **und** `<Jahr>` gleich dem Jahr von `start_date` ist.
-- Kein Treffer → Fehler `tournament_not_found` (mit Name und Jahr aus dem Titel).
-- Mehrere Treffer → Fehler `tournament_ambiguous`.
+- Ohne `<Jahr>`: von allen Turnieren mit passendem Name/Alias das mit dem spätesten `start_date`, das nicht nach dem Upload-Datum des Videos liegt.
+- Kein Treffer → Fehler `tournament_not_found` (mit Name und Jahr bzw. „ohne Jahr“).
+- Mehrere Treffer (ohne Jahr: mehrere mit demselben spätesten `start_date`) → Fehler `tournament_ambiguous`.
 - Aliase von Turnieren werden ohne Jahr gepflegt (z. B. `WCC` für „World Club Championship Dresden“); das Jahr kommt immer aus `start_date`.
 
 ## Felder des importierten Videos
 
+Alle Kategorien:
+
 | Feld | Wert |
 |---|---|
 | `name` | vollständiger Videotitel |
-| `category` | `match` |
-| `game_system` | immer `sets` |
+| `category` | aus der [Einordnung](#einordnung-eines-videos) |
 | `video_link` | `https://www.youtube.com/watch?v=<Video-ID>` |
 | `upload_date` | Veröffentlichungsdatum auf YouTube (Datum in UTC) |
 | `channel_link` | `https://www.youtube.com/channel/<Kanal-ID>` |
-| `team_one` / `team_two` | `name` des zugeordneten Teams (nicht der Text aus dem Titel) |
-| `tournament` | `name` + `start_date` des zugeordneten Turniers |
-| übrige Felder | leer |
+| übrige Felder | leer, außer: |
+
+| Kategorie | zusätzliche Felder |
+|---|---|
+| `match` | `game_system` = `sets`; `team_one` / `team_two` = `name` des zugeordneten Teams (nicht der Text aus dem Titel); `tournament` = `name` + `start_date` des zugeordneten Turniers |
+| `sparbuilding` | `weapon_type` aus dem Titel |
+| `highlights`, `other` | `tournament` = `name` + `start_date`, nur wenn eindeutig gefunden |
+| `analysis`, `training` | – (keine Teams, kein Turnier) |
 
 - Status: `PENDING` (Key ohne `auto_approve`).
 - Bereits vorhandene Videos (alle Status) werden schon vor der Zuordnung übersprungen (siehe [Bereits vorhandene Videos](#bereits-vorhandene-videos)). Duplikate, die der Import trotzdem meldet (`skipped`), erscheinen nicht in der Fehlerliste.
@@ -134,8 +189,9 @@ Vor jedem Vergleich werden beide Seiten gleich normalisiert:
 
 - Jeder Lauf schickt eine Nachricht, auch wenn es keine Fehler gab (dann nur die Kopfzeile mit dem Hinweis „keine Fehler“).
 - Die Nachricht enthält **alle** Videos, die nicht importiert werden konnten. Bereits gemeldete Videos werden bei jedem Lauf erneut gemeldet (kein gespeicherter Zustand).
-- Inhalt pro Video: Titel, Link, Grund (`title_format`, `team_not_found`, `team_ambiguous`, `tournament_not_found`, `tournament_ambiguous` oder Fehler aus der Import-Antwort, z. B. Kanal fehlt).
-- Kopfzeile: Skriptname, Zeitpunkt, Anzahl angelegt / übersprungen / fehlerhaft.
+- Inhalt pro Video: Titel, Link, Grund (`title_format`, `team_not_found`, `team_ambiguous`, `tournament_not_found`, `tournament_ambiguous` oder Fehler aus der Import-Antwort, z. B. Kanal fehlt). Die Gründe aus der Zuordnung gibt es nur für Match-Kandidaten.
+- Kopfzeile: Skriptname, Zeitpunkt, Anzahl angelegt (zusätzlich nach Kategorie, z. B. `Angelegt: 12 (analysis 1, match 9, other 2)`) / übersprungen / fehlerhaft.
+- Die Kategorie kann bei der Freigabe in der Pending-Übersicht korrigiert werden.
 - Versand über die Telegram-Bot-API (`sendMessage`), Nur-Text. Nachrichten über 4096 Zeichen werden auf mehrere Nachrichten aufgeteilt.
 - Bricht ein Lauf ganz ab (z. B. API nicht erreichbar, ungültiger Key), wird das ebenfalls per Telegram gemeldet; das Skript endet mit Exit-Code ungleich 0.
 - Die Fehlerliste wird zusätzlich auf der Konsole ausgegeben.
@@ -154,7 +210,7 @@ Alle Variablen kommen in `.env.example` (ohne echte Werte).
 
 ## Festlegungen bei der Umsetzung (Meilenstein 9)
 
-- Trenner (`gegen`, `vs`, `vs.`) werden wie oben geschrieben erkannt (Groß-/Kleinschreibung genau so); Präfixe unabhängig von Groß-/Kleinschreibung. `[Jugger]` muss am Ende stehen, das Jahr direkt davor; sonst `title_format` (z. B. „Qualifikation Süd 2026 Lauffen [Jugger]“).
+- Trenner (`gegen`, `vs`, `vs.`) werden wie oben geschrieben erkannt (Groß-/Kleinschreibung genau so); Präfixe unabhängig von Groß-/Kleinschreibung. Die Regeln zu `[Jugger]` und Jahr wurden in Meilenstein 11 gelockert (siehe [Match-Titel auswerten](#match-titel-auswerten)).
 - Upload-Datum bei `youtube_history`: `contentDetails.videoPublishedAt` (Veröffentlichung des Videos), nicht das Datum der Aufnahme in die Playlist.
 - Kann `youtube_history` einen Kanal nicht anlegen, steht der Kanal mit dem Grund ebenfalls in der Fehlerliste.
 - Ratenbegrenzung: Bei HTTP 429 wartet das Skript so lange wie `Retry-After` angibt und versucht es bis zu fünfmal erneut; danach Abbruch.
@@ -162,10 +218,19 @@ Alle Variablen kommen in `.env.example` (ohne echte Werte).
 - Die Nachricht ist deutsch, Zeitpunkt in UTC.
 - Ausführung über den Compose-Service `importer` (Profil `importer`, startet nicht mit `docker compose up`); Standard für `JT_API_URL` im Compose-Netz: `http://backend:5000/api`.
 
+## Festlegungen bei der Umsetzung (Meilenstein 11)
+
+- `gegen` zählt für die Einordnung als Match-Kandidat auch ohne Leerzeichen (`gegenLikedeeler`), damit solche Tippfehler als `title_format` gemeldet und nicht als `other` importiert werden.
+- Waffen werden nur als ganze Wörter erkannt (`Stab`, nicht `Stabilität`).
+- Ohne Upload-Datum (nur in Tests) gilt bei Turnieren ohne Jahr das späteste Turnier.
+- Beispieldaten: ein Analyse-Video, am Ende der Liste, damit sich die Beispiel-Links der übrigen Videos nicht ändern.
+
 ## Tests
 
 - pytest im Ordner `importers/`, läuft in der CI mit.
 - Titel auswerten: alle Beispiele aus diesem Dokument und Fehlerfälle.
+- Einordnung: Beispieltitel aus echten Fehlerlisten als feste Dateien (`importers/tests/fixtures/titles_matches.tsv`, `titles_other.tsv`) mit erwarteter Kategorie, Teams, Turnier, Jahr bzw. Waffe und Turnier-Suche.
+- Turnier ohne Jahr: spätestes Turnier vor dem Upload, keins vorhanden, zwei am selben Tag; Gesamtvideo und Highlights mit und ohne Treffer.
 - Normalisierung und Zuordnung inkl. Aliase, Jahr und mehrdeutiger Treffer.
 - Überspringen vorhandener Videos (Video-ID aus verschiedenen YouTube-Linkformen).
 - Telegram-Nachricht auch ohne Fehler.

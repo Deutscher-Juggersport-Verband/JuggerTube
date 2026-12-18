@@ -1,6 +1,9 @@
+from datetime import date
+
 import pytest
 
 from importers.matching import Matcher, MatchError
+from importers.titles import TournamentReference
 
 from .conftest import TEAMS, TOURNAMENTS
 
@@ -68,3 +71,34 @@ def test_ambiguous_team_and_tournament():
 def test_same_entry_matching_twice_is_not_ambiguous():
     matcher = Matcher([{"id": 1, "name": "Pink Pain", "aliases": ["Pink-Pain", "pink pain"]}], [])
     assert matcher.team("PINK PAIN")["id"] == 1
+
+
+def test_tournament_without_year_uses_latest_before_upload(matcher):
+    # DM 2025-06-14 und 2026-06-19
+    assert matcher.tournament("DM", None, date(2026, 1, 10))["start_date"] == "2025-06-14"
+    assert matcher.tournament("DM", None, date(2026, 6, 19))["start_date"] == "2026-06-19"
+    assert matcher.tournament("DM", None)["start_date"] == "2026-06-19"  # ohne Upload-Datum: spätestes
+
+
+def test_tournament_without_year_errors(matcher):
+    with pytest.raises(MatchError) as exc:
+        matcher.tournament("DM", None, date(2025, 1, 1))  # beide erst nach dem Upload
+    assert str(exc.value) == "tournament_not_found (DM ohne Jahr)"
+    tournaments = TOURNAMENTS + [{"id": 9, "name": "DM Nord", "start_date": "2026-06-19", "aliases": ["DM"]}]
+    with pytest.raises(MatchError) as exc:
+        Matcher(TEAMS, tournaments).tournament("DM", None, date(2026, 7, 1))
+    assert exc.value.code == "tournament_ambiguous"
+
+
+def test_match_without_year_uses_upload_date(matcher):
+    match = matcher.match("Nexus gegen Eclipse | Deutsche Meisterschaft", date(2025, 8, 1))
+    assert match.tournament == {"name": "Deutsche Meisterschaft", "start_date": "2025-06-14"}
+
+
+def test_optional_tournament(matcher):
+    assert matcher.optional_tournament(TournamentReference("Gussis Rauferei", 2026), date(2026, 6, 1)) == \
+        {"name": "Gussis Rauferei", "start_date": "2026-05-30"}
+    assert matcher.optional_tournament(TournamentReference("DM", None), date(2026, 7, 1)) == \
+        {"name": "Deutsche Meisterschaft", "start_date": "2026-06-19"}
+    assert matcher.optional_tournament(TournamentReference("Unbekannt", 2026), date(2026, 6, 1)) is None
+    assert matcher.optional_tournament(None, date(2026, 6, 1)) is None

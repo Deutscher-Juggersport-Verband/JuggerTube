@@ -84,7 +84,7 @@ Gilt für `Tournament.aliases` und `Team.aliases`. Zweck: Zuordnung von Videotit
 | status | VideoStatusEnum | P | Angelegt von Gast/USER → `PENDING`; von MODERATOR/ADMIN → `APPROVED` |
 | uploader_id | → User | O | leer, wenn anonym eingereicht |
 | channel_id | → Channel | P | genau ein Kanal |
-| tournament_id | → Tournament | B | Pflicht bei MATCH, optional bei AWARDS und HIGHLIGHTS, sonst leer |
+| tournament_id | → Tournament | B | Pflicht bei MATCH, optional bei AWARDS, HIGHLIGHTS und OTHER, sonst leer |
 | team_one_id | → Team | B | Pflicht bei MATCH, sonst leer |
 | team_two_id | → Team | B | Pflicht bei MATCH, `!= team_one_id`, sonst leer |
 | reviewed_by_id | → User | O | wer zuletzt freigegeben/abgelehnt hat; leer solange `PENDING` (kein Verlauf) |
@@ -97,9 +97,10 @@ Gilt für `Tournament.aliases` und `Team.aliases`. Zweck: Zuordnung von Videotit
 | MATCH | `game_system`, `tournament_id`, `team_one_id`, `team_two_id` (alle) | Pflicht | Pflicht (genau 2) |
 | AWARDS | – | optional | nicht erlaubt |
 | HIGHLIGHTS | – | optional | nicht erlaubt |
+| OTHER | – | optional | nicht erlaubt |
 | REPORTS | `topic` | nicht erlaubt | nicht erlaubt |
 | SPARBUILDING | `weapon_type` | nicht erlaubt | nicht erlaubt |
-| OTHER, PODCAST, SONG, TRAINING | – | nicht erlaubt | nicht erlaubt |
+| ANALYSIS, PODCAST, SONG, TRAINING | – | nicht erlaubt | nicht erlaubt |
 
 - `game_system`, `weapon_type` und `topic` sind nur bei der Kategorie erlaubt, bei der sie Pflicht sind.
 - Fehlt ein Pflichtfeld → HTTP 400 mit Angabe der fehlenden Felder.
@@ -149,7 +150,7 @@ Siehe [api.md](api.md).
 ```
 GameSystemTypesEnum: nrw, stones, sets
 UserRoleEnum:        user, moderator, admin
-VideoCategoriesEnum: awards, highlights, match, other, podcast, reports, song, sparbuilding, training
+VideoCategoriesEnum: analysis, awards, highlights, match, other, podcast, reports, song, sparbuilding, training
 VideoStatusEnum:     pending, approved, declined
 WeaponTypesEnum:     longsword, qtip, chain, shield, staff, qwik
 ```

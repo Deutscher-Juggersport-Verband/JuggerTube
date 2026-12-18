@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import sys
 import traceback
+from collections import Counter
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Callable
@@ -12,7 +13,9 @@ from . import telegram
 from .config import Config, ConfigError, load_config, telegram_from_env
 from .juggertube import ApiFailure, JuggertubeClient
 from .links import channel_link, video_link, youtube_id
+from .categories import categorize
 from .matching import Matcher, MatchError
+from .titles import tournament_reference
 from .youtube import SourceError, YoutubeVideo
 
 
@@ -28,6 +31,7 @@ class Report:
     script: str
     started: datetime = field(default_factory=lambda: datetime.now(UTC))
     created: int = 0
+    created_by_category: Counter = field(default_factory=Counter)
     skipped: int = 0
     failures: list[Failure] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
@@ -36,7 +40,10 @@ class Report:
         return f"{self.script} – {self.started:%Y-%m-%d %H:%M} UTC"
 
     def counts(self) -> str:
-        return f"Angelegt: {self.created} | übersprungen: {self.skipped} | fehlerhaft: {len(self.failures)}"
+        created = str(self.created)
+        if self.created_by_category:
+            created += " (" + ", ".join(f"{c} {n}" for c, n in sorted(self.created_by_category.items())) + ")"
+        return f"Angelegt: {created} | übersprungen: {self.skipped} | fehlerhaft: {len(self.failures)}"
 
 
 def import_reason(result: dict) -> str:
@@ -48,19 +55,32 @@ def import_reason(result: dict) -> str:
     return "; ".join(parts) or "Fehler beim Import"
 
 
-def video_entry(video: YoutubeVideo, match) -> dict:
-    """Felder des importierten Videos (importer.md); übrige Felder bleiben leer."""
+def base_entry(video: YoutubeVideo, category: str) -> dict:
+    """Felder jedes importierten Videos (importer.md); übrige Felder bleiben leer."""
     return {
         "name": video.title,
-        "category": "match",
-        "game_system": "sets",
+        "category": category,
         "video_link": video_link(video.video_id),
         "upload_date": video.published.isoformat(),
         "channel_link": channel_link(video.channel_id),
-        "team_one": match.team_one,
-        "team_two": match.team_two,
-        "tournament": match.tournament,
     }
+
+
+def video_entry(video: YoutubeVideo, matcher: Matcher) -> dict:
+    """Eintrag für den Import je nach Kategorie; MatchError nur bei Match-Kandidaten."""
+    found = categorize(video.title)
+    entry = base_entry(video, found.category)
+    if found.category == "match":
+        match = matcher.match(video.title, video.published)
+        entry = {**entry, "game_system": "sets", "team_one": match.team_one, "team_two": match.team_two,
+                 "tournament": match.tournament}
+    elif found.category == "sparbuilding":
+        entry["weapon_type"] = found.weapon_type
+    elif found.category in ("highlights", "other"):
+        reference = tournament_reference(video.title, highlights=found.category == "highlights")
+        if tournament := matcher.optional_tournament(reference, video.published):
+            entry["tournament"] = tournament
+    return entry
 
 
 def import_videos(client: JuggertubeClient, videos: list[YoutubeVideo], report: Report) -> None:
@@ -76,18 +96,19 @@ def import_videos(client: JuggertubeClient, videos: list[YoutubeVideo], report: 
             continue
         existing.add(video.video_id)  # dasselbe Video nur einmal pro Lauf
         try:
-            match = matcher.match(video.title)
+            entry = video_entry(video, matcher)
         except MatchError as exc:
             report.failures.append(Failure(video.title, video_link(video.video_id), str(exc)))
             continue
-        entries.append(video_entry(video, match))
+        entries.append(entry)
         sources.append(video)
 
     if not entries:
         return
-    for video, result in zip(sources, client.import_entries("videos", entries)):
+    for video, entry, result in zip(sources, entries, client.import_entries("videos", entries)):
         if result["result"] == "created":
             report.created += 1
+            report.created_by_category[entry["category"]] += 1
         elif result["result"] == "skipped":  # Duplikat: nicht in der Fehlerliste
             report.skipped += 1
         else:
