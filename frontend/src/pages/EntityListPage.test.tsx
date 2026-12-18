@@ -23,6 +23,23 @@ describe('EntityListPage', () => {
     expect(fetch).toHaveBeenCalledWith('/api/tournaments/1', expect.objectContaining({ method: 'DELETE' }))
   })
 
+  it('zeigt bei Kanälen, ob täglich importiert wird', async () => {
+    const link = (id: string) => `https://www.youtube.com/channel/${id}`
+    mockFetch({
+      'GET /channels?page=1': { body: { items: [
+        { id: 1, name: 'Jugger Basel', channel_link: link('UCvdd5RoFdmzJhBTeesXZ6og'), auto_import: true, is_deleted: false },
+        { id: 2, name: 'Jugger Bonn', channel_link: link('UC3JG4yWBV231GEiEx39CTSQ'), auto_import: false, is_deleted: false },
+      ], page: 1, per_page: 20, total: 2, pages: 1 } },
+    })
+    renderApp(<EntityListPage kind="channels" />, { route: '/channels', user: makeUser({ role: 'moderator' }) })
+
+    expect(await screen.findByRole('cell', { name: 'Jugger Basel' })).toBeInTheDocument()
+    expect(screen.getByRole('columnheader', { name: 'Täglich importieren' })).toBeInTheDocument()
+    const rows = screen.getAllByRole('row')
+    expect(rows[1]).toHaveTextContent('Ja')
+    expect(rows[2]).toHaveTextContent('–')
+  })
+
   it('sucht nach Name und Aliasen, Suche steht in der URL', async () => {
     const team = { id: 2, name: 'Rigor Mortis', city: null, is_deleted: false, aliases: ['Totenstarre'] }
     const page = (items: unknown[]) => ({ body: { items, page: 1, per_page: 20, total: items.length, pages: 1 } })

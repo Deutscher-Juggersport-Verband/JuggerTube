@@ -12,7 +12,14 @@ from .conftest import API, TEAMS, TOURNAMENTS, fixture_json, fixture_text
 TELEGRAM = "https://api.telegram.org/bot123:abc/sendMessage"
 
 
-def mock_juggertube(links=(), import_result=None):
+def auto_import(*channel_ids):
+    return {"items": [{"id": i, "name": f"Kanal {i}", "channel_link": f"https://www.youtube.com/channel/{c}",
+                       "auto_import": True, "is_deleted": False, "youtube_channel_id": c}
+                      for i, c in enumerate(channel_ids, start=1)]}
+
+
+def mock_juggertube(links=(), import_result=None, channels=("UC1EXd2J8aqwiKC64yvIMKGQ",)):
+    responses.get(f"{API}/channels/auto-import", json=auto_import(*channels))
     responses.get(f"{API}/videos/links", json={"items": list(links)})
     responses.get(f"{API}/teams/options", json={"items": TEAMS})
     responses.get(f"{API}/tournaments/options", json={"items": TOURNAMENTS})
@@ -57,6 +64,9 @@ def test_feed_run_imports_matches_and_reports_failures(env, capsys):
     text = telegram_text()
     assert text.startswith("youtube_feed – ")
     assert "Angelegt: 1 | übersprungen: 1 | fehlerhaft: 1" in text
+    assert "Kanäle mit täglichem Import: 1" in text
+    feed_calls = [c.request.url for c in responses.calls if c.request.url.startswith(FEED_URL)]
+    assert feed_calls == [f"{FEED_URL}?channel_id=UC1EXd2J8aqwiKC64yvIMKGQ"]
     assert "Nexus vs. Unbekannte Helden | Gussis Rauferei 2026 [Jugger]\n" \
            "https://www.youtube.com/watch?v=vidUnknown1\nGrund: team_not_found (Unbekannte Helden)" in text
     assert "vidExisting" not in text  # vorhandene Videos still übersprungen
@@ -98,8 +108,7 @@ def test_import_errors_are_listed_and_duplicates_are_not(env):
 
 @responses.activate
 def test_abort_is_reported_with_exit_code(env, capsys):
-    responses.get(FEED_URL, body=fixture_text("feed.xml"))
-    responses.get(f"{API}/videos/links", status=401,
+    responses.get(f"{API}/channels/auto-import", status=401,
                   json={"errors": [{"code": "invalid_api_key", "message": "Ungültiger API-Key."}]})
     responses.post(TELEGRAM, json={"ok": True})
 
@@ -111,6 +120,7 @@ def test_abort_is_reported_with_exit_code(env, capsys):
 
 @responses.activate
 def test_youtube_unreachable_is_reported(env):
+    responses.get(f"{API}/channels/auto-import", json=auto_import("UC1EXd2J8aqwiKC64yvIMKGQ"))
     responses.get(FEED_URL, status=500)
     responses.post(TELEGRAM, json={"ok": True})
     assert youtube_feed.run(env) == 1
@@ -141,14 +151,17 @@ def test_failed_telegram_send_gives_error_exit(env):
 
 @responses.activate
 def test_history_run_creates_channels_and_imports_all_pages(env):
-    env["YOUTUBE_CHANNEL_IDS"] = "UCIp0Z0R5BNYoRTFG-1s5Y9g"
     responses.get(f"{DATA_API}/channels", json=fixture_json("channels.json"))
     responses.get(f"{DATA_API}/playlistItems", json=fixture_json("playlist_page2.json"),
                   match=[responses.matchers.query_param_matcher({"pageToken": "SEITE2"}, strict_match=False)])
     responses.get(f"{DATA_API}/playlistItems", json=fixture_json("playlist_page1.json"))
-    mock_juggertube(links=["https://youtu.be/schonda"])
+    mock_juggertube(links=["https://youtu.be/schonda"], channels=())
 
-    assert youtube_history.run(env) == 0
+    assert youtube_history.run(env, ["--channel", "UCIp0Z0R5BNYoRTFG-1s5Y9g"]) == 0
+
+    channel_request = next(c.request for c in responses.calls if c.request.url.startswith(f"{DATA_API}/channels"))
+    assert "id=UCIp0Z0R5BNYoRTFG-1s5Y9g&" in channel_request.url
+    assert not any(c.request.url == f"{API}/channels/auto-import" for c in responses.calls)
 
     assert imported("channels") == [
         {"name": "Jugger Media", "channel_link": "https://www.youtube.com/channel/UCIp0Z0R5BNYoRTFG-1s5Y9g"}]
@@ -170,3 +183,38 @@ def test_history_needs_youtube_api_key(env):
     responses.post(TELEGRAM, json={"ok": True})
     assert youtube_history.run(env) == 2
     assert "YOUTUBE_API_KEY" in telegram_text()
+
+
+@responses.activate
+def test_feed_without_auto_import_channels_reads_no_feed(env):
+    mock_juggertube(channels=())
+    assert youtube_feed.run(env) == 0
+    assert not any(c.request.url.startswith(FEED_URL) for c in responses.calls)
+    text = telegram_text()
+    assert "Kanäle mit täglichem Import: 0" in text
+    assert "Angelegt: 0 | übersprungen: 0 | fehlerhaft: 0" in text
+
+
+@responses.activate
+def test_history_without_channel_uses_auto_import_channels(env):
+    responses.get(f"{DATA_API}/channels", json=fixture_json("channels.json"))
+    responses.get(f"{DATA_API}/playlistItems", json=fixture_json("playlist_page2.json"),
+                  match=[responses.matchers.query_param_matcher({"pageToken": "SEITE2"}, strict_match=False)])
+    responses.get(f"{DATA_API}/playlistItems", json=fixture_json("playlist_page1.json"))
+    mock_juggertube(channels=("UCIp0Z0R5BNYoRTFG-1s5Y9g",))
+
+    assert youtube_history.run(env) == 0
+
+    channel_request = next(c.request for c in responses.calls if c.request.url.startswith(f"{DATA_API}/channels"))
+    assert "id=UCIp0Z0R5BNYoRTFG-1s5Y9g&" in channel_request.url
+    assert "Kanäle mit täglichem Import: 1" in telegram_text()
+
+
+@responses.activate
+def test_history_with_several_channels(env):
+    responses.get(f"{DATA_API}/channels", json={"items": []})
+    mock_juggertube(channels=())
+    assert youtube_history.run(env, ["--channel", "UCaaa", "--channel", " UCbbb "]) == 1  # unbekannt: Abbruch
+    channel_request = next(c.request for c in responses.calls if c.request.url.startswith(f"{DATA_API}/channels"))
+    assert "id=UCaaa%2CUCbbb&" in channel_request.url
+    assert "Kanal nicht gefunden: UCaaa, UCbbb" in telegram_text()

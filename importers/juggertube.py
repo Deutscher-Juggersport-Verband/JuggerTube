@@ -52,6 +52,11 @@ class JuggertubeClient:
     def video_links(self) -> list[str]:
         return self._request("GET", "/videos/links")["items"]
 
+    def auto_import_channels(self) -> list[str]:
+        """YouTube-Kanal-IDs der Kanäle, bei denen in Juggertube „täglich importieren“ an ist."""
+        return [c["youtube_channel_id"] for c in self._request("GET", "/channels/auto-import")["items"]
+                if c.get("youtube_channel_id")]
+
     def import_entries(self, kind: str, entries: list[dict]) -> list[dict]:
         """Importiert in Paketen zu höchstens 500 Einträgen; Ergebnisse in Reihenfolge der Einträge."""
         results: list[dict] = []

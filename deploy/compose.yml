@@ -82,7 +82,6 @@ services:
     environment:
       JT_API_URL: http://backend:5000/api
       JT_API_KEY: ${JT_API_KEY:-}
-      YOUTUBE_CHANNEL_IDS: ${YOUTUBE_CHANNEL_IDS:-}
       YOUTUBE_API_KEY: ${YOUTUBE_API_KEY:-}
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
       TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}

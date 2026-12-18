@@ -156,6 +156,7 @@ const de = {
     email: { value_error: 'Ungültige E-Mail-Adresse.' },
     password_confirm: { value_error: 'Die Passwörter stimmen nicht überein.' },
     end_date: { value_error: 'Das Ende darf nicht vor dem Beginn liegen.' },
+    auto_import: { value_error: 'Täglich importieren geht nur mit einem Link der Form https://www.youtube.com/channel/<Kanal-ID>.' },
     new_password_confirm: { value_error: 'Die Passwörter stimmen nicht überein.' },
   },
   pagination: { label: 'Seiten', previous: 'Zurück', next: 'Weiter' },
@@ -182,9 +183,13 @@ const de = {
   entityFields: {
     tournaments: { name: 'Name', city: 'Stadt', start_date: 'Beginn', end_date: 'Ende', jtr_link: 'Link (jugger.org / JTR)', aliases: 'Aliase' },
     teams: { name: 'Name', city: 'Stadt', aliases: 'Aliase' },
-    channels: { name: 'Name', channel_link: 'Link zum Kanal' },
+    channels: { name: 'Name', channel_link: 'Link zum Kanal', auto_import: 'Täglich importieren' },
   },
-  entityHints: { aliases: 'Weitere Schreibweisen des Namens, eine pro Zeile. Werden nicht öffentlich angezeigt; die YouTube-Importer ordnen Videotitel damit zu.' },
+  entityHints: {
+    aliases: 'Weitere Schreibweisen des Namens, eine pro Zeile. Werden nicht öffentlich angezeigt; die YouTube-Importer ordnen Videotitel damit zu.',
+    auto_import: 'Neue Videos dieses Kanals werden jeden Morgen automatisch importiert (als ausstehende Videos). Nur bei einem Link der Form https://www.youtube.com/channel/<Kanal-ID>.',
+  },
+  entityList: { yes: 'Ja' },
   entityForm: { line: 'Zeile {{line}}' },
   videoFields: {
     name: 'Titel',

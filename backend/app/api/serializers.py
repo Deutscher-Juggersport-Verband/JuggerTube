@@ -75,7 +75,8 @@ def team_json(t, aliases: bool = False) -> dict:
 
 
 def channel_json(c) -> dict:
-    return {"id": c.id, "name": c.name, "channel_link": c.channel_link, "is_deleted": c.is_deleted}
+    return {"id": c.id, "name": c.name, "channel_link": c.channel_link, "auto_import": c.auto_import,
+            "is_deleted": c.is_deleted}
 
 
 def user_ref(user) -> dict | None:

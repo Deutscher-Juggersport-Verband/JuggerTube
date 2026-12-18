@@ -157,6 +157,7 @@ const en: Translations = {
     email: { value_error: 'Invalid email address.' },
     password_confirm: { value_error: 'The passwords do not match.' },
     end_date: { value_error: 'The end must not be before the start.' },
+    auto_import: { value_error: 'Daily import only works with a link of the form https://www.youtube.com/channel/<channel ID>.' },
     new_password_confirm: { value_error: 'The passwords do not match.' },
   },
   pagination: { label: 'Pages', previous: 'Previous', next: 'Next' },
@@ -183,9 +184,13 @@ const en: Translations = {
   entityFields: {
     tournaments: { name: 'Name', city: 'City', start_date: 'Start', end_date: 'End', jtr_link: 'Link (jugger.org / JTR)', aliases: 'Aliases' },
     teams: { name: 'Name', city: 'City', aliases: 'Aliases' },
-    channels: { name: 'Name', channel_link: 'Channel link' },
+    channels: { name: 'Name', channel_link: 'Channel link', auto_import: 'Import daily' },
   },
-  entityHints: { aliases: 'Other spellings of the name, one per line. Not shown publicly; the YouTube importers use them to match video titles.' },
+  entityHints: {
+    aliases: 'Other spellings of the name, one per line. Not shown publicly; the YouTube importers use them to match video titles.',
+    auto_import: 'New videos of this channel are imported automatically every morning (as pending videos). Only for a link of the form https://www.youtube.com/channel/<channel ID>.',
+  },
+  entityList: { yes: 'Yes' },
   entityForm: { line: 'Line {{line}}' },
   videoFields: {
     name: 'Title',

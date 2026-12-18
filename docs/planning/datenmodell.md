@@ -65,6 +65,7 @@ Gilt für `Tournament.aliases` und `Team.aliases`. Zweck: Zuordnung von Videotit
 |---|---|---|---|
 | name | string | P | |
 | channel_link | url | P | eindeutig |
+| auto_import | boolean | P | Standard `false`; täglicher Import neuer Videos ([importer.md](importer.md)). `true` nur bei `channel_link` der Form `https://www.youtube.com/channel/<Kanal-ID>` (sonst HTTP 400, Feld `auto_import`) |
 
 ## Video
 

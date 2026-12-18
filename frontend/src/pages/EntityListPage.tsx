@@ -61,7 +61,9 @@ export default function EntityListPage({ kind }: { kind: EntityKind }) {
   }
 
   const cell = (entity: Entity, column: string) => {
-    const value = (entity as unknown as Record<string, string | null>)[column]
+    const raw = (entity as unknown as Record<string, unknown>)[column]
+    if (typeof raw === 'boolean') return raw ? t('entityList.yes') : <span className="text-body-secondary">–</span>
+    const value = raw as string | null
     if (column.endsWith('_date')) return format.date(value)
     if (column.endsWith('_link') && value) {
       return <a href={value} target="_blank" rel="noreferrer">{value}</a>

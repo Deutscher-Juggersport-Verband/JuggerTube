@@ -171,13 +171,15 @@ rm -rf /tmp/restore
 
 1. Als ADMIN auf Produktion einen API-Key auf der Kontoseite erzeugen, **ohne** `auto_approve`. Den Key als `JT_API_KEY` in `/srv/juggertube/production/.env` eintragen, dazu `YOUTUBE_API_KEY`, `TELEGRAM_BOT_TOKEN` und `TELEGRAM_CHAT_ID`.
 2. Teams und Turniere (mit Aliasen) pflegen. Videos werden nur zugeordnet, wenn beide Teams und das Turnier existieren.
-3. Einmalig alle bisherigen Videos importieren; das legt auch die Kanäle an:
+3. Für jeden neuen Kanal einmalig alle bisherigen Videos importieren; das legt auch den Kanal an (`--channel` ist mehrfach möglich):
 
    ```bash
-   /srv/juggertube/production/deploy/jt.sh production run --rm importer python -m importers.youtube_history
+   /srv/juggertube/production/deploy/jt.sh production run --rm importer python -m importers.youtube_history --channel <Kanal-ID>
    ```
 
-4. Danach läuft `youtube_feed` täglich per Cron. Die Fehlerliste kommt nach jedem Lauf per Telegram.
+4. Beim Kanal unter Verwaltung → Kanäle „Täglich importieren“ einschalten. Danach holt `youtube_feed` täglich per Cron neue Videos aller eingeschalteten Kanäle. Die Fehlerliste kommt nach jedem Lauf per Telegram.
+
+Bis Dezember 2026 standen die Kanäle in `YOUTUBE_CHANNEL_IDS`. Die Variable wird nicht mehr gelesen und kann aus der `.env` entfernt werden; die Migration `d7a3c91e5b20` schaltet den täglichen Import für die drei bisherigen Kanäle ein.
 
 ## Cron-Jobs (Zeiten in UTC)
 
