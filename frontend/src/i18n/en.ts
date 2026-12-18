@@ -338,6 +338,7 @@ const en: Translations = {
   },
   enums: {
     category: {
+      analysis: 'Analysis',
       awards: 'Awards',
       highlights: 'Highlights',
       match: 'Match',

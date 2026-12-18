@@ -14,6 +14,7 @@ class UserRoleEnum(enum.Enum):
 
 
 class VideoCategoriesEnum(enum.Enum):
+    ANALYSIS = "analysis"
     AWARDS = "awards"
     HIGHLIGHTS = "highlights"
     MATCH = "match"

@@ -285,6 +285,10 @@ def seed_example_data(accounts: list[dict]) -> dict[str, int]:
          {"date_of_recording": date(2024, 1, 1) + timedelta(days=14 * n)} if n % 2 else {})
         for n in range(1, 16)
     ]
+    # später ergänzte Kategorien am Ende, damit sich die Beispiel-Links der übrigen Videos nicht ändern
+    videos += [
+        ("Analyse: Rigor Mortis vs. Pink Pain", C.ANALYSIS, S.APPROVED, "Jugger Videos", moderator, {}),
+    ]
     now = utcnow()
     for index, (name, category, status, channel, uploader, extra) in enumerate(videos, start=1):
         extra = dict(extra)

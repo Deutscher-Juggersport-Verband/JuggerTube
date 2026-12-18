@@ -32,7 +32,7 @@ describe('Übersetzungen', () => {
 
   it('enthalten alle Enum-Werte aus datenmodell.md', () => {
     const enums = {
-      category: ['awards', 'highlights', 'match', 'other', 'podcast', 'reports', 'song', 'sparbuilding', 'training'],
+      category: ['analysis', 'awards', 'highlights', 'match', 'other', 'podcast', 'reports', 'song', 'sparbuilding', 'training'],
       gameSystem: ['nrw', 'stones', 'sets'],
       weaponType: ['longsword', 'qtip', 'chain', 'shield', 'staff', 'qwik'],
       status: ['pending', 'approved', 'declined'],

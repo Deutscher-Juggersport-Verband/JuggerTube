@@ -45,7 +45,7 @@ def test_category_required_fields(category, required):
 
 
 @pytest.mark.parametrize(
-    "category", ["awards", "highlights", "other", "podcast", "song", "training"]
+    "category", ["analysis", "awards", "highlights", "other", "podcast", "song", "training"]
 )
 def test_categories_without_additional_required_fields(category):
     video = validate_video({**BASE, "category": category})
@@ -70,6 +70,8 @@ def test_empty_strings_count_as_missing():
     [
         ("awards", {"tournament_id"}),
         ("highlights", {"tournament_id"}),
+        ("other", {"tournament_id"}),
+        ("analysis", set()),
         ("reports", {"topic"}),
         ("sparbuilding", {"weapon_type"}),
         ("training", set()),

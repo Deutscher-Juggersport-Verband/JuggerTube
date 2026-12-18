@@ -72,7 +72,7 @@ cd frontend && npm ci && CYPRESS_BASE_URL=https://juggertube.ddev.site CYPRESS_M
 
 ## YouTube-Importer
 
-Eigener Ordner [importers/](importers/) mit eigenem Docker-Image. Die Skripte importieren Match-Videos von YouTube-Kanälen, ordnen Teams und Turnier über den Videotitel zu (Name oder Aliase, Turnier zusätzlich über das Jahr) und schicken nach jedem Lauf die Fehlerliste an Telegram. Regeln: [docs/planning/importer.md](docs/planning/importer.md).
+Eigener Ordner [importers/](importers/) mit eigenem Docker-Image. Die Skripte importieren Videos von YouTube-Kanälen, bestimmen die Kategorie aus dem Videotitel (Match, Analyse, Pompfenbau, Training, Highlights, Sonstiges), ordnen bei Matches Teams und Turnier über den Titel zu (Name oder Aliase, Turnier über das Jahr oder das Upload-Datum) und schicken nach jedem Lauf die Fehlerliste an Telegram. Regeln: [docs/planning/importer.md](docs/planning/importer.md).
 
 - `youtube_history --channel <Kanal-ID>`: alle bisherigen Videos eines Kanals über die YouTube Data API; legt den Kanal an. `--channel` ist mehrfach möglich; ohne `--channel` gilt die Liste der Kanäle mit täglichem Import.
 - `youtube_feed`: neue Videos aus den RSS-Feeds aller Kanäle, bei denen „täglich importieren“ eingeschaltet ist (Kanal bearbeiten unter Verwaltung → Kanäle; nur bei Links der Form `https://www.youtube.com/channel/<Kanal-ID>`). Für den täglichen Cron-Job.

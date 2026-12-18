@@ -124,3 +124,13 @@ Referenz: [architektur.md](architektur.md), [importer.md](importer.md) (Cron)
 - [ ] Backups auf Hetzner Storage Box, Aufbewahrung 2 Monate
 - [ ] SMTP-Postfach des Hosters angebunden
 - [ ] Ersten ADMIN auf Produktion anlegen (Anleitung)
+
+### 11. Importer-Erweiterung: Einordnung nach Kategorie
+Referenz: [importer.md](importer.md) (Einordnung eines Videos, Match-Titel auswerten, Turniere), [datenmodell.md](datenmodell.md) (Validierung nach Kategorie)
+- [ ] Kategorie `analysis`: Enum, Migration, Validierung, Frontend (Regeln, Übersetzungen), Beispieldaten
+- [ ] Turnier bei OTHER optional (Backend und Frontend)
+- [ ] Importer: Einordnung (Analyse, Tutorial, Highlights, Match-Kandidat, other) für alle Kanäle
+- [ ] Importer: erweiterte Match-Titel (Endung und Jahr optional, `|` ohne Leerzeichen, ` - ` als Teil-Trenner, Zusätze, Klammer-Präfixe, `und`)
+- [ ] Importer: Turnier ohne Jahr über das Upload-Datum; Turnier bei Gesamtvideos und Highlights, wenn eindeutig
+- [ ] Telegram-Kopfzeile zählt angelegte Videos nach Kategorie
+- [ ] Tests mit den Beispieltiteln aus echten Fehlerlisten
