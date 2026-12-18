@@ -80,15 +80,15 @@ Listenseiten für Turniere, Teams und Kanäle gibt es vorerst nur für MODERATOR
 | Feld | Eingabe | Logik |
 |---|---|---|
 | Name | Freitext | Teilstring-Suche im Videotitel (`Video.name`) |
-| Team | Freitext | Teilstring-Suche im Teamnamen; trifft `team_one` **oder** `team_two` |
-| Turnier | Freitext | Teilstring-Suche im Turniernamen |
+| Team | Auswahl aus durchsuchbarer Liste aller Teams (Suche auch in Aliasen) | `Video.team_one_id` **oder** `Video.team_two_id` |
+| Turnier | Auswahl aus durchsuchbarer Liste aller Turniere (Suche auch in Aliasen) | `Video.tournament_id` |
 | Kategorie | Auswahl (Dropdown) | `VideoCategoriesEnum` |
 | Kanal | Auswahl aus durchsuchbarer Liste aller Kanäle | `Video.channel_id` |
 
 Mehrere Filter werden mit UND kombiniert. Groß-/Kleinschreibung wird ignoriert.
 
 - Die Startseite zeigt für alle Rollen nur Videos mit Status `APPROVED`; `PENDING` und `DECLINED` erscheinen nur in den eigenen Übersichten.
-- Verweist ein Video auf einen gelöschten Kanal, ein gelöschtes Team oder Turnier, wird dessen Name weiter angezeigt (Liste und Detailseite) und von der Team- bzw. Turniersuche gefunden. In der Auswahlliste des Kanalfilters stehen nur nicht gelöschte Kanäle.
+- Verweist ein Video auf einen gelöschten Kanal, ein gelöschtes Team oder Turnier, wird dessen Name weiter angezeigt (Liste und Detailseite). In den Auswahllisten der Kanal-, Team- und Turnierfilter stehen nur nicht gelöschte Einträge. Die API versteht zusätzlich die Teilstring-Filter `team` und `tournament`, die auch gelöschte Teams und Turniere finden.
 - Darstellung: Raster aus Karten mit YouTube-Vorschaubild (andere Plattformen: Platzhalter), Titel, Kategorie, Kanal, Teams bzw. Turnier und Datum; Klick führt zur Videodetailseite.
 
 ### Sortierung

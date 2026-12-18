@@ -59,6 +59,32 @@ def test_filter_by_team_matches_either_team_and_deleted_teams(client):
     assert names(client.get("/api/videos?team=xyz")) == []
 
 
+def test_filter_by_team_id_matches_either_team(client):
+    pink = make_team(name="Pink Pain")
+    rigor = make_team(name="Rigor Mortis")
+    pinguine = make_team(name="Pinguine")
+    approved(name="A", team_one=pink, team_two=rigor)
+    approved(name="B", team_one=rigor, team_two=pinguine)
+    approved(name="C")
+    db.session.commit()
+
+    assert names(client.get(f"/api/videos?team_id={pink.id}")) == ["A"]
+    assert sorted(names(client.get(f"/api/videos?team_id={rigor.id}"))) == ["A", "B"]
+    assert names(client.get(f"/api/videos?team_id={pinguine.id}")) == ["B"]
+    assert names(client.get("/api/videos?team_id=99999")) == []
+
+
+def test_filter_by_tournament_id(client):
+    dm = make_tournament(name="Deutsche Meisterschaft")
+    cup = make_tournament(name="Jugger Cup")
+    approved(name="Finale", tournament=dm)
+    approved(name="Halbfinale", tournament=cup)
+    db.session.commit()
+
+    assert names(client.get(f"/api/videos?tournament_id={dm.id}")) == ["Finale"]
+    assert names(client.get(f"/api/videos?tournament_id={cup.id}&team_id=99999")) == []
+
+
 def test_filters_combine_with_and(client):
     channel = make_channel(name="Jugger TV")
     other = make_channel(name="Anders")
@@ -76,9 +102,13 @@ def test_filters_combine_with_and(client):
 
 
 def test_invalid_parameters(client):
-    response = client.get("/api/videos?category=quatsch&sort=quatsch&channel_id=x")
+    response = client.get(
+        "/api/videos?category=quatsch&sort=quatsch&channel_id=x&team_id=-1&tournament_id=1.5"
+    )
     assert response.status_code == 400
-    assert {e["field"] for e in response.get_json()["errors"]} == {"category", "sort", "channel_id"}
+    assert {e["field"] for e in response.get_json()["errors"]} == {
+        "category", "sort", "channel_id", "team_id", "tournament_id"
+    }
 
 
 def test_sorting(client):

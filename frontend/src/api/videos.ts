@@ -4,7 +4,7 @@ import type { Page, Video } from './types'
 export type VideoInput = Record<string, string | number | null>
 
 /** Parameter der Startseite; stehen 1:1 in der URL (seiten.md, Paginierung) */
-export const LIST_PARAMS = ['name', 'team', 'tournament', 'category', 'channel_id', 'sort', 'page'] as const
+export const LIST_PARAMS = ['name', 'team', 'team_id', 'tournament', 'tournament_id', 'category', 'channel_id', 'sort', 'page'] as const
 
 export const videosApi = {
   list: (params: URLSearchParams) => {

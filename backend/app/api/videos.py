@@ -89,10 +89,20 @@ def list_videos():
     """Startseite: nur freigegebene, nicht gelöschte Videos (für alle Rollen gleich).
 
     Filter (UND-verknüpft, Groß-/Kleinschreibung egal): name, team (team_one oder team_two),
-    tournament, category, channel_id. Gelöschte Teams/Turniere werden von der Suche gefunden.
+    tournament, category sowie die IDs channel_id, team_id (team_one oder team_two) und
+    tournament_id. Gelöschte Teams/Turniere werden von der Suche gefunden.
     """
     query = select(Video).where(Video.is_deleted.is_(False), Video.status == VideoStatusEnum.APPROVED)
     errors = []
+
+    def id_param(name: str) -> int | None:
+        value = text_param(name)
+        if value is None:
+            return None
+        if value.isdigit():
+            return int(value)
+        errors.append({"field": name, "code": "int_parsing", "message": "Invalid id"})
+        return None
 
     if name := text_param("name"):
         query = query.where(Video.name.icontains(name, autoescape=True))
@@ -106,11 +116,12 @@ def list_videos():
             query = query.where(Video.category == VideoCategoriesEnum(category))
         except ValueError:
             errors.append({"field": "category", "code": "enum", "message": "Unknown category"})
-    if channel_id := text_param("channel_id"):
-        if channel_id.isdigit():
-            query = query.where(Video.channel_id == int(channel_id))
-        else:
-            errors.append({"field": "channel_id", "code": "int_parsing", "message": "Invalid id"})
+    if (channel_id := id_param("channel_id")) is not None:
+        query = query.where(Video.channel_id == channel_id)
+    if (team_id := id_param("team_id")) is not None:
+        query = query.where((Video.team_one_id == team_id) | (Video.team_two_id == team_id))
+    if (tournament_id := id_param("tournament_id")) is not None:
+        query = query.where(Video.tournament_id == tournament_id)
     sort = text_param("sort") or DEFAULT_SORT
     if sort not in SORTS:
         errors.append({"field": "sort", "code": "enum", "message": "Unknown sort order"})

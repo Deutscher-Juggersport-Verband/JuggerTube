@@ -37,6 +37,8 @@ class VideoListQuery(PageQuery):
     tournament: str | None = Field(None, description="Teilstring im Turniernamen")
     category: VideoCategoriesEnum | None = None
     channel_id: int | None = None
+    team_id: int | None = Field(None, description="ID von Team 1 oder Team 2")
+    tournament_id: int | None = None
     sort: Literal["created_desc", "name_asc", "name_desc", "recorded_desc", "recorded_asc",
                   "uploaded_desc"] = "created_desc"
 

@@ -3,25 +3,36 @@ import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 import { ApiError } from '../api/client'
 import { entitiesApi } from '../api/entities'
-import type { Channel, Page, Video } from '../api/types'
+import type { Entity, EntityKind, Page, Tournament, Video } from '../api/types'
 import { videosApi } from '../api/videos'
 import { ErrorAlert } from '../components/forms'
 import Loading from '../components/Loading'
 import Pagination from '../components/Pagination'
 import SearchableSelect from '../components/SearchableSelect'
+import type { Option } from '../components/SearchableSelect'
 import VideoCard from '../components/VideoCard'
+import { entityLabel } from '../entities'
+import { useFormat } from '../i18n/format'
 import { CATEGORIES } from '../videoRules'
 
 export const SORTS = ['created_desc', 'name_asc', 'name_desc', 'recorded_desc', 'recorded_asc', 'uploaded_desc'] as const
-const TEXT_FILTERS = ['name', 'team', 'tournament'] as const
+const TEXT_FILTERS = ['name'] as const
+/** Auswahl-Filter: URL-Parameter -> Liste, aus der gewählt wird */
+const SELECT_FILTERS = [
+  { param: 'team_id', kind: 'teams', label: 'team' },
+  { param: 'tournament_id', kind: 'tournaments', label: 'tournament' },
+] as const
+/** team und tournament (Teilstring) versteht die API weiterhin, z. B. aus älteren Links */
+const FILTER_PARAMS = [...TEXT_FILTERS, 'team_id', 'tournament_id', 'category', 'channel_id', 'team', 'tournament']
 
 /** Startseite: Videoliste mit Suche, Filter, Sortierung, Paginierung; Zustand in der URL */
 export default function HomePage() {
   const { t } = useTranslation()
+  const format = useFormat()
   const [params, setParams] = useSearchParams()
   const [data, setData] = useState<Page<Video> | null>(null)
   const [error, setError] = useState<ApiError | null>(null)
-  const [channels, setChannels] = useState<Channel[]>([])
+  const [entities, setEntities] = useState<Record<EntityKind, Entity[]>>({ channels: [], teams: [], tournaments: [] })
   const [text, setText] = useState(() => Object.fromEntries(TEXT_FILTERS.map((f) => [f, params.get(f) ?? ''])))
 
   const query = params.toString()
@@ -30,7 +41,11 @@ export default function HomePage() {
     videosApi.list(new URLSearchParams(query)).then(setData).catch((e) => e instanceof ApiError && setError(e))
   }, [query])
   useEffect(() => {
-    entitiesApi.options<Channel>('channels').then(setChannels).catch(() => setChannels([]))
+    for (const kind of ['channels', 'teams', 'tournaments'] as const) {
+      entitiesApi.options(kind)
+        .then((items) => setEntities((current) => ({ ...current, [kind]: items })))
+        .catch(() => undefined)
+    }
   }, [])
   // Zurück-Button: Textfelder an die URL angleichen
   useEffect(() => {
@@ -49,9 +64,16 @@ export default function HomePage() {
     setParams(next)
   }
 
-  const channelOptions = useMemo(() => channels.map((c) => ({ value: c.id, label: c.name })), [channels])
-  const channelId = params.get('channel_id') ? Number(params.get('channel_id')) : null
-  const hasFilters = [...TEXT_FILTERS, 'category', 'channel_id'].some((f) => params.get(f))
+  const options = useMemo(() => {
+    const toOptions = (kind: EntityKind): Option[] => entities[kind].map((e) => ({
+      value: e.id,
+      label: entityLabel(kind, e, format.date),
+      keywords: (e as Tournament).aliases,
+    }))
+    return { channels: toOptions('channels'), teams: toOptions('teams'), tournaments: toOptions('tournaments') }
+  }, [entities, format.date])
+  const selected = (param: string) => (params.get(param) ? Number(params.get(param)) : null)
+  const hasFilters = FILTER_PARAMS.some((f) => params.get(f))
 
   return (
     <>
@@ -69,6 +91,13 @@ export default function HomePage() {
                 onChange={(e) => setText({ ...text, [field]: e.target.value })} />
             </div>
           ))}
+          {SELECT_FILTERS.map(({ param, kind, label }) => (
+            <div className="col-6 col-lg-3 searchable-filter" key={param}>
+              <SearchableSelect id={`filter-${label}`} label={t(`home.filter.${label}`)} options={options[kind]}
+                value={selected(param)}
+                onChange={(value) => update({ ...text, [label]: null, [param]: value ? String(value) : null })} />
+            </div>
+          ))}
           <div className="col-6 col-lg-3">
             <label htmlFor="filter-category" className="form-label">{t('home.filter.category')}</label>
             <select id="filter-category" className="form-select" value={params.get('category') ?? ''}
@@ -78,8 +107,9 @@ export default function HomePage() {
             </select>
           </div>
           <div className="col-6 col-lg-3 searchable-filter">
-            <SearchableSelect id="filter-channel" label={t('home.filter.channel')} options={channelOptions}
-              value={channelId} onChange={(value) => update({ ...text, channel_id: value ? String(value) : null })} />
+            <SearchableSelect id="filter-channel" label={t('home.filter.channel')} options={options.channels}
+              value={selected('channel_id')}
+              onChange={(value) => update({ ...text, channel_id: value ? String(value) : null })} />
           </div>
           <div className="col-6 col-lg-3">
             <label htmlFor="sort" className="form-label">{t('home.sort.label')}</label>

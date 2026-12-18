@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next'
 export interface Option {
   value: number
   label: string
+  /** weitere Suchbegriffe, z. B. Aliase; werden nicht angezeigt */
+  keywords?: string[]
 }
 
 interface Props {
@@ -32,7 +34,8 @@ export default function SearchableSelect({ id, label, options, value, onChange, 
   const selected = options.find((o) => o.value === value) ?? null
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
-    return options.filter((o) => o.label.toLowerCase().includes(q)).slice(0, MAX_SHOWN)
+    const matches = (text: string) => text.toLowerCase().includes(q)
+    return options.filter((o) => matches(o.label) || o.keywords?.some(matches)).slice(0, MAX_SHOWN)
   }, [options, query])
 
   const choose = (option: Option) => {
