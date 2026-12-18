@@ -9,7 +9,7 @@ Status: festgelegt.
 | Gast (nicht eingeloggt) | Keine Rolle in der DB |
 | USER | Rechte wie Gast + eigene Kontoseite |
 | MODERATOR | Inhalte verwalten und Videos freigeben |
-| ADMIN | Alles von MODERATOR + Rollen vergeben + Nutzerkonten löschen + gelöschte Einträge sehen/wiederherstellen |
+| ADMIN | Alles von MODERATOR + Rollen vergeben + Nutzerkonten löschen + gelöschte Einträge sehen/wiederherstellen + CSV-Export |
 
 - Jede Person kann sich selbst registrieren und startet als `USER`.
 - Nur ADMIN ändert Rollen.
@@ -36,6 +36,7 @@ Status: festgelegt.
 | Gelöschte Entitäten und Nutzerkonten sehen / wiederherstellen | – | – | – | ✓ |
 | Nutzerrollen ändern (außer anderer ADMINs) | – | – | – | ✓ |
 | Nutzerkonten löschen (außer ADMINs und dem eigenen) | – | – | – | ✓ |
+| Datenbank als CSV exportieren | – | – | – | ✓ |
 | Nutzerkonten sperren | – | – | – | – |
 
 „Entitäten“ = Tournament, Team, Channel, Video.

@@ -76,6 +76,7 @@ export default function NavBar() {
               <NavDropdown label={t('nav.administration')}>
                 <DropdownItem to="/admin/users" label={t('nav.users')} onClick={close} />
                 <DropdownItem to="/admin/deleted" label={t('nav.deleted')} onClick={close} />
+                <DropdownItem to="/admin/export" label={t('nav.export')} onClick={close} />
               </NavDropdown>
             )}
           </ul>

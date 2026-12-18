@@ -34,8 +34,9 @@ Status: festgelegt.
 | Passwort zurücksetzen | Gäste | Mail anfordern + neues Passwort setzen |
 | Kontoseite | eingeloggt | eigene Kontodaten bearbeiten; eigene eingereichte Videos mit Status; Account löschen |
 | Kontoseite: API-Keys | MODERATOR, ADMIN | eigene API-Keys erzeugen und widerrufen; ADMIN zusätzlich `auto_approve` für eigene Keys (siehe [api.md](api.md)) |
-| Admin: Nutzerverwaltung | ADMIN | Rollen vergeben; API-Keys pro Person einsehen und `auto_approve` schalten |
+| Admin: Nutzerverwaltung | ADMIN | Rollen vergeben; Konten löschen; API-Keys pro Person einsehen und `auto_approve` schalten |
 | Admin: Gelöschte Einträge | ADMIN | eigene Seite: gelöschte Turniere, Teams, Kanäle, Videos und Nutzerkonten sehen und wiederherstellen |
+| Admin: Datenexport | ADMIN | Datenbank als ZIP mit einer CSV pro Tabelle herunterladen |
 
 Listenseiten für Turniere, Teams und Kanäle gibt es vorerst nur für MODERATOR und ADMIN (Verwaltung); öffentliche Seiten dafür gibt es nicht.
 
@@ -73,6 +74,14 @@ Listenseiten für Turniere, Teams und Kanäle gibt es vorerst nur für MODERATOR
 - Sortierung: zuletzt geändert (= gelöscht) zuerst.
 - Pro Eintrag „Wiederherstellen“. Eindeutigkeitsprüfung und Ablehnung bei Konflikt siehe [datenmodell.md](datenmodell.md).
 - Ein Video wird auch dann wiederhergestellt, wenn sein Kanal, Team oder Turnier gelöscht ist; die Verweise und der Status bleiben unverändert.
+
+## Admin: Datenexport
+
+- Zugriff: ADMIN. Seite `/admin/export`, Download über `GET /api/admin/export`.
+- ZIP `juggertube-export-<Datum>.zip` mit `videos.csv`, `tournaments.csv`, `teams.csv`, `channels.csv`, `users.csv`, `api_keys.csv`; gelöschte Einträge sind enthalten (`is_deleted`).
+- `videos.csv` enthält neben den IDs die Namen von Kanal, Turnier und Teams.
+- Nicht enthalten: Passwort-, Token- und Key-Hashes, Sessions, Felder der Login-Sperre. Die Spalten sind in `backend/app/csv_export.py` ausdrücklich aufgezählt.
+- Format: UTF-8 mit BOM, Komma als Trennzeichen, Datum/Zeit nach ISO 8601 in UTC, Wahrheitswerte `true`/`false`, Aliase als JSON-Liste.
 
 ## Startseite
 

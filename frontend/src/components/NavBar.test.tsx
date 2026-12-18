@@ -34,6 +34,7 @@ describe('NavBar', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Administration' }))
     expect(screen.getByRole('link', { name: 'Nutzerverwaltung' })).toBeVisible()
     expect(screen.getByRole('link', { name: 'Gelöschte Einträge' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Datenexport' })).toHaveAttribute('href', '/admin/export')
   })
 
   it('Gast: Sprachwechsel wird im Browser gespeichert', async () => {

@@ -6,6 +6,7 @@ import AccountPage from './pages/AccountPage'
 import EntityFormPage from './pages/EntityFormPage'
 import DeletedPage from './pages/DeletedPage'
 import EntityListPage from './pages/EntityListPage'
+import ExportPage from './pages/ExportPage'
 import UsersPage from './pages/UsersPage'
 import HomePage from './pages/HomePage'
 import VideoDetailPage from './pages/VideoDetailPage'
@@ -37,6 +38,7 @@ export const ROUTES: { path: string; access: Access; element: React.ReactNode }[
   { path: '/channels/:id/edit', access: 'moderator', element: <EntityFormPage kind="channels" /> },
   { path: '/admin/users', access: 'admin', element: <UsersPage /> },
   { path: '/admin/deleted', access: 'admin', element: <DeletedPage /> },
+  { path: '/admin/export', access: 'admin', element: <ExportPage /> },
   { path: '/register', access: 'guest', element: <RegisterPage /> },
   { path: '/login', access: 'guest', element: <LoginPage /> },
   { path: '/reset-password', access: 'guest', element: <ResetPasswordPage /> },
