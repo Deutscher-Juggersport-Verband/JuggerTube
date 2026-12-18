@@ -13,6 +13,7 @@ Webapp zur Verwaltung und Darstellung von Juggervideos. Dieses Repository enthä
 | [api.md](api.md) | REST-API, Massenimport, Absicherung | festgelegt |
 | [architektur.md](architektur.md) | Tech-Stack, Aufbau, Hosting, Tests, CI/CD | festgelegt |
 | [importer.md](importer.md) | YouTube-Importer, Zuordnung per Titel, Telegram-Fehlerliste | festgelegt |
+| [importer-erweiterung.md](importer-erweiterung.md) | Mehr Titelformen, Nicht-Matches (Analyse, Tutorial, Highlights, Sonstiges) | festgelegt, nicht umgesetzt |
 | [umsetzungsplan.md](umsetzungsplan.md) | Meilensteine, Reihenfolge, Definition of Done | festgelegt |
 
 Start der Umsetzung: [start-prompt.md](start-prompt.md)
