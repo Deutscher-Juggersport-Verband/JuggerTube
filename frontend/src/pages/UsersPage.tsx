@@ -15,7 +15,7 @@ import { useFormat } from '../i18n/format'
 
 const ROLES: Role[] = ['user', 'moderator', 'admin']
 
-/** Nutzerverwaltung (ADMIN): Rollen vergeben; Regeln in rollen-und-rechte.md, Prüfung im Backend */
+/** Nutzerverwaltung (ADMIN): Rollen vergeben, Konten löschen; Regeln in rollen-und-rechte.md, Prüfung im Backend */
 export default function UsersPage() {
   const { t, i18n } = useTranslation()
   const format = useFormat()
@@ -31,6 +31,14 @@ export default function UsersPage() {
   }, [page])
   useEffect(load, [load])
 
+  const showError = (e: unknown) => {
+    if (!(e instanceof ApiError)) return
+    const error = e.errors[0]
+    const key = `admin.users.errors.${error.code}`
+    setMessage({ type: 'danger', text: i18n.exists(key) ? t(key) : errorText(i18n, error) })
+    load()
+  }
+
   const changeRole = async (target: AdminUser, role: Role) => {
     if (target.id === me?.id && role !== 'admin' && !window.confirm(t('admin.users.selfConfirm'))) return
     setMessage(null)
@@ -45,11 +53,19 @@ export default function UsersPage() {
       setMessage({ type: 'success', text: t('admin.users.changed', { name: updated.username, role: t(`enums.role.${role}`) }) })
       load()
     } catch (e) {
-      if (!(e instanceof ApiError)) return
-      const error = e.errors[0]
-      const key = `admin.users.errors.${error.code}`
-      setMessage({ type: 'danger', text: i18n.exists(key) ? t(key) : errorText(i18n, error) })
+      showError(e)
+    }
+  }
+
+  const deleteUser = async (target: AdminUser) => {
+    if (!window.confirm(t('admin.users.deleteConfirm', { name: target.username }))) return
+    setMessage(null)
+    try {
+      await adminApi.deleteUser(target.id)
+      setMessage({ type: 'success', text: t('admin.users.deleted', { name: target.username }) })
       load()
+    } catch (e) {
+      showError(e)
     }
   }
 
@@ -65,7 +81,7 @@ export default function UsersPage() {
         <Loading />
       ) : (
         <div className="table-responsive table-card">
-          <table className="table align-middle">
+          <table className="table align-middle users-table">
             <thead>
               <tr>
                 <th>{t('fields.username')}</th>
@@ -74,6 +90,7 @@ export default function UsersPage() {
                 <th>{t('admin.users.registered')}</th>
                 <th>{t('admin.users.role')}</th>
                 <th>{t('apiKeys.title')}</th>
+                <th><span className="visually-hidden">{t('admin.users.actions')}</span></th>
               </tr>
             </thead>
             <tbody>
@@ -93,7 +110,7 @@ export default function UsersPage() {
                     <td className="text-nowrap">{format.date(u.created_at.slice(0, 10))}</td>
                     <td>
                       <select
-                        className="form-select form-select-sm"
+                        className="form-select form-select-sm role-select"
                         aria-label={t('admin.users.roleOf', { name: u.username })}
                         value={u.role}
                         disabled={protectedAdmin}
@@ -108,6 +125,15 @@ export default function UsersPage() {
                         <button type="button" className="btn btn-sm btn-outline-secondary text-nowrap"
                           onClick={() => setKeysOf(u)}>
                           {t('apiKeys.button', { count: u.api_key_count })}
+                        </button>
+                      )}
+                    </td>
+                    <td className="text-end">
+                      {u.role !== 'admin' && (
+                        <button type="button" className="btn btn-sm btn-outline-danger text-nowrap"
+                          aria-label={t('admin.users.deleteOf', { name: u.username })}
+                          onClick={() => void deleteUser(u)}>
+                          {t('admin.users.delete')}
                         </button>
                       )}
                     </td>

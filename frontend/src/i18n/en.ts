@@ -268,9 +268,15 @@ const en: Translations = {
       you: 'you',
       changed: '{{name}} now has the role {{role}}.',
       selfConfirm: 'Do you really want to give up your admin role? You will lose access to the administration.',
+      actions: 'Actions',
+      delete: 'Delete',
+      deleteOf: 'Delete {{name}}',
+      deleteConfirm: 'Really delete the account "{{name}}"? They will be logged out, can no longer log in and their API keys stop working. Submitted videos are kept. The account can be restored under "Deleted entries".',
+      deleted: 'The account "{{name}}" has been deleted.',
       errors: {
-        admin_protected: 'The role of another admin cannot be changed.',
+        admin_protected: 'Other admins are protected: their role cannot be changed and their account cannot be deleted.',
         last_admin: 'There must always be at least one admin. Make someone else an admin first.',
+        own_account: 'You can delete your own account on the "My account" page.',
       },
     },
     deleted: {

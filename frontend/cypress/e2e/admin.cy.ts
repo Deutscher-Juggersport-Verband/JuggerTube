@@ -53,6 +53,14 @@ describe('Admin-Seiten', () => {
     cy.contains('[role=status]', '“beispiel-geloescht” has been restored.')
     cy.visit('/admin/users')
     cy.contains('td', 'beispiel-geloescht')
+
+    // und wieder löschen (Ausgangszustand für weitere Läufe)
+    cy.on('window:confirm', () => true)
+    cy.get('button[aria-label="Delete beispiel-geloescht"]').click()
+    cy.contains('[role=status]', 'The account "beispiel-geloescht" has been deleted.')
+    cy.contains('td', 'beispiel-geloescht').should('not.exist')
+    cy.visit('/admin/deleted?type=users')
+    cy.contains('tr', 'beispiel-geloescht')
   })
 
   it('ist für MODERATOR gesperrt', () => {

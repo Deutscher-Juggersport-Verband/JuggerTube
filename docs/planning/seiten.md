@@ -63,6 +63,7 @@ Listenseiten für Turniere, Teams und Kanäle gibt es vorerst nur für MODERATOR
 - Inhalt: alle nicht gelöschten Nutzerkonten, auch unbestätigte (gekennzeichnet). Gelöschte Konten stehen nur unter „Gelöschte Einträge“.
 - Spalten: `username`, `email`, `name`, Rolle, registriert am (`created_at`); sortiert nach `username` aufsteigend.
 - Rolle pro Konto änderbar; Regeln siehe [rollen-und-rechte.md](rollen-und-rechte.md).
+- Button „Löschen“ pro Konto (nicht bei ADMINs) mit Bestätigungsdialog; Soft Delete, das Konto erscheint danach unter „Gelöschte Einträge“.
 - Keine Suche (vorerst). Paginierung: 20 pro Seite, Seite in der URL.
 
 ## Admin: Gelöschte Einträge

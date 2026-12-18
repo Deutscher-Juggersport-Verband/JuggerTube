@@ -267,9 +267,15 @@ const de = {
       you: 'du',
       changed: '{{name}} hat jetzt die Rolle {{role}}.',
       selfConfirm: 'Willst du dir die Admin-Rolle wirklich selbst entziehen? Du verlierst damit den Zugriff auf die Administration.',
+      actions: 'Aktionen',
+      delete: 'Löschen',
+      deleteOf: '{{name}} löschen',
+      deleteConfirm: 'Konto „{{name}}“ wirklich löschen? Die Person wird abgemeldet, kann sich nicht mehr anmelden und ihre API-Keys funktionieren nicht mehr. Eingereichte Videos bleiben erhalten. Das Konto lässt sich unter „Gelöschte Einträge“ wiederherstellen.',
+      deleted: 'Das Konto „{{name}}“ wurde gelöscht.',
       errors: {
-        admin_protected: 'Einem anderen Admin kann die Rolle nicht entzogen werden.',
+        admin_protected: 'Andere Admins sind geschützt: Ihre Rolle lässt sich nicht ändern und ihr Konto nicht löschen.',
         last_admin: 'Es muss immer mindestens einen Admin geben. Ernenne zuerst einen weiteren Admin.',
+        own_account: 'Dein eigenes Konto kannst du auf der Seite „Mein Konto“ löschen.',
       },
     },
     deleted: {

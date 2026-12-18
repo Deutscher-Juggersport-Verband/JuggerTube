@@ -293,6 +293,11 @@ h1 {
   --bs-table-bg: #fafbfc;
 }
 
+// Nutzerverwaltung: Rollenauswahl nicht zusammendrücken (schmale Fenster scrollen die Tabelle)
+.users-table .role-select {
+  min-width: 8rem;
+}
+
 .nav-tabs .nav-link {
   font-weight: 500;
 }

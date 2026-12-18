@@ -1,9 +1,9 @@
-"""ADMIN: Nutzerverwaltung (Rollen) und gelöschte Einträge (anzeigen, wiederherstellen)."""
+"""ADMIN: Nutzerverwaltung (Rollen, Konten löschen) und gelöschte Einträge (anzeigen, wiederherstellen)."""
 
 from flask import jsonify
 from sqlalchemy import select
 
-from ..auth import admin_required, current_user
+from ..auth import admin_required, current_user, end_all_sessions
 from ..errors import ApiError
 from ..extensions import db
 from ..models import Channel, Team, Tournament, User, UserRoleEnum, Video
@@ -54,6 +54,28 @@ def change_role(user_id: int):
     user.role = role
     db.session.commit()
     return jsonify(user=admin_user_json(user))
+
+
+@api.delete("/admin/users/<int:user_id>")
+@doc("Administration", key=False)
+@admin_required
+def delete_user(user_id: int):
+    """Soft Delete wie beim Selbstlöschen: Sessions enden, API-Keys greifen nicht mehr,
+    username/email bleiben belegt, eingereichte Videos bleiben. Wiederherstellen über
+    „Gelöschte Einträge“. Andere ADMINs sind geschützt; das eigene Konto wird auf der
+    Kontoseite (mit Passwort) gelöscht."""
+    user = db.session.get(User, user_id)
+    if user is None or user.is_deleted:
+        raise ApiError(404, "not_found", "User not found")
+    if user.id == current_user().id:
+        raise ApiError(403, "own_account", "Delete your own account on the account page")
+    if user.role is UserRoleEnum.ADMIN:
+        raise ApiError(403, "admin_protected", "Another admin cannot be deleted")
+
+    user.is_deleted = True
+    end_all_sessions(user)
+    db.session.commit()
+    return "", 204
 
 
 # --- Gelöschte Einträge -----------------------------------------------------------

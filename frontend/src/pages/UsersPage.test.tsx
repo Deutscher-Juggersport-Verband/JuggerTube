@@ -22,6 +22,47 @@ describe('UsersPage', () => {
     expect(screen.getByRole('combobox', { name: 'Rolle von zweite' })).toBeDisabled()
     expect(screen.getByRole('combobox', { name: 'Rolle von chefin' })).toBeEnabled()
     expect(screen.getByRole('combobox', { name: 'Rolle von neu' })).toHaveValue('user')
+    expect(screen.getByRole('button', { name: 'neu löschen' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'zweite löschen' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'chefin löschen' })).not.toBeInTheDocument()
+  })
+
+  it('löscht ein Konto nach Bestätigung und lädt die Liste neu', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
+    let items = [account(1, 'chefin', 'admin'), account(3, 'neu', 'moderator')]
+    const fetch = mockFetch({
+      'GET /admin/users?page=1': () => list(items),
+      'DELETE /admin/users/3': () => { items = items.filter((u) => u.id !== 3); return { status: 204 } },
+    })
+    renderApp(<UsersPage />, { route: '/admin/users', user: me })
+
+    await userEvent.click(await screen.findByRole('button', { name: 'neu löschen' }))
+    expect(confirm).toHaveBeenCalledWith(expect.stringContaining('Konto „neu“ wirklich löschen?'))
+    expect(await screen.findByRole('status')).toHaveTextContent('Das Konto „neu“ wurde gelöscht.')
+    expect(fetch).toHaveBeenCalledWith('/api/admin/users/3', expect.objectContaining({ method: 'DELETE' }))
+    await waitFor(() => expect(screen.queryByText('neu@example.org')).not.toBeInTheDocument())
+  })
+
+  it('löscht nichts, wenn die Bestätigung abgebrochen wird', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(false)
+    const fetch = mockFetch({ 'GET /admin/users?page=1': list([account(3, 'neu', 'user')]) })
+    renderApp(<UsersPage />, { route: '/admin/users', user: me })
+
+    await userEvent.click(await screen.findByRole('button', { name: 'neu löschen' }))
+    expect(fetch).not.toHaveBeenCalledWith('/api/admin/users/3', expect.anything())
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
+  it('zeigt die Fehlermeldung, wenn das Löschen abgelehnt wird', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    mockFetch({
+      'GET /admin/users?page=1': list([account(3, 'neu', 'user')]),
+      'DELETE /admin/users/3': { status: 403, body: { errors: [{ code: 'admin_protected', message: 'x' }] } },
+    })
+    renderApp(<UsersPage />, { route: '/admin/users', user: me })
+
+    await userEvent.click(await screen.findByRole('button', { name: 'neu löschen' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Andere Admins sind geschützt')
   })
 
   it('ändert eine Rolle und meldet Erfolg', async () => {
