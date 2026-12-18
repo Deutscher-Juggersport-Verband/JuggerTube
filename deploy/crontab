@@ -1,15 +1,21 @@
 # Cron-Jobs des Nutzers deploy (installiert von setup-server.sh, Zeiten in UTC).
-# Ausgaben landen in /srv/juggertube/logs.
+# Ausgaben landen in /srv/juggertube/logs. cron-job.sh meldet gescheiterte Jobs per Telegram
+# (Bot für Serverfehler, /srv/juggertube/alert.env).
+# Geänderte Jobs übernehmen: crontab /srv/juggertube/production/deploy/crontab
 SHELL=/bin/bash
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 JT=/srv/juggertube
+RUN=/srv/juggertube/production/deploy/cron-job.sh
 
 # Täglich: unbestätigte Accounts älter als 5 Tage endgültig löschen (user-accounts.md)
-15 3 * * * $JT/production/deploy/jt.sh production exec -T backend flask --app wsgi delete-unverified-accounts >> $JT/logs/cron.log 2>&1
-20 3 * * * $JT/staging/deploy/jt.sh staging exec -T backend flask --app wsgi delete-unverified-accounts >> $JT/logs/cron.log 2>&1
+15 3 * * * $RUN "Unbestätigte Accounts löschen (Produktion)" $JT/production/deploy/jt.sh production exec -T backend flask --app wsgi delete-unverified-accounts >> $JT/logs/cron.log 2>&1
+20 3 * * * $RUN "Unbestätigte Accounts löschen (Staging)" $JT/staging/deploy/jt.sh staging exec -T backend flask --app wsgi delete-unverified-accounts >> $JT/logs/cron.log 2>&1
 
 # Täglich: neue Match-Videos von YouTube importieren (importer.md); Ergebnis zusätzlich per Telegram
-0 5 * * * $JT/production/deploy/jt.sh production run --rm -T importer python -m importers.youtube_feed >> $JT/logs/importer.log 2>&1
+0 5 * * * $RUN "YouTube-Import (youtube_feed)" $JT/production/deploy/jt.sh production run --rm -T importer python -m importers.youtube_feed >> $JT/logs/importer.log 2>&1
 
 # Wöchentlich (sonntags): Backup der Produktion auf die Storage Box, Aufbewahrung 2 Monate
-30 2 * * 0 $JT/production/deploy/backup.sh production >> $JT/logs/backup.log 2>&1
+30 2 * * 0 $RUN "Backup (Produktion)" $JT/production/deploy/backup.sh production >> $JT/logs/backup.log 2>&1
+
+# Alle 5 Minuten: Produktion und Staging erreichbar? Meldung nur bei Ausfall und Wiederkehr
+*/5 * * * * $JT/production/deploy/healthcheck.sh >> $JT/logs/health.log 2>&1

@@ -22,7 +22,8 @@ Internet ──► Proxy (nginx + certbot, Port 80/443, Let's Encrypt)
 | [proxy/](proxy/) | gemeinsamer Proxy mit HTTPS und Basic Auth |
 | [backup.sh](backup.sh) | wöchentliches Backup mit restic auf die Storage Box |
 | [crontab](crontab) | Cron-Jobs |
-| [env.server.example](env.server.example), [backup.env.example](backup.env.example), [proxy/env.example](proxy/env.example) | Vorlagen für die Werte auf dem Server |
+| [alert.sh](alert.sh), [cron-job.sh](cron-job.sh), [healthcheck.sh](healthcheck.sh) | Meldungen bei Serverfehlern per Telegram (Abschnitt 9) |
+| [env.server.example](env.server.example), [backup.env.example](backup.env.example), [alert.env.example](alert.env.example), [proxy/env.example](proxy/env.example) | Vorlagen für die Werte auf dem Server |
 
 Auf dem Server liegt alles unter `/srv/juggertube`:
 
@@ -31,8 +32,9 @@ Auf dem Server liegt alles unter `/srv/juggertube`:
   proxy/                       .env, staging.htpasswd, compose.yml, templates/
   production/  .env  image.env  deploy/   (deploy/ aktualisiert GitHub Actions)
   staging/     .env  image.env  deploy/
-  backup.env   restic-password
-  logs/        cron.log  importer.log  backup.log
+  backup.env   restic-password   alert.env
+  logs/        cron.log  importer.log  backup.log  health.log
+  state/       health-production  health-staging   (Zähler des Healthchecks)
 ```
 
 ## 1. Vorbereitung (Konten und Zugänge)
@@ -47,6 +49,7 @@ Diese Schritte kann nur die verantwortliche Person erledigen:
 6. **Für den YouTube-Importer:**
    - Telegram-Bot anlegen (@BotFather): Token und Chat-ID bereithalten.
    - Key für die YouTube Data API v3 erzeugen (Google Cloud Console).
+7. **Für Meldungen bei Serverfehlern:** einen zweiten Telegram-Bot anlegen (@BotFather), getrennt vom Bot des Importers: Token und Chat-ID bereithalten (Abschnitt 9).
 
 ## 2. Server einrichten
 
@@ -181,6 +184,31 @@ rm -rf /tmp/restore
 
 Bis Dezember 2026 standen die Kanäle in `YOUTUBE_CHANNEL_IDS`. Die Variable wird nicht mehr gelesen und kann aus der `.env` entfernt werden; die Migration `d7a3c91e5b20` schaltet den täglichen Import für die drei bisherigen Kanäle ein.
 
+## 9. Meldungen bei Serverfehlern (Telegram)
+
+Ein eigener Telegram-Bot (nicht der des Importers) meldet:
+
+| Was | Wer meldet | Wann |
+|---|---|---|
+| HTTP-500-Fehler im Backend | Backend ([alerts.py](../backend/app/alerts.py)) | sofort; gleicher Fehler höchstens alle 10 Minuten (`ALERT_MIN_INTERVAL_SECONDS`), unterdrückte werden mitgezählt |
+| gescheiterter Cron-Job (Exit-Code ≠ 0) | [cron-job.sh](cron-job.sh) | nach dem Lauf, mit den letzten 20 Zeilen der Ausgabe |
+| Produktion oder Staging nicht erreichbar | [healthcheck.sh](healthcheck.sh), alle 5 Minuten | nach 2 Fehlschlägen in Folge (Deployments lösen keinen Alarm aus) und wenn die Umgebung wieder läuft |
+
+Der Healthcheck prüft die Container `db`, `backend` und `nginx` (laufend und healthy) und `<APP_BASE_URL>/api/health` über den Proxy; bei Staging gilt die Antwort 401 der Basic Auth als erreichbar.
+
+Einrichtung:
+
+```bash
+cp /srv/juggertube/production/deploy/alert.env.example /srv/juggertube/alert.env
+chmod 600 /srv/juggertube/alert.env
+nano /srv/juggertube/alert.env                                   # Token und Chat-ID
+mkdir -p /srv/juggertube/state
+crontab /srv/juggertube/production/deploy/crontab                # neue Cron-Jobs übernehmen
+/srv/juggertube/production/deploy/alert.sh "Test: Juggertube-Alarm"   # Testnachricht
+```
+
+Das Backend liest die Werte beim Start (`jt.sh` übergibt `alert.env` an Docker Compose). Nach dem Anlegen oder Ändern von `alert.env` die Backends neu erstellen: `jt.sh production up -d backend` und `jt.sh staging up -d backend`. Ohne `alert.env` laufen alle Skripte weiter, es gehen nur keine Meldungen raus.
+
 ## Cron-Jobs (Zeiten in UTC)
 
 | Job | Zeit | Umgebung |
@@ -188,8 +216,9 @@ Bis Dezember 2026 standen die Kanäle in `YOUTUBE_CHANNEL_IDS`. Die Variable wir
 | Unbestätigte Accounts löschen (`delete-unverified-accounts`) | täglich 03:15 / 03:20 | Produktion / Staging |
 | YouTube-Importer `youtube_feed` | täglich 05:00 | Produktion |
 | Backup | sonntags 02:30 | Produktion |
+| Healthcheck | alle 5 Minuten | Produktion und Staging |
 
-Ausgaben stehen in `/srv/juggertube/logs/`; die Logs werden wöchentlich rotiert. Geänderte Cron-Jobs übernehmen: `crontab /srv/juggertube/production/deploy/crontab`.
+Alle Jobs außer dem Healthcheck laufen über `cron-job.sh` und werden bei einem Fehlschlag per Telegram gemeldet. Ausgaben stehen in `/srv/juggertube/logs/`; die Logs werden wöchentlich rotiert. Geänderte Cron-Jobs übernehmen: `crontab /srv/juggertube/production/deploy/crontab`.
 
 ## Nützliche Befehle
 

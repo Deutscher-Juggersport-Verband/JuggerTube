@@ -47,6 +47,10 @@ services:
       RATE_LIMIT_ENABLED: "true"
       # Proxy (deploy/proxy) + nginx dieser Umgebung
       PROXY_COUNT: "2"
+      # HTTP-500-Fehler per Telegram (aus /srv/juggertube/alert.env, siehe jt.sh)
+      DEPLOY_ENV: ${DEPLOY_ENV}
+      ALERT_TELEGRAM_BOT_TOKEN: ${ALERT_TELEGRAM_BOT_TOKEN:-}
+      ALERT_TELEGRAM_CHAT_ID: ${ALERT_TELEGRAM_CHAT_ID:-}
     volumes:
       - uploads:/uploads
     depends_on:

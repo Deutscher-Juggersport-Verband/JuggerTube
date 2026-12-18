@@ -61,3 +61,10 @@ class Config:
     RATE_LIMIT_ENABLED = _bool(_env("RATE_LIMIT_ENABLED", "true"))
     # Anzahl vertrauenswürdiger Reverse-Proxys vor dem Backend (für die Client-IP aus X-Forwarded-For)
     PROXY_COUNT = int(_env("PROXY_COUNT", "1"))
+
+    # Serverfehler per Telegram (zweiter Bot, alerts.py); ohne Token und Chat aus
+    ALERT_TELEGRAM_BOT_TOKEN = _env("ALERT_TELEGRAM_BOT_TOKEN")
+    ALERT_TELEGRAM_CHAT_ID = _env("ALERT_TELEGRAM_CHAT_ID")
+    ALERT_MIN_INTERVAL_SECONDS = int(_env("ALERT_MIN_INTERVAL_SECONDS", "600"))
+    # Name der Umgebung in den Meldungen (production, staging; lokal: local)
+    DEPLOY_ENV = _env("DEPLOY_ENV", "local")

@@ -61,7 +61,7 @@ ufw allow 443/tcp
 ufw --force enable
 
 # Verzeichnisse
-install -d -m 750 -o deploy -g deploy "$ROOT" "$ROOT/logs" "$ROOT/proxy" \
+install -d -m 750 -o deploy -g deploy "$ROOT" "$ROOT/logs" "$ROOT/state" "$ROOT/proxy" \
   "$ROOT/production" "$ROOT/production/deploy" "$ROOT/staging" "$ROOT/staging/deploy"
 # Proxy-Dateien und Skripte aus dem Repository (später aktualisiert GitHub Actions deploy/ je Umgebung)
 cp -R "$HERE/proxy/." "$ROOT/proxy/"
