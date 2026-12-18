@@ -9,17 +9,17 @@ from dataclasses import dataclass
 # Präfixe als Muster statt fester Schreibweisen: Groß-/Kleinschreibung egal,
 # Nummern und Platzbereiche beliebig (z. B. „QF 9-16“, „Platz 11-12“).
 PREFIXES = [
-    r"(?:DUAL|MAIN|SIDE)[ -]?CAM",                                # Kameras
+    r"(?:DUAL|MAIN|SIDE|MULTI)[ -]?CAM",                          # Kameras
     r"(?:WCC )?GRAND FINALS?(?: WCC)?(?: \d{4})?",                # auch „GRAND FINAL WCC 2023“
     r"(?:KLEINES |HALB|VIERTEL|ACHTEL)?FINALE?(?: \d+-\d+)?",   # Finale, Halbfinale 9-16 …
     r"(?:SEMI|QUARTER)[ -]?FINALS?",
-    r"(?:F|HF|QF|PL|PLATZ|RANK|RNK) \d+(?:-\d+)?",              # F 3-4, HF 9, Platz 5-6 …
+    r"(?:F|HF|VF|QF|PL|PLATZ|RANK|RNK) \d+(?:-\d+)?",           # F 3-4, HF 9, VF 9-16, Platz 5-6 …
     r"SPIEL UM (?:DEN )?(?:PLATZ )?\d+\.?(?: PLATZ)?",          # Spiel um Platz 3 / um den 5 Platz
     r"ROUND ROBIN(?: RUNDE)?",
     r"GRUPPEN(?:PHASE|SPIEL)",
     r"(?:KO|VOR|POWER)[ -]?GRUPPE",
     r"GRUPPE (?:SAMSTAG|SONNTAG|[A-Z]|\d+)",
-    r"RELEGATION(?: \d+-\d+| SAMSTAG| SONNTAG)?",
+    r"(?:RE[ -]?)?RELEGATION(?: \d+-\d+| SAMSTAG| SONNTAG)?",        # auch Re-Relegation
     r"KO[ -]?(?:MATCH|SPIEL|RUNDE)",
     r"REPECHAGE",
     r"SEEDING",
@@ -30,6 +30,8 @@ PAREN_ONLY_PREFIXES = [
     r"\d+-\d+",                     # (5-6)
     r"FREITAG|SAMSTAG|SONNTAG",
     r"UNV(?:OLLSTÄNDIG)?\.?",        # (unv), (unvollständig)
+    r"Q\d+",                        # (Q8)
+    r"PLATZIERUNG",
 ]
 
 _WORD = "|".join(PREFIXES)

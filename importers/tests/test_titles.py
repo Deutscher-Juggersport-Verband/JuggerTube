@@ -77,6 +77,18 @@ from .conftest import FIXTURES
      ParsedTitle("A", "B", "8. Württemberg Cup", 2023)),
     ("GRAND FINAL WCC 2023 A vs B | World Club Championship 2023 | [Jugger]",
      ParsedTitle("A", "B", "World Club Championship", 2023)),
+    # weitere Präfixe
+    ("MULTICAM FINALE A gegen B | Cup 2025 [Jugger]", ParsedTitle("A", "B", "Cup", 2025)),
+    ("Multi-Cam A gegen B | Cup 2025 [Jugger]", ParsedTitle("A", "B", "Cup", 2025)),
+    ("VF 9-16 A gegen B | Cup 2025 [Jugger]", ParsedTitle("A", "B", "Cup", 2025)),
+    ("Re-Relegation A gegen B | Cup 2025 [Jugger]", ParsedTitle("A", "B", "Cup", 2025)),
+    ("A gegen B | Re-Relegation 1-8 Cup 2025 [Jugger]", ParsedTitle("A", "B", "Cup", 2025)),
+    ("A gegen B (Q8) | Cup 2025 [Jugger]", ParsedTitle("A", "B", "Cup", 2025)),
+    ("(Platzierung) A gegen B | Cup 2025 [Jugger]", ParsedTitle("A", "B", "Cup", 2025)),
+    ("A gegen B (Platzierung, Q8) | Cup 2025 [Jugger]", ParsedTitle("A", "B", "Cup", 2025)),
+    # nur in Klammern: ohne Klammern Teil des Namens
+    ("A gegen B Q8 | Cup 2025 [Jugger]", ParsedTitle("A", "B Q8", "Cup", 2025)),
+    ("A gegen B Platzierung | Cup 2025 [Jugger]", ParsedTitle("A", "B Platzierung", "Cup", 2025)),
 ])
 def test_parse_title(title, expected):
     assert parse_title(title) == expected
