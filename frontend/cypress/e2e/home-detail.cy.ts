@@ -15,8 +15,9 @@ describe('Startseite und Videodetailseite', () => {
   })
 
   it('filtert nach Team und Kategorie, sortiert, und der Link ist teilbar', () => {
-    cy.get('#filter-team').type('pink{enter}')
-    cy.location('search').should('eq', '?team=pink')
+    cy.get('#filter-team').click().type('pink')
+    cy.contains('[role=option]', 'Pink Pain').click()
+    cy.location('search').should('match', /^\?team_id=\d+$/)
     cy.get('.video-card').should('have.length', 1).and('contain', 'DM 2025 Finale')
 
     cy.contains('button', 'Filter zurücksetzen').click()

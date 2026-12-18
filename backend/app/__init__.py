@@ -12,6 +12,7 @@ def create_app(config_overrides: dict | None = None) -> Flask:
         app.config.update(config_overrides)
 
     from . import models  # noqa: F401  (Modelle für Migrationen registrieren)
+    from .alerts import register_alerts
     from .api import api
     from .auth import load_current_user
     from .cli import register_cli
@@ -23,6 +24,7 @@ def create_app(config_overrides: dict | None = None) -> Flask:
     migrate.init_app(app, db)
     register_cli(app)
     register_error_handlers(app)
+    register_alerts(app)
 
     if app.config["PROXY_COUNT"]:
         count = app.config["PROXY_COUNT"]

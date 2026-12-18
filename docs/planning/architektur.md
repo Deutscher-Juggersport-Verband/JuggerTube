@@ -86,4 +86,6 @@ Dateien und Anleitung: [deploy/](../../deploy/README.md).
 - **Cron-Jobs:** im Crontab des Nutzers `deploy` auf dem Server.
   - Unbestätigte Accounts löschen: beide Umgebungen.
   - `youtube_feed` und Backup: nur Produktion.
+  - Healthcheck beider Umgebungen alle 5 Minuten.
+- **Meldungen bei Serverfehlern:** eigener Telegram-Bot (getrennt vom Bot des Importers), Zugang in `/srv/juggertube/alert.env`. Gemeldet werden HTTP-500-Fehler des Backends (gleicher Fehler höchstens alle 10 Minuten), gescheiterte Cron-Jobs (Exit-Code ≠ 0) sowie Ausfall und Wiederkehr einer Umgebung (nach 2 Fehlschlägen des Healthchecks in Folge). Details: [deploy/README.md](../../deploy/README.md).
 - **Server-Einrichtung:** Skript [setup-server.sh](../../deploy/setup-server.sh) plus Anleitung. Es richtet Docker, den Nutzer `deploy`, die Firewall (22/80/443), SSH nur mit Schlüssel, restic und die Cron-Jobs ein.

@@ -53,6 +53,26 @@ describe('Admin-Seiten', () => {
     cy.contains('[role=status]', '“beispiel-geloescht” has been restored.')
     cy.visit('/admin/users')
     cy.contains('td', 'beispiel-geloescht')
+
+    // und wieder löschen (Ausgangszustand für weitere Läufe)
+    cy.on('window:confirm', () => true)
+    cy.get('button[aria-label="Delete beispiel-geloescht"]').click()
+    cy.contains('[role=status]', 'The account "beispiel-geloescht" has been deleted.')
+    cy.contains('td', 'beispiel-geloescht').should('not.exist')
+    cy.visit('/admin/deleted?type=users')
+    cy.contains('tr', 'beispiel-geloescht')
+  })
+
+  it('lädt den CSV-Export als ZIP herunter', () => {
+    cy.visit('/admin/export')
+    cy.contains('h1', 'Data export')
+    cy.contains('a', 'Download export (ZIP)').should('have.attr', 'href', '/api/admin/export')
+    cy.request({ url: '/api/admin/export', encoding: 'binary' }).then((response) => {
+      expect(response.status).to.eq(200)
+      expect(response.headers['content-type']).to.contain('application/zip')
+      expect(response.headers['content-disposition']).to.match(/^attachment; filename="juggertube-export-\d{4}-\d{2}-\d{2}\.zip"$/)
+      expect(response.body.slice(0, 2)).to.eq('PK')
+    })
   })
 
   it('ist für MODERATOR gesperrt', () => {

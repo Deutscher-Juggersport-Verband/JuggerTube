@@ -16,6 +16,7 @@ from ..schemas import ChannelInput, TeamInput, TournamentInput, validate
 from ..users import json_body
 from ..openapi import doc
 from ..schemas.docs import EntityListQuery
+from ..schemas.entities import youtube_channel_id
 from . import api
 from .pagination import paginate
 from .serializers import channel_json, team_json, tournament_json
@@ -133,3 +134,16 @@ def register_entity_routes(config: EntityConfig) -> None:
 
 for entity in ENTITIES:
     register_entity_routes(entity)
+
+
+@api.get("/channels/auto-import")
+@doc("Entitäten")
+@moderator_required
+def auto_import_channels():
+    """Nicht gelöschte Kanäle mit täglichem Import, ohne Paginierung; für youtube_feed.
+    youtube_channel_id stammt aus dem Link https://www.youtube.com/channel/<ID>."""
+    channels = db.session.scalars(
+        select(Channel).where(Channel.is_deleted.is_(False), Channel.auto_import.is_(True)).order_by(Channel.name)
+    ).all()
+    return jsonify(items=[{**channel_json(c), "youtube_channel_id": youtube_channel_id(c.channel_link)}
+                          for c in channels])

@@ -28,7 +28,6 @@ TOURNAMENTS = [
 ENV = {
     "JT_API_URL": API + "/",
     "JT_API_KEY": "jt_test",
-    "YOUTUBE_CHANNEL_IDS": "UC1EXd2J8aqwiKC64yvIMKGQ",
     "YOUTUBE_API_KEY": "yt_test",
     "TELEGRAM_BOT_TOKEN": "123:abc",
     "TELEGRAM_CHAT_ID": "42",

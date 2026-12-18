@@ -9,7 +9,17 @@ const video = (id: number, name: string, link = `https://youtu.be/abcdef${id}`) 
   team_one: { id: 1, name: 'Pink Pain' }, team_two: { id: 2, name: 'Rigor Mortis' },
 })
 const page = (items: unknown[], extra = {}) => ({ body: { items, page: 1, per_page: 20, total: items.length, pages: 1, ...extra } })
-const CHANNELS = { 'GET /channels/options': { body: { items: [{ id: 7, name: 'Jugger Berlin', channel_link: 'x', is_deleted: false }] } } }
+const CHANNELS = {
+  'GET /channels/options': { body: { items: [{ id: 7, name: 'Jugger Berlin', channel_link: 'x', is_deleted: false }] } },
+  'GET /teams/options': { body: { items: [
+    { id: 1, name: 'Pink Pain', city: null, is_deleted: false, aliases: ['PP'] },
+    { id: 2, name: 'Rigor Mortis', city: null, is_deleted: false, aliases: [] },
+  ] } },
+  'GET /tournaments/options': { body: { items: [
+    { id: 3, name: 'DM', city: 'Berlin', start_date: '2025-05-01', end_date: '2025-05-02', jtr_link: null,
+      is_deleted: false, aliases: ['Deutsche Meisterschaft'] },
+  ] } },
+}
 
 const location = () => screen.getByTestId('location').textContent
 
@@ -37,15 +47,20 @@ describe('HomePage', () => {
   it('übernimmt Filter, Sortierung und Seite aus der URL', async () => {
     const fetch = mockFetch({
       ...CHANNELS,
-      'GET /videos?name=fin&channel_id=7&sort=name_asc&page=2': page([video(1, 'Finale')], { page: 2, pages: 3, total: 41 }),
+      'GET /videos?name=fin&team_id=2&tournament_id=3&channel_id=7&sort=name_asc&page=2':
+        page([video(1, 'Finale')], { page: 2, pages: 3, total: 41 }),
     })
-    renderApp(<HomePage />, { route: '/?name=fin&channel_id=7&sort=name_asc&page=2' })
+    renderApp(<HomePage />, { route: '/?name=fin&channel_id=7&team_id=2&tournament_id=3&sort=name_asc&page=2' })
 
     expect(await screen.findByText('Finale')).toBeInTheDocument()
-    expect(fetch).toHaveBeenCalledWith('/api/videos?name=fin&channel_id=7&sort=name_asc&page=2', expect.anything())
+    expect(fetch).toHaveBeenCalledWith(
+      '/api/videos?name=fin&team_id=2&tournament_id=3&channel_id=7&sort=name_asc&page=2', expect.anything(),
+    )
     expect(screen.getByLabelText('Titel')).toHaveValue('fin')
     expect(screen.getByLabelText('Sortierung')).toHaveValue('name_asc')
     await waitFor(() => expect(screen.getByRole('combobox', { name: 'Kanal' })).toHaveValue('Jugger Berlin'))
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Team' })).toHaveValue('Rigor Mortis'))
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Turnier' })).toHaveValue('DM (01.05.2025)'))
     expect(screen.getByRole('button', { name: '2' })).toHaveAttribute('aria-current', 'page')
   })
 
@@ -53,22 +68,43 @@ describe('HomePage', () => {
     mockFetch({
       ...CHANNELS,
       'GET /videos?page=3': page([], { page: 3 }),
-      'GET /videos?team=pink': page([video(1, 'Finale')]),
-      'GET /videos?team=pink&category=match': page([video(1, 'Finale')]),
-      'GET /videos?team=pink&category=match&sort=recorded_desc': page([video(1, 'Finale')]),
+      'GET /videos?name=fin': page([video(1, 'Finale')]),
+      'GET /videos?name=fin&team_id=1': page([video(1, 'Finale')]),
+      'GET /videos?name=fin&team_id=1&category=match': page([video(1, 'Finale')]),
+      'GET /videos?name=fin&team_id=1&category=match&sort=recorded_desc': page([video(1, 'Finale')]),
       'GET /videos': page([]),
     })
     renderApp(<HomePage />, { route: '/?page=3' })
 
-    await userEvent.type(screen.getByLabelText('Team'), 'pink{Enter}')
-    await waitFor(() => expect(location()).toBe('/?team=pink'))
+    await userEvent.type(screen.getByLabelText('Titel'), 'fin{Enter}')
+    await waitFor(() => expect(location()).toBe('/?name=fin'))
+    await userEvent.click(await screen.findByRole('combobox', { name: 'Team' }))
+    await userEvent.click(await screen.findByRole('option', { name: 'Pink Pain' }))
+    await waitFor(() => expect(location()).toBe('/?name=fin&team_id=1'))
     await userEvent.selectOptions(screen.getByLabelText('Kategorie'), 'match')
-    await waitFor(() => expect(location()).toBe('/?team=pink&category=match'))
+    await waitFor(() => expect(location()).toBe('/?name=fin&team_id=1&category=match'))
     await userEvent.selectOptions(screen.getByLabelText('Sortierung'), 'recorded_desc')
-    await waitFor(() => expect(location()).toBe('/?team=pink&category=match&sort=recorded_desc'))
+    await waitFor(() => expect(location()).toBe('/?name=fin&team_id=1&category=match&sort=recorded_desc'))
 
     await userEvent.click(screen.getByRole('button', { name: 'Filter zurücksetzen' }))
     await waitFor(() => expect(location()).toBe('/?sort=recorded_desc'))
+  })
+
+  it('findet Teams und Turniere in der Auswahlliste auch über Aliase', async () => {
+    mockFetch({
+      ...CHANNELS,
+      'GET /videos': page([]),
+      'GET /videos?tournament_id=3': page([video(1, 'Finale')]),
+    })
+    renderApp(<HomePage />)
+
+    await userEvent.type(await screen.findByRole('combobox', { name: 'Team' }), 'pp')
+    expect(await screen.findByRole('option', { name: 'Pink Pain' })).toBeInTheDocument()
+    expect(screen.queryByRole('option', { name: 'Rigor Mortis' })).not.toBeInTheDocument()
+
+    await userEvent.type(screen.getByRole('combobox', { name: 'Turnier' }), 'meisterschaft')
+    await userEvent.click(await screen.findByRole('option', { name: 'DM (01.05.2025)' }))
+    await waitFor(() => expect(location()).toBe('/?tournament_id=3'))
   })
 
   it('meldet leere Ergebnisse', async () => {

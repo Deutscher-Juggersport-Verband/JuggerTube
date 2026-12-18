@@ -23,6 +23,30 @@ describe('Listenseiten Turniere, Teams, Kanäle', () => {
     cy.contains('tr', `${name} neu`).should('not.exist')
   })
 
+  it('schaltet den täglichen Import nur bei Links mit Kanal-ID ein', () => {
+    const importName = `${name} Import`
+    const channelId = `UC${String(Date.now()).padStart(22, '0')}`
+    cy.visit('/channels/new')
+    cy.get('#field-channels-name').type(importName)
+    cy.get('#field-channels-channel_link').type('https://www.youtube.com/@cypress-import')
+    cy.get('#field-channels-auto_import').check()
+    cy.contains('button', 'Speichern').click()
+    cy.contains('.invalid-feedback', 'geht nur mit einem Link der Form')
+
+    cy.get('#field-channels-channel_link').clear().type(`https://www.youtube.com/channel/${channelId}`)
+    cy.contains('button', 'Speichern').click()
+    cy.location('pathname').should('eq', '/channels')
+    cy.request(`/api/channels/auto-import`).its('body.items')
+      .should((items: { youtube_channel_id: string }[]) => {
+        expect(items.map((c) => c.youtube_channel_id)).to.include(channelId)
+      })
+
+    cy.on('window:confirm', () => true)
+    cy.visit(`/channels?q=${encodeURIComponent(importName)}`)
+    cy.contains('tr', importName).should('contain', 'Ja').contains('button', 'Löschen').click()
+    cy.contains('tr', importName).should('not.exist')
+  })
+
   it('meldet doppelte Teamnamen', () => {
     cy.visit('/teams/new')
     cy.get('#field-teams-name').type('Rigor Mortis')

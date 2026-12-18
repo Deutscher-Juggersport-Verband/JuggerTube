@@ -45,3 +45,45 @@ describe('EntityForm Aliase', () => {
     expect(screen.queryByLabelText('Aliase')).not.toBeInTheDocument()
   })
 })
+
+describe('EntityForm Kanal: täglich importieren', () => {
+  const LINK = 'https://www.youtube.com/channel/UC1EXd2J8aqwiKC64yvIMKGQ'
+
+  it('zeigt den Schalter mit dem gespeicherten Wert und sendet ihn als Wahrheitswert', async () => {
+    const onSaved = vi.fn()
+    const fetch = mockFetch({
+      'PUT /channels/7': (body) => ({ body: { item: { id: 7, is_deleted: false, ...(body as object) } } }),
+    })
+    renderApp(
+      <EntityForm kind="channels" onSaved={onSaved}
+        entity={{ id: 7, name: 'Watch JUGGER', channel_link: LINK, auto_import: false, is_deleted: false }} />,
+      { user: makeUser({ role: 'moderator' }) },
+    )
+
+    const toggle = screen.getByRole('switch', { name: 'Täglich importieren' })
+    expect(toggle).not.toBeChecked()
+    expect(screen.getByText(/jeden Morgen automatisch importiert/)).toBeInTheDocument()
+    await userEvent.click(toggle)
+    await userEvent.click(screen.getByRole('button', { name: 'Speichern' }))
+
+    await waitFor(() => expect(onSaved).toHaveBeenCalled())
+    const body = JSON.parse(fetch.mock.calls[0][1]!.body as string)
+    expect(body).toEqual({ name: 'Watch JUGGER', channel_link: LINK, auto_import: true })
+  })
+
+  it('sendet false, wenn der Schalter aus ist, und zeigt den Fehler beim Schalter', async () => {
+    const fetch = mockFetch({
+      'POST /channels': { status: 400, body: { errors: [{ field: 'auto_import', code: 'value_error', message: 'x' }] } },
+    })
+    renderApp(<EntityForm kind="channels" onSaved={() => {}} />, { user: makeUser({ role: 'moderator' }) })
+
+    await userEvent.type(screen.getByLabelText('Name *'), 'Jugger TV')
+    await userEvent.type(screen.getByLabelText('Link zum Kanal *'), 'https://www.youtube.com/@juggertv')
+    await userEvent.click(screen.getByRole('button', { name: 'Speichern' }))
+
+    await waitFor(() => expect(fetch).toHaveBeenCalled())
+    expect(JSON.parse(fetch.mock.calls[0][1]!.body as string).auto_import).toBe(false)
+    expect(await screen.findByText(/geht nur mit einem Link der Form/)).toBeInTheDocument()
+    expect(screen.getByRole('switch', { name: 'Täglich importieren' })).toHaveAttribute('aria-invalid', 'true')
+  })
+})

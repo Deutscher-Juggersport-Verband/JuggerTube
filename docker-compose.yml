@@ -40,6 +40,8 @@ services:
       UPLOAD_FOLDER: ${UPLOAD_FOLDER}
       RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-true}
       PROXY_COUNT: ${PROXY_COUNT:-1}
+      ALERT_TELEGRAM_BOT_TOKEN: ${ALERT_TELEGRAM_BOT_TOKEN:-}
+      ALERT_TELEGRAM_CHAT_ID: ${ALERT_TELEGRAM_CHAT_ID:-}
     volumes:
       - uploads:${UPLOAD_FOLDER}
     depends_on:
@@ -60,7 +62,6 @@ services:
     environment:
       JT_API_URL: ${JT_API_URL:-http://backend:5000/api}
       JT_API_KEY: ${JT_API_KEY:-}
-      YOUTUBE_CHANNEL_IDS: ${YOUTUBE_CHANNEL_IDS:-}
       YOUTUBE_API_KEY: ${YOUTUBE_API_KEY:-}
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
       TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}

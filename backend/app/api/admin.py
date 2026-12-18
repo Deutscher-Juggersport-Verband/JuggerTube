@@ -1,12 +1,15 @@
-"""ADMIN: Nutzerverwaltung (Rollen) und gelöschte Einträge (anzeigen, wiederherstellen)."""
+"""ADMIN: Nutzerverwaltung (Rollen, Konten löschen), gelöschte Einträge (anzeigen, wiederherstellen)
+und CSV-Export der Datenbank."""
 
-from flask import jsonify
+from flask import Response, jsonify
 from sqlalchemy import select
 
-from ..auth import admin_required, current_user
+from ..auth import admin_required, current_user, end_all_sessions
 from ..errors import ApiError
+from ..csv_export import export_zip
 from ..extensions import db
 from ..models import Channel, Team, Tournament, User, UserRoleEnum, Video
+from ..models.base import utcnow
 from ..schemas import validate
 from ..schemas.common import InputModel
 from ..users import active_admin_count, json_body
@@ -56,6 +59,28 @@ def change_role(user_id: int):
     return jsonify(user=admin_user_json(user))
 
 
+@api.delete("/admin/users/<int:user_id>")
+@doc("Administration", key=False)
+@admin_required
+def delete_user(user_id: int):
+    """Soft Delete wie beim Selbstlöschen: Sessions enden, API-Keys greifen nicht mehr,
+    username/email bleiben belegt, eingereichte Videos bleiben. Wiederherstellen über
+    „Gelöschte Einträge“. Andere ADMINs sind geschützt; das eigene Konto wird auf der
+    Kontoseite (mit Passwort) gelöscht."""
+    user = db.session.get(User, user_id)
+    if user is None or user.is_deleted:
+        raise ApiError(404, "not_found", "User not found")
+    if user.id == current_user().id:
+        raise ApiError(403, "own_account", "Delete your own account on the account page")
+    if user.role is UserRoleEnum.ADMIN:
+        raise ApiError(403, "admin_protected", "Another admin cannot be deleted")
+
+    user.is_deleted = True
+    end_all_sessions(user)
+    db.session.commit()
+    return "", 204
+
+
 # --- Gelöschte Einträge -----------------------------------------------------------
 
 DELETED = {
@@ -101,3 +126,21 @@ def restore(kind: str, item_id: int):
     obj.is_deleted = False
     db.session.commit()
     return jsonify(item=serialize(obj))
+
+
+# --- CSV-Export -------------------------------------------------------------------
+
+
+@api.get("/admin/export")
+@doc("Administration", key=False)
+@admin_required
+def export_csv():
+    """ZIP mit einer CSV pro Tabelle (Videos, Turniere, Teams, Kanäle, Nutzer, API-Keys),
+    gelöschte Einträge inklusive; ohne Passwort-, Token- und Key-Hashes (csv_export.py)."""
+    filename = f"juggertube-export-{utcnow():%Y-%m-%d}.zip"
+    return Response(
+        export_zip(),
+        mimetype="application/zip",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"',
+                 "Cache-Control": "no-store"},
+    )

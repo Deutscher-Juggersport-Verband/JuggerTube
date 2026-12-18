@@ -72,23 +72,23 @@ cd frontend && npm ci && CYPRESS_BASE_URL=https://juggertube.ddev.site CYPRESS_M
 
 ## YouTube-Importer
 
-Eigener Ordner [importers/](importers/) mit eigenem Docker-Image. Die Skripte importieren Match-Videos der YouTube-Kanäle aus `YOUTUBE_CHANNEL_IDS`, ordnen Teams und Turnier über den Videotitel zu (Name oder Aliase, Turnier zusätzlich über das Jahr) und schicken nach jedem Lauf die Fehlerliste an Telegram. Regeln: [docs/planning/importer.md](docs/planning/importer.md).
+Eigener Ordner [importers/](importers/) mit eigenem Docker-Image. Die Skripte importieren Match-Videos von YouTube-Kanälen, ordnen Teams und Turnier über den Videotitel zu (Name oder Aliase, Turnier zusätzlich über das Jahr) und schicken nach jedem Lauf die Fehlerliste an Telegram. Regeln: [docs/planning/importer.md](docs/planning/importer.md).
 
-- `youtube_history`: einmalig, alle bisherigen Videos über die YouTube Data API; legt die Kanäle an.
-- `youtube_feed`: neue Videos aus den RSS-Feeds (für den täglichen Cron-Job).
+- `youtube_history --channel <Kanal-ID>`: alle bisherigen Videos eines Kanals über die YouTube Data API; legt den Kanal an. `--channel` ist mehrfach möglich; ohne `--channel` gilt die Liste der Kanäle mit täglichem Import.
+- `youtube_feed`: neue Videos aus den RSS-Feeds aller Kanäle, bei denen „täglich importieren“ eingeschaltet ist (Kanal bearbeiten unter Verwaltung → Kanäle; nur bei Links der Form `https://www.youtube.com/channel/<Kanal-ID>`). Für den täglichen Cron-Job.
 
 Zugriff nur über die API (`JT_API_URL`) mit dem Key einer MODERATOR-/ADMIN-Person **ohne** `auto_approve` (`JT_API_KEY`); importierte Videos landen in der Pending-Übersicht. Alle Variablen stehen in [.env.example](.env.example).
 
 ```bash
 docker compose run --rm importer python -m importers.youtube_feed
-docker compose run --rm importer python -m importers.youtube_history
+docker compose run --rm importer python -m importers.youtube_history --channel UC1EXd2J8aqwiKC64yvIMKGQ
 ```
 
 Lokal gegen ddev, z. B. mit dem Beispiel-Key des Moderators (Telegram-Bot und Chat sind Pflicht):
 
 ```bash
 docker build -t juggertube-importer importers
-docker run --rm --network ddev-juggertube_default -e JT_API_URL=http://backend:5000/api -e JT_API_KEY=jt_beispiel-moderator-api-key -e YOUTUBE_CHANNEL_IDS=UC1EXd2J8aqwiKC64yvIMKGQ -e TELEGRAM_BOT_TOKEN=… -e TELEGRAM_CHAT_ID=… juggertube-importer python -m importers.youtube_feed
+docker run --rm --network ddev-juggertube_default -e JT_API_URL=http://backend:5000/api -e JT_API_KEY=jt_beispiel-moderator-api-key -e TELEGRAM_BOT_TOKEN=… -e TELEGRAM_CHAT_ID=… juggertube-importer python -m importers.youtube_feed
 ```
 
 Tests (Python 3.12):

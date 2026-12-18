@@ -6,8 +6,10 @@ from app.extensions import db
 from app.models import Channel, Team, Tournament, User, UserRoleEnum, Video, VideoStatusEnum
 
 from .factories import (
+    bearer,
     login,
     make_account,
+    make_api_key,
     make_channel,
     make_team,
     make_tournament,
@@ -45,6 +47,8 @@ def test_admin_endpoints_require_admin(client, role):
     expected = 403 if role else 401
     assert client.get("/api/admin/users").status_code == expected
     assert set_role(client, target, "moderator").status_code == expected
+    assert client.delete(f"/api/admin/users/{target.id}").status_code == expected
+    assert fresh(User, target.id).is_deleted is False
     assert client.get("/api/admin/deleted/teams").status_code == expected
     assert client.post("/api/admin/deleted/teams/1/restore").status_code == expected
 
@@ -114,6 +118,59 @@ def test_role_change_validation_and_missing_user(client, admin):
     gone = make_account(is_deleted=True)
     assert set_role(client, gone, "moderator").status_code == 404
     assert client.put("/api/admin/users/99999/role", json={"role": "user"}).status_code == 404
+
+
+@pytest.mark.parametrize("role", [UserRoleEnum.USER, UserRoleEnum.MODERATOR])
+def test_admin_deletes_account_soft_and_ends_access(app, client, admin, role):
+    target = make_account(role=role, username="weg-damit")
+    key, _ = make_api_key(target)
+    video = make_video(uploader=target)
+    db.session.commit()
+    other_client = app.test_client()
+    login(other_client, target)
+    assert other_client.get("/api/account").status_code == 200
+
+    assert client.delete(f"/api/admin/users/{target.id}").status_code == 204
+
+    user = fresh(User, target.id)
+    assert user.is_deleted is True
+    assert fresh(Video, video.id).uploader_id == target.id  # eingereichte Videos bleiben
+    assert other_client.get("/api/account").status_code == 401  # Sessions beendet
+    assert client.get("/api/auth/me", headers=bearer(key)).status_code == 401
+    assert login(app.test_client(), target).status_code != 200
+    usernames = [u["username"] for u in client.get("/api/admin/users").get_json()["items"]]
+    assert "weg-damit" not in usernames
+    deleted = client.get("/api/admin/deleted/users").get_json()["items"]
+    assert [u["username"] for u in deleted] == ["weg-damit"]
+
+    # wiederherstellbar wie selbst gelöschte Konten
+    assert client.post(f"/api/admin/deleted/users/{target.id}/restore").status_code == 200
+    assert login(app.test_client(), target).status_code == 200
+
+
+def test_admin_can_delete_unverified_account(client, admin):
+    target = make_account(verified=False)
+    assert client.delete(f"/api/admin/users/{target.id}").status_code == 204
+    assert fresh(User, target.id).is_deleted is True
+
+
+def test_cannot_delete_other_admin_or_own_account(client, admin):
+    other = make_account(role=ADMIN)
+    response = client.delete(f"/api/admin/users/{other.id}")
+    assert response.status_code == 403
+    assert response.get_json()["errors"][0]["code"] == "admin_protected"
+    assert fresh(User, other.id).is_deleted is False
+
+    response = client.delete(f"/api/admin/users/{admin.id}")
+    assert response.status_code == 403
+    assert response.get_json()["errors"][0]["code"] == "own_account"
+    assert fresh(User, admin.id).is_deleted is False
+
+
+def test_delete_missing_or_deleted_user_is_404(client, admin):
+    gone = make_account(is_deleted=True)
+    assert client.delete(f"/api/admin/users/{gone.id}").status_code == 404
+    assert client.delete("/api/admin/users/99999").status_code == 404
 
 
 # --- Gelöschte Einträge -----------------------------------------------------------

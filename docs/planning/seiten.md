@@ -34,8 +34,9 @@ Status: festgelegt.
 | Passwort zurücksetzen | Gäste | Mail anfordern + neues Passwort setzen |
 | Kontoseite | eingeloggt | eigene Kontodaten bearbeiten; eigene eingereichte Videos mit Status; Account löschen |
 | Kontoseite: API-Keys | MODERATOR, ADMIN | eigene API-Keys erzeugen und widerrufen; ADMIN zusätzlich `auto_approve` für eigene Keys (siehe [api.md](api.md)) |
-| Admin: Nutzerverwaltung | ADMIN | Rollen vergeben; API-Keys pro Person einsehen und `auto_approve` schalten |
+| Admin: Nutzerverwaltung | ADMIN | Rollen vergeben; Konten löschen; API-Keys pro Person einsehen und `auto_approve` schalten |
 | Admin: Gelöschte Einträge | ADMIN | eigene Seite: gelöschte Turniere, Teams, Kanäle, Videos und Nutzerkonten sehen und wiederherstellen |
+| Admin: Datenexport | ADMIN | Datenbank als ZIP mit einer CSV pro Tabelle herunterladen |
 
 Listenseiten für Turniere, Teams und Kanäle gibt es vorerst nur für MODERATOR und ADMIN (Verwaltung); öffentliche Seiten dafür gibt es nicht.
 
@@ -63,6 +64,7 @@ Listenseiten für Turniere, Teams und Kanäle gibt es vorerst nur für MODERATOR
 - Inhalt: alle nicht gelöschten Nutzerkonten, auch unbestätigte (gekennzeichnet). Gelöschte Konten stehen nur unter „Gelöschte Einträge“.
 - Spalten: `username`, `email`, `name`, Rolle, registriert am (`created_at`); sortiert nach `username` aufsteigend.
 - Rolle pro Konto änderbar; Regeln siehe [rollen-und-rechte.md](rollen-und-rechte.md).
+- Button „Löschen“ pro Konto (nicht bei ADMINs) mit Bestätigungsdialog; Soft Delete, das Konto erscheint danach unter „Gelöschte Einträge“.
 - Keine Suche (vorerst). Paginierung: 20 pro Seite, Seite in der URL.
 
 ## Admin: Gelöschte Einträge
@@ -73,6 +75,14 @@ Listenseiten für Turniere, Teams und Kanäle gibt es vorerst nur für MODERATOR
 - Pro Eintrag „Wiederherstellen“. Eindeutigkeitsprüfung und Ablehnung bei Konflikt siehe [datenmodell.md](datenmodell.md).
 - Ein Video wird auch dann wiederhergestellt, wenn sein Kanal, Team oder Turnier gelöscht ist; die Verweise und der Status bleiben unverändert.
 
+## Admin: Datenexport
+
+- Zugriff: ADMIN. Seite `/admin/export`, Download über `GET /api/admin/export`.
+- ZIP `juggertube-export-<Datum>.zip` mit `videos.csv`, `tournaments.csv`, `teams.csv`, `channels.csv`, `users.csv`, `api_keys.csv`; gelöschte Einträge sind enthalten (`is_deleted`).
+- `videos.csv` enthält neben den IDs die Namen von Kanal, Turnier und Teams.
+- Nicht enthalten: Passwort-, Token- und Key-Hashes, Sessions, Felder der Login-Sperre. Die Spalten sind in `backend/app/csv_export.py` ausdrücklich aufgezählt.
+- Format: UTF-8 mit BOM, Komma als Trennzeichen, Datum/Zeit nach ISO 8601 in UTC, Wahrheitswerte `true`/`false`, Aliase als JSON-Liste.
+
 ## Startseite
 
 ### Suche und Filter
@@ -80,15 +90,15 @@ Listenseiten für Turniere, Teams und Kanäle gibt es vorerst nur für MODERATOR
 | Feld | Eingabe | Logik |
 |---|---|---|
 | Name | Freitext | Teilstring-Suche im Videotitel (`Video.name`) |
-| Team | Freitext | Teilstring-Suche im Teamnamen; trifft `team_one` **oder** `team_two` |
-| Turnier | Freitext | Teilstring-Suche im Turniernamen |
+| Team | Auswahl aus durchsuchbarer Liste aller Teams (Suche auch in Aliasen) | `Video.team_one_id` **oder** `Video.team_two_id` |
+| Turnier | Auswahl aus durchsuchbarer Liste aller Turniere (Suche auch in Aliasen) | `Video.tournament_id` |
 | Kategorie | Auswahl (Dropdown) | `VideoCategoriesEnum` |
 | Kanal | Auswahl aus durchsuchbarer Liste aller Kanäle | `Video.channel_id` |
 
 Mehrere Filter werden mit UND kombiniert. Groß-/Kleinschreibung wird ignoriert.
 
 - Die Startseite zeigt für alle Rollen nur Videos mit Status `APPROVED`; `PENDING` und `DECLINED` erscheinen nur in den eigenen Übersichten.
-- Verweist ein Video auf einen gelöschten Kanal, ein gelöschtes Team oder Turnier, wird dessen Name weiter angezeigt (Liste und Detailseite) und von der Team- bzw. Turniersuche gefunden. In der Auswahlliste des Kanalfilters stehen nur nicht gelöschte Kanäle.
+- Verweist ein Video auf einen gelöschten Kanal, ein gelöschtes Team oder Turnier, wird dessen Name weiter angezeigt (Liste und Detailseite). In den Auswahllisten der Kanal-, Team- und Turnierfilter stehen nur nicht gelöschte Einträge. Die API versteht zusätzlich die Teilstring-Filter `team` und `tournament`, die auch gelöschte Teams und Turniere finden.
 - Darstellung: Raster aus Karten mit YouTube-Vorschaubild (andere Plattformen: Platzhalter), Titel, Kategorie, Kanal, Teams bzw. Turnier und Datum; Klick führt zur Videodetailseite.
 
 ### Sortierung

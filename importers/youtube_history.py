@@ -1,13 +1,16 @@
-"""Einmaliger Import aller bisherigen Videos der Kanäle über die YouTube Data API v3.
+"""Import aller bisherigen Videos von Kanälen über die YouTube Data API v3.
 
-    python -m importers.youtube_history
+    python -m importers.youtube_history --channel <Kanal-ID> [--channel <Kanal-ID> …]
+    python -m importers.youtube_history      # alle Kanäle mit täglichem Import
 
-Legt die Kanäle an. Kann ohne Schaden erneut laufen (vorhandene Videos werden übersprungen).
+Legt fehlende Kanäle an. Kann ohne Schaden erneut laufen (vorhandene Videos werden übersprungen).
 """
 
 from __future__ import annotations
 
+import argparse
 import sys
+from functools import partial
 
 from .links import channel_link
 from .run import Failure, Report, import_reason, import_videos, main
@@ -16,9 +19,15 @@ from .youtube import DataApi
 SCRIPT = "youtube_history"
 
 
-def collect(config, client, report: Report, *, session=None) -> None:
+def collect(config, client, report: Report, *, channel_ids: list[str] | None = None,
+            session=None) -> None:
+    if not channel_ids:
+        channel_ids = client.auto_import_channels()
+        report.notes.append(f"Kanäle mit täglichem Import: {len(channel_ids)}")
+    if not channel_ids:
+        return
     api = DataApi(config.youtube_api_key, session=session)
-    channels = api.channels(config.channel_ids)
+    channels = api.channels(channel_ids)
 
     entries = [{"name": c.name, "channel_link": channel_link(c.channel_id)} for c in channels]
     results = client.import_entries("channels", entries)
@@ -37,9 +46,18 @@ def collect(config, client, report: Report, *, session=None) -> None:
     import_videos(client, videos, report)
 
 
-def run(env=None) -> int:
-    return main(SCRIPT, collect, needs_youtube_api_key=True, env=env)
+def parse_args(argv: list[str]) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(prog="python -m importers.youtube_history", description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--channel", action="append", default=[], metavar="KANAL_ID",
+                        help="YouTube-Kanal-ID (UC…), mehrfach möglich; ohne: alle Kanäle mit täglichem Import")
+    return parser.parse_args(argv)
+
+
+def run(env=None, argv: list[str] | None = None) -> int:
+    channel_ids = [c.strip() for c in parse_args(argv or []).channel if c.strip()]
+    return main(SCRIPT, partial(collect, channel_ids=channel_ids), needs_youtube_api_key=True, env=env)
 
 
 if __name__ == "__main__":
-    sys.exit(run())
+    sys.exit(run(argv=sys.argv[1:]))

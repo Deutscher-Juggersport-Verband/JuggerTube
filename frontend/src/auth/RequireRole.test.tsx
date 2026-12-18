@@ -18,6 +18,11 @@ describe('Zugriffsschutz', () => {
     expect(screen.getByRole('heading', { name: 'Kein Zugriff' })).toBeInTheDocument()
   })
 
+  it('verweigert MODERATOR den Datenexport', () => {
+    renderApp(<App />, { route: '/admin/export', user: makeUser({ role: 'moderator' }) })
+    expect(screen.getByRole('heading', { name: 'Kein Zugriff' })).toBeInTheDocument()
+  })
+
   it('lässt ADMIN auf Admin-Seiten', () => {
     renderApp(<App />, { route: '/admin/deleted', user: makeUser({ role: 'admin' }) })
     expect(screen.getByRole('heading', { name: 'Gelöschte Einträge' })).toBeInTheDocument()

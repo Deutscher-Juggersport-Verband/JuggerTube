@@ -60,6 +60,7 @@ Neue Entität `ApiKey` (ohne `is_deleted` und `updated_at`; ein Key wird über `
 - `GET /api/videos/links`: nur MODERATOR/ADMIN (Session oder API-Key). Liefert die `video_link`-Werte aller nicht gelöschten Videos, alle Status (`PENDING`, `APPROVED`, `DECLINED`), ohne Paginierung: `{"items": ["https://…", …]}`. Zweck: Die Importer überspringen bereits vorhandene Videos (siehe [importer.md](importer.md)).
 - Listen `GET /api/tournaments`, `GET /api/teams`, `GET /api/channels`: optional `q` (Teilstring im `name`; bei Turnieren und Teams auch in `aliases`) und `aliases=0` (Aliase nicht durchsuchen).
 - Turniere mit einem Alias, der im selben Jahr schon von einem anderen Turnier verwendet wird, werden beim Import als `error` mit Code `alias_taken` gemeldet ([datenmodell.md](datenmodell.md), Aliase).
+- `GET /api/channels/auto-import`: nur MODERATOR/ADMIN (Session oder API-Key). Nicht gelöschte Kanäle mit `auto_import = true`, ohne Paginierung, jeweils mit `youtube_channel_id` (aus `channel_link`): `{"items": [{"id": …, "name": …, "channel_link": …, "auto_import": true, "is_deleted": false, "youtube_channel_id": "UC…"}]}`. Zweck: `youtube_feed` liest so seine Kanalliste (siehe [importer.md](importer.md)).
 - Die Auswahl-Endpunkte `GET /api/teams/options` und `GET /api/tournaments/options` liefern `aliases` mit (Grundlage für die Importer, siehe [importer.md](importer.md)).
 - Es gelten dieselben Validierungsregeln wie bei einzelnen Einträgen ([datenmodell.md](datenmodell.md)).
 

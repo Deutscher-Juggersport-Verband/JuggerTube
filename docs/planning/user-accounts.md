@@ -64,6 +64,7 @@ Fehlversuche werden nur pro Account gezählt (nicht pro IP). Bei einer Sperre wi
   - `username` und `email` bleiben belegt (auch gelöschte Accounts zählen bei der Eindeutigkeitsprüfung)
   - der letzte ADMIN kann seinen Account nicht löschen
   - ein ADMIN kann gelöschte Accounts wiederherstellen (Seite „Gelöschte Einträge“, siehe [seiten.md](seiten.md))
+- Ein ADMIN kann Accounts von USER und MODERATOR in der Nutzerverwaltung löschen: gleicher Soft Delete (alle Sessions enden, API-Keys greifen nicht mehr, eingereichte Videos bleiben erhalten), aber ohne Passwortabfrage. Regeln siehe [rollen-und-rechte.md](rollen-und-rechte.md).
 
 ### Profilbild
 - Formate: JPG, PNG, WebP; maximal 2 MB.

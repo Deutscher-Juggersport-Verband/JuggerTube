@@ -37,6 +37,8 @@ Match-Videos von festgelegten YouTube-Kanälen automatisch nach Juggertube impor
 
 ### `youtube_history`
 
+Aufruf: `python -m importers.youtube_history --channel <Kanal-ID> [--channel <Kanal-ID> …]`. Ohne `--channel` nimmt das Skript alle Kanäle mit täglichem Import (siehe Kanäle).
+
 1. Für jeden Kanal per `channels.list` (`part=snippet,contentDetails`) Name und Upload-Playlist holen.
 2. Kanäle per Import anlegen (`channels`: `name` = Kanalname auf YouTube, `channel_link` = `https://www.youtube.com/channel/<Kanal-ID>`). Bestehende Kanäle werden vom Import übersprungen.
 3. Alle Videos der Upload-Playlist per `playlistItems.list` holen (50 pro Seite, alle Seiten).
@@ -47,13 +49,16 @@ Match-Videos von festgelegten YouTube-Kanälen automatisch nach Juggertube impor
 
 ### `youtube_feed`
 
-1. Für jeden Kanal den RSS-Feed `https://www.youtube.com/feeds/videos.xml?channel_id=<Kanal-ID>` lesen (die letzten 15 Videos, kein API-Key nötig).
-2. Titel auswerten, zuordnen und importieren (siehe unten). Kanäle legt dieses Skript nicht an; fehlt ein Kanal, landen seine Videos in der Fehlerliste (Grund aus der Import-Antwort).
-3. Fehlerliste an Telegram schicken.
+1. Die Kanäle mit täglichem Import über `GET /api/channels/auto-import` holen (siehe Kanäle).
+2. Für jeden Kanal den RSS-Feed `https://www.youtube.com/feeds/videos.xml?channel_id=<Kanal-ID>` lesen (die letzten 15 Videos, kein API-Key nötig).
+3. Titel auswerten, zuordnen und importieren (siehe unten). Kanäle legt dieses Skript nicht an.
+4. Fehlerliste an Telegram schicken (mit der Zahl der Kanäle mit täglichem Import).
 
 ## Kanäle
 
-Kanal-IDs über die Umgebungsvariable `YOUTUBE_CHANNEL_IDS` (kommagetrennt). Aktuelle Werte:
+Welche Kanäle `youtube_feed` täglich importiert, steht in der Datenbank: Feld `auto_import` des Kanals („Täglich importieren“ im Kanal-Formular, MODERATOR/ADMIN). Einschalten geht nur bei einem Kanal-Link der Form `https://www.youtube.com/channel/<Kanal-ID>`, denn darüber ordnet der Import die Videos zu und daraus liest `GET /api/channels/auto-import` die Kanal-ID (`youtube_channel_id`). Neuer Kanal: zuerst `youtube_history --channel <Kanal-ID>` (legt den Kanal mit diesem Link an), dann „Täglich importieren“ einschalten.
+
+Bis Dezember 2026 kamen die Kanal-IDs aus der Umgebungsvariable `YOUTUBE_CHANNEL_IDS`; die Migration `d7a3c91e5b20` schaltet `auto_import` für diese drei Kanäle ein:
 
 | Kanal-ID | Name auf YouTube |
 |---|---|
@@ -141,7 +146,6 @@ Vor jedem Vergleich werden beide Seiten gleich normalisiert:
 |---|---|---|
 | `JT_API_URL` | ja | Basis-URL der API, z. B. `https://juggertube.example/api` |
 | `JT_API_KEY` | ja | API-Key (MODERATOR/ADMIN, ohne `auto_approve`) |
-| `YOUTUBE_CHANNEL_IDS` | ja | Kanal-IDs, kommagetrennt |
 | `YOUTUBE_API_KEY` | nur `youtube_history` | Key für die YouTube Data API v3 |
 | `TELEGRAM_BOT_TOKEN` | ja | Token des Telegram-Bots |
 | `TELEGRAM_CHAT_ID` | ja | Chat, an den die Fehlerliste geht |

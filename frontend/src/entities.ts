@@ -2,8 +2,8 @@ import type { Entity, EntityKind, Tournament } from './api/types'
 
 export interface EntityField {
   name: string
-  /** lines: Liste von strings, ein Eintrag pro Zeile (Aliase) */
-  type: 'text' | 'date' | 'url' | 'lines'
+  /** lines: Liste von strings, ein Eintrag pro Zeile (Aliase); switch: Wahrheitswert */
+  type: 'text' | 'date' | 'url' | 'lines' | 'switch'
   required: boolean
 }
 
@@ -32,8 +32,9 @@ export const ENTITY_CONFIG: Record<EntityKind, { fields: EntityField[]; columns:
     fields: [
       { name: 'name', type: 'text', required: true },
       { name: 'channel_link', type: 'url', required: true },
+      { name: 'auto_import', type: 'switch', required: false },
     ],
-    columns: ['name', 'channel_link'],
+    columns: ['name', 'channel_link', 'auto_import'],
   },
 }
 

@@ -24,6 +24,8 @@ export interface Channel {
   id: number
   name: string
   channel_link: string
+  /** täglicher Import neuer Videos (importer.md) */
+  auto_import?: boolean
   is_deleted: boolean
 }
 
