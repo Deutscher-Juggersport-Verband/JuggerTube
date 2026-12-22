@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import time
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
@@ -10,6 +11,9 @@ import requests
 
 DATA_API = "https://www.googleapis.com/youtube/v3"
 FEED_URL = "https://www.youtube.com/feeds/videos.xml"
+RETRY_DELAYS = (5, 30, 120)  # Sekunden zwischen den Versuchen bei vorübergehenden Fehlern
+_TRANSIENT_STATUS = {500, 502, 503, 504}
+_sleep = time.sleep  # in Tests ersetzbar
 _NS = {"atom": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015"}
 
 
@@ -40,13 +44,24 @@ def utc_date(timestamp: str) -> date:
 
 
 def _get(http, url: str, params: dict) -> requests.Response:
-    try:
-        response = http.get(url, params=params, timeout=60)
-    except requests.RequestException as exc:
-        raise SourceError(f"YouTube nicht erreichbar ({exc})") from exc
-    if not response.ok:
-        raise SourceError(f"YouTube: HTTP {response.status_code} für {url}")
-    return response
+    """GET mit erneuten Versuchen bei Netzwerkfehlern und HTTP 5xx (YouTube liefert die gelegentlich)."""
+    for attempt in range(len(RETRY_DELAYS) + 1):
+        retry = attempt < len(RETRY_DELAYS)
+        try:
+            response = http.get(url, params=params, timeout=60)
+        except requests.RequestException as exc:
+            if retry:
+                _sleep(RETRY_DELAYS[attempt])
+                continue
+            raise SourceError(f"YouTube nicht erreichbar ({exc})") from exc
+        if response.status_code in _TRANSIENT_STATUS and retry:
+            _sleep(RETRY_DELAYS[attempt])
+            continue
+        if not response.ok:
+            tries = f" nach {attempt + 1} Versuchen" if attempt else ""
+            raise SourceError(f"YouTube: HTTP {response.status_code} für {url}{tries}")
+        return response
+    raise AssertionError("unreachable")
 
 
 class DataApi:
