@@ -1,6 +1,7 @@
 from datetime import date
 
 import pytest
+import requests
 import responses
 
 from importers.youtube import DATA_API, FEED_URL, DataApi, SourceError, feed_videos, utc_date
@@ -64,3 +65,37 @@ def test_invalid_feed_aborts():
 def test_utc_date():
     assert utc_date("2026-06-01T00:30:00+02:00") == date(2026, 5, 31)
     assert utc_date("2026-06-01T23:30:00Z") == date(2026, 6, 1)
+
+
+@responses.activate
+def test_feed_retries_temporary_server_errors(youtube_sleeps):
+    responses.get(FEED_URL, status=503)
+    responses.get(FEED_URL, status=500)
+    responses.get(FEED_URL, body=fixture_text("feed.xml"), content_type="application/atom+xml")
+    assert len(feed_videos("UC1EXd2J8aqwiKC64yvIMKGQ")) == 3
+    assert youtube_sleeps == [5, 30]
+
+
+@responses.activate
+def test_feed_retries_connection_errors(youtube_sleeps):
+    responses.get(FEED_URL, body=requests.ConnectionError("reset"))
+    responses.get(FEED_URL, body=fixture_text("feed.xml"), content_type="application/atom+xml")
+    assert len(feed_videos("UC1EXd2J8aqwiKC64yvIMKGQ")) == 3
+    assert youtube_sleeps == [5]
+
+
+@responses.activate
+def test_feed_aborts_when_server_error_persists(youtube_sleeps):
+    responses.get(FEED_URL, status=503)
+    with pytest.raises(SourceError, match="HTTP 503 .* nach 4 Versuchen"):
+        feed_videos("UC1")
+    assert youtube_sleeps == [5, 30, 120]
+    assert len(responses.calls) == 4
+
+
+@responses.activate
+def test_client_errors_are_not_retried(youtube_sleeps):
+    responses.get(FEED_URL, status=404)
+    with pytest.raises(SourceError, match="HTTP 404"):
+        feed_videos("UC1")
+    assert youtube_sleeps == []

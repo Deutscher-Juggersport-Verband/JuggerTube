@@ -45,3 +45,11 @@ def fixture_json(name: str):
 @pytest.fixture
 def env():
     return dict(ENV)
+
+
+@pytest.fixture(autouse=True)
+def youtube_sleeps(monkeypatch):
+    """Keine echten Wartezeiten bei YouTube-Wiederholungen; die Pausen werden mitgeschrieben."""
+    sleeps: list[float] = []
+    monkeypatch.setattr("importers.youtube._sleep", sleeps.append)
+    return sleeps
