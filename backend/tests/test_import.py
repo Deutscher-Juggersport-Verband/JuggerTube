@@ -62,6 +62,18 @@ def test_imports_everything_and_links_by_features(client, key):
         "Jugger TV", "Pink Pain", "Rigor Mortis", "DM")
 
 
+def test_match_without_recording_date_gets_tournament_start(client, key):
+    videos = [
+        match(),
+        match(video_link="https://youtu.be/leer", date_of_recording=""),
+        match(video_link="https://youtu.be/eigenes", date_of_recording="2025-06-15"),
+        match(video_link="https://youtu.be/highlights", category="highlights"),
+    ]
+    result = run(client, key, {**FULL, "videos": videos})
+    recorded = [db.session.get(Video, v["id"]).date_of_recording for v in result["videos"]]
+    assert recorded == [date(2025, 6, 14), date(2025, 6, 14), date(2025, 6, 15), None]
+
+
 def test_auto_approve_key_approves_videos(client):
     owner = make_account(role=MOD)
     key, _ = make_api_key(owner, auto_approve=True)
