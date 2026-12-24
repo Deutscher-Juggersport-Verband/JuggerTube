@@ -45,6 +45,8 @@ const en: Translations = {
     account: 'My account',
     forbidden: 'Access denied',
     notFound: 'Page not found',
+    imprint: 'Legal notice',
+    privacy: 'Privacy policy',
   },
   common: {
     loading: 'Loading …',

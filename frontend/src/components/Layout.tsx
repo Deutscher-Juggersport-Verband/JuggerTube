@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { Outlet } from 'react-router'
+import { Link, Outlet } from 'react-router'
 import ConsentBanner from '../consent/ConsentBanner'
 import { useConsent } from '../consent/ConsentContext'
 import NavBar from './NavBar'
@@ -18,6 +18,8 @@ export default function Layout() {
           <span>{t('app.name')}</span>
           <span className="d-flex flex-wrap gap-3">
             <span>{t('app.tagline')}</span>
+            <Link className="footer-link" to="/impressum">{t('pages.imprint')}</Link>
+            <Link className="footer-link" to="/datenschutz">{t('pages.privacy')}</Link>
             <button type="button" className="btn btn-link p-0 footer-link" onClick={openSettings}>
               {t('consent.settings')}
             </button>

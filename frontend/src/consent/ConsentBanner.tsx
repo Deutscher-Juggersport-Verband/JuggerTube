@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 import { useConsent } from './ConsentContext'
 
 /** Cookie-/Consent-Banner am unteren Rand; beide Optionen gleichwertig (keine vorausgewählte Zustimmung). */
@@ -22,6 +23,11 @@ export default function ConsentBanner() {
               {t('consent.necessaryOnly')}
             </button>
             {youtube && <span className="small text-body-secondary ms-sm-2">{t('consent.currentlyAllowed')}</span>}
+          </div>
+          {/* Das Banner verdeckt den Seitenfuß; die Rechtstexte müssen trotzdem erreichbar sein */}
+          <div className="d-flex flex-wrap gap-3 small mt-3">
+            <Link to="/impressum">{t('pages.imprint')}</Link>
+            <Link to="/datenschutz">{t('pages.privacy')}</Link>
           </div>
         </div>
       </div>
