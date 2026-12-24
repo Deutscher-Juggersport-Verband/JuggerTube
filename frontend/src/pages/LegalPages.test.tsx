@@ -13,7 +13,7 @@ describe('Impressum und Datenschutz', () => {
     mockFetch({})
     renderApp(<App />, { route: '/impressum', consent: false })
     expect(screen.getByRole('heading', { level: 1, name: 'Impressum' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'unger.nalo@gmx.de' })).toHaveAttribute('href', 'mailto:unger.nalo@gmx.de')
+    expect(screen.getByRole('link', { name: 'info@djsv.org' })).toHaveAttribute('href', 'mailto:info@djsv.org')
 
     await userEvent.click(screen.getByRole('link', { name: 'Datenschutz' }))
     expect(screen.getByTestId('location')).toHaveTextContent('/datenschutz')
