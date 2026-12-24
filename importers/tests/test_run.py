@@ -120,6 +120,7 @@ def test_abort_is_reported_with_exit_code(env, capsys):
 
 @responses.activate
 def test_youtube_unreachable_is_reported(env):
+    del env["YOUTUBE_API_KEY"]  # ohne Key kein Ausweichen auf die Data API
     responses.get(f"{API}/channels/auto-import", json=auto_import("UC1EXd2J8aqwiKC64yvIMKGQ"))
     responses.get(FEED_URL, status=500)
     responses.post(TELEGRAM, json={"ok": True})
@@ -283,3 +284,31 @@ def test_malformed_match_title_stays_title_format(env):
     assert youtube_feed.run(env) == 0
     assert imported() == []
     assert "Grund: title_format" in telegram_text()
+
+
+@responses.activate
+def test_feed_outage_falls_back_to_data_api(env, youtube_sleeps):
+    responses.get(FEED_URL, status=503)
+    channel = fixture_json("channels.json")["items"][0]
+    for channel_id in ("UCaaa", "UCbbb"):
+        responses.get(f"{DATA_API}/channels", json={"items": [{**channel, "id": channel_id}]},
+                      match=[responses.matchers.query_param_matcher({"id": channel_id}, strict_match=False)])
+    responses.get(f"{DATA_API}/playlistItems", json=fixture_json("playlist_page1.json"))
+    mock_juggertube(channels=("UCaaa", "UCbbb"))
+
+    assert youtube_feed.run(env) == 0
+
+    assert [v["video_link"].split("v=")[1] for v in imported()] == ["vidNexus01", "vidEclipse1"]
+    assert youtube_sleeps == [5, 30, 120]  # zweiter Kanal geht direkt an die Data API
+    pages = [c.request.params for c in responses.calls if c.request.url.startswith(f"{DATA_API}/playlistItems")]
+    assert [p["maxResults"] for p in pages] == ["15", "15"]  # nur die neuesten, keine Folgeseiten
+    assert "RSS-Feed ausgefallen, Data API verwendet (YouTube: HTTP 503" in telegram_text()
+
+
+@responses.activate
+def test_feed_and_data_api_down_aborts(env):
+    responses.get(FEED_URL, status=503)
+    responses.get(f"{DATA_API}/channels", status=403)
+    mock_juggertube()
+    assert youtube_feed.run(env) == 1
+    assert "HTTP 403" in telegram_text()

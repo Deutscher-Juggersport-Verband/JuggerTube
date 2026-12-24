@@ -27,7 +27,7 @@ Videos von festgelegten YouTube-Kanälen automatisch nach Juggertube importieren
 | Skript | Ausführung | Quelle | Zweck |
 |---|---|---|---|
 | `youtube_history` | einmalig, manuell | YouTube Data API v3 | alle bisherigen Videos der Kanäle importieren; legt die Kanäle an |
-| `youtube_feed` | per Cron, täglich | RSS-Feed des Kanals | neue Videos importieren |
+| `youtube_feed` | per Cron, täglich | RSS-Feed des Kanals, ersatzweise YouTube Data API v3 | neue Videos importieren |
 
 ### Bereits vorhandene Videos
 
@@ -51,6 +51,8 @@ Aufruf: `python -m importers.youtube_history --channel <Kanal-ID> [--channel <Ka
 
 1. Die Kanäle mit täglichem Import über `GET /api/channels/auto-import` holen (siehe Kanäle).
 2. Für jeden Kanal den RSS-Feed `https://www.youtube.com/feeds/videos.xml?channel_id=<Kanal-ID>` lesen (die letzten 15 Videos, kein API-Key nötig).
+   - Netzwerkfehler und HTTP 500/502/503/504 werden bis zu dreimal wiederholt.
+   - Scheitert der Feed trotzdem und ist `YOUTUBE_API_KEY` gesetzt, holt das Skript für diesen und alle weiteren Kanäle des Laufs die neuesten 15 Uploads über die Data API; der Bericht enthält dann einen Hinweis. Ohne Key bricht der Lauf ab.
 3. Titel auswerten, zuordnen und importieren (siehe unten). Kanäle legt dieses Skript nicht an.
 4. Fehlerliste an Telegram schicken (mit der Zahl der Kanäle mit täglichem Import).
 

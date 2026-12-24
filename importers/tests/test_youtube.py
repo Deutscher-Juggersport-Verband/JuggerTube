@@ -99,3 +99,11 @@ def test_client_errors_are_not_retried(youtube_sleeps):
     with pytest.raises(SourceError, match="HTTP 404"):
         feed_videos("UC1")
     assert youtube_sleeps == []
+
+
+@responses.activate
+def test_api_key_is_not_part_of_error_messages():
+    responses.get(f"{DATA_API}/channels", body=requests.ConnectionError("/youtube/v3/channels?key=geheim"))
+    with pytest.raises(SourceError) as error:
+        DataApi("geheim").channels(["UC1"])
+    assert "geheim" not in str(error.value)
