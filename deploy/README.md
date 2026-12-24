@@ -214,7 +214,7 @@ Das Backend liest die Werte beim Start (`jt.sh` übergibt `alert.env` an Docker 
 | Job | Zeit | Umgebung |
 |---|---|---|
 | Unbestätigte Accounts löschen (`delete-unverified-accounts`) | täglich 03:15 / 03:20 | Produktion / Staging |
-| YouTube-Importer `youtube_feed` | täglich 05:00 | Produktion |
+| YouTube-Importer `youtube_feed` | täglich 17:17 | Produktion |
 | Backup | sonntags 02:30 | Produktion |
 | Healthcheck | alle 5 Minuten | Produktion und Staging |
 
