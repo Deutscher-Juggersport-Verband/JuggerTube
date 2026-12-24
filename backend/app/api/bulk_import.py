@@ -5,6 +5,7 @@
 - Duplikate (gleiches Merkmal wie ein nicht gelöschter Eintrag) werden übersprungen und bleiben
   Verweisziel; Videos verweisen über channel_link, Teamnamen und Turnier (name + start_date)
 - Videos: PENDING, mit auto_approve-Key APPROVED (reviewed_by = Besitzer des Keys)
+- Matches ohne date_of_recording erhalten das start_date ihres Turniers
 """
 
 from collections.abc import Callable
@@ -18,7 +19,7 @@ from ..aliases import tournament_alias_conflicts
 from ..auth import current_api_key, current_user, has_role
 from ..errors import ApiError
 from ..extensions import db
-from ..models import Channel, Team, Tournament, Video, VideoStatusEnum
+from ..models import Channel, Team, Tournament, Video, VideoCategoriesEnum, VideoStatusEnum
 from ..models.base import utcnow
 from ..openapi import doc
 from ..schemas import ValidationFailed, apply_video_data, validate, validate_video
@@ -143,6 +144,8 @@ def import_video(index: int, item, auto_approve: bool) -> dict:
 
     def build() -> Video:
         video = apply_video_data(Video(), data)
+        if video.category is VideoCategoriesEnum.MATCH and video.date_of_recording is None:
+            video.date_of_recording = db.session.get(Tournament, video.tournament_id).start_date
         video.uploader = owner
         if auto_approve:
             video.status = VideoStatusEnum.APPROVED

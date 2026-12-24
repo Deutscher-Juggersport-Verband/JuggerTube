@@ -179,7 +179,7 @@ Alle Kategorien:
 
 | Kategorie | zusätzliche Felder |
 |---|---|
-| `match` | `game_system` = `sets`; `team_one` / `team_two` = `name` des zugeordneten Teams (nicht der Text aus dem Titel); `tournament` = `name` + `start_date` des zugeordneten Turniers |
+| `match` | `game_system` = `sets`; `team_one` / `team_two` = `name` des zugeordneten Teams (nicht der Text aus dem Titel); `tournament` = `name` + `start_date` des zugeordneten Turniers. `date_of_recording` setzt die Import-API auf das `start_date` des Turniers |
 | `sparbuilding` | `weapon_type` aus dem Titel |
 | `highlights`, `other` | `tournament` = `name` + `start_date`, nur wenn eindeutig gefunden |
 | `analysis`, `training` | – (keine Teams, kein Turnier) |

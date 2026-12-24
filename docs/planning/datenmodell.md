@@ -75,7 +75,7 @@ Gilt für `Tournament.aliases` und `Team.aliases`. Zweck: Zuordnung von Videotit
 | category | VideoCategoriesEnum | P | |
 | video_link | url | P | eindeutig. Beliebige Plattform, YouTube ist Hauptquelle. Keine automatische Metadaten-Abfrage. |
 | upload_date | date | P | Uploaddatum auf YouTube bzw. der Plattform |
-| date_of_recording | date | O | |
+| date_of_recording | date | O | Beim Massenimport (`POST /api/import`) erhalten MATCH-Videos ohne Angabe das `start_date` ihres Turniers |
 | comment | text | O | Freitext |
 | game_system | GameSystemTypesEnum | B | Pflicht bei MATCH, sonst leer |
 | weapon_type | WeaponTypesEnum | B | Pflicht bei SPARBUILDING, sonst leer |
