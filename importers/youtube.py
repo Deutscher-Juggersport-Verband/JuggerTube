@@ -14,6 +14,7 @@ FEED_URL = "https://www.youtube.com/feeds/videos.xml"
 RETRY_DELAYS = (5, 30, 120)  # Sekunden zwischen den Versuchen bei vorübergehenden Fehlern
 _TRANSIENT_STATUS = {500, 502, 503, 504}
 _sleep = time.sleep  # in Tests ersetzbar
+FEED_SIZE = 15  # so viele Videos enthält der RSS-Feed
 _NS = {"atom": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015"}
 
 
@@ -53,7 +54,10 @@ def _get(http, url: str, params: dict) -> requests.Response:
             if retry:
                 _sleep(RETRY_DELAYS[attempt])
                 continue
-            raise SourceError(f"YouTube nicht erreichbar ({exc})") from exc
+            reason = str(exc)
+            if params.get("key"):  # requests nennt die ganze URL; der Key darf nicht in Log oder Telegram
+                reason = reason.replace(params["key"], "***")
+            raise SourceError(f"YouTube nicht erreichbar ({reason})") from exc
         if response.status_code in _TRANSIENT_STATUS and retry:
             _sleep(RETRY_DELAYS[attempt])
             continue
@@ -87,13 +91,13 @@ class DataApi:
             raise SourceError("Kanal nicht gefunden: " + ", ".join(missing))
         return [found[c] for c in channel_ids]
 
-    def uploads(self, channel: YoutubeChannel) -> list[YoutubeVideo]:
-        """Alle Videos der Upload-Playlist (50 pro Seite, alle Seiten)."""
+    def uploads(self, channel: YoutubeChannel, *, latest: int | None = None) -> list[YoutubeVideo]:
+        """Alle Videos der Upload-Playlist (50 pro Seite, alle Seiten); mit latest nur die neuesten (max. 50)."""
         videos: list[YoutubeVideo] = []
         page_token = None
         while True:
             params = {"part": "snippet,contentDetails", "playlistId": channel.uploads_playlist,
-                      "maxResults": 50, "key": self.api_key}
+                      "maxResults": latest or 50, "key": self.api_key}
             if page_token:
                 params["pageToken"] = page_token
             data = _get(self.http, f"{DATA_API}/playlistItems", params).json()
@@ -108,7 +112,7 @@ class DataApi:
                     published=utc_date(published),
                 ))
             page_token = data.get("nextPageToken")
-            if not page_token:
+            if latest or not page_token:
                 return videos
 
 

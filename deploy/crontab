@@ -11,8 +11,9 @@ RUN=/srv/juggertube/production/deploy/cron-job.sh
 15 3 * * * $RUN "Unbestätigte Accounts löschen (Produktion)" $JT/production/deploy/jt.sh production exec -T backend flask --app wsgi delete-unverified-accounts >> $JT/logs/cron.log 2>&1
 20 3 * * * $RUN "Unbestätigte Accounts löschen (Staging)" $JT/staging/deploy/jt.sh staging exec -T backend flask --app wsgi delete-unverified-accounts >> $JT/logs/cron.log 2>&1
 
-# Täglich: neue Match-Videos von YouTube importieren (importer.md); Ergebnis zusätzlich per Telegram
-0 5 * * * $RUN "YouTube-Import (youtube_feed)" $JT/production/deploy/jt.sh production run --rm -T importer python -m importers.youtube_feed >> $JT/logs/importer.log 2>&1
+# Täglich: neue Match-Videos von YouTube importieren (importer.md); Ergebnis zusätzlich per Telegram.
+# Um 05:00 lieferte der RSS-Feed tagelang HTTP 503, daher nachmittags und nicht zur vollen Stunde
+17 17 * * * $RUN "YouTube-Import (youtube_feed)" $JT/production/deploy/jt.sh production run --rm -T importer python -m importers.youtube_feed >> $JT/logs/importer.log 2>&1
 
 # Wöchentlich (sonntags): Backup der Produktion auf die Storage Box, Aufbewahrung 2 Monate
 30 2 * * 0 $RUN "Backup (Produktion)" $JT/production/deploy/backup.sh production >> $JT/logs/backup.log 2>&1
