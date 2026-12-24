@@ -14,7 +14,7 @@ Status: festgelegt.
 - Wechsel über einen Umschalter in der Navigationsleiste.
 - Eingeloggt: gewählte Sprache wird in `User.language` gespeichert und hat Vorrang vor der Browsersprache.
 - Gast: gewählte Sprache wird im Browser gespeichert (Cookie oder localStorage).
-- Übersetzt werden nur Oberflächentexte, dazu zählen auch die angezeigten Enum-Werte (Kategorien, Waffentypen, Spielsysteme, Status, Rollen). Inhalte (Videotitel, Kanal-, Team-, Turniernamen, Kommentare) werden nicht übersetzt.
+- Übersetzt werden nur Oberflächentexte, dazu zählen auch die angezeigten Enum-Werte (Kategorien, Waffentypen, Spielsysteme, Status, Rollen). Inhalte (Videotitel, Kanal-, Team-, Turniernamen, Kommentare) sowie die Rechtstexte (Impressum, Datenschutz) werden nicht übersetzt.
 
 ## Seitenübersicht
 
@@ -37,6 +37,8 @@ Status: festgelegt.
 | Admin: Nutzerverwaltung | ADMIN | Rollen vergeben; Konten löschen; API-Keys pro Person einsehen und `auto_approve` schalten |
 | Admin: Gelöschte Einträge | ADMIN | eigene Seite: gelöschte Turniere, Teams, Kanäle, Videos und Nutzerkonten sehen und wiederherstellen |
 | Admin: Datenexport | ADMIN | Datenbank als ZIP mit einer CSV pro Tabelle herunterladen |
+| Impressum (`/impressum`) | alle | Anbieterkennzeichnung; im Seitenfuß verlinkt |
+| Datenschutz (`/datenschutz`) | alle | Datenschutzerklärung (`frontend/src/legal/datenschutz.html`); im Seitenfuß verlinkt |
 
 Listenseiten für Turniere, Teams und Kanäle gibt es vorerst nur für MODERATOR und ADMIN (Verwaltung); öffentliche Seiten dafür gibt es nicht.
 

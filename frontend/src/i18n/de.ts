@@ -43,6 +43,8 @@ const de = {
     account: 'Mein Konto',
     forbidden: 'Kein Zugriff',
     notFound: 'Seite nicht gefunden',
+    imprint: 'Impressum',
+    privacy: 'Datenschutz',
   },
   common: {
     loading: 'Wird geladen …',

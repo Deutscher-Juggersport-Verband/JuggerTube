@@ -7,6 +7,8 @@ import EntityFormPage from './pages/EntityFormPage'
 import DeletedPage from './pages/DeletedPage'
 import EntityListPage from './pages/EntityListPage'
 import ExportPage from './pages/ExportPage'
+import ImprintPage from './pages/ImprintPage'
+import PrivacyPage from './pages/PrivacyPage'
 import UsersPage from './pages/UsersPage'
 import HomePage from './pages/HomePage'
 import VideoDetailPage from './pages/VideoDetailPage'
@@ -44,6 +46,8 @@ export const ROUTES: { path: string; access: Access; element: React.ReactNode }[
   { path: '/reset-password', access: 'guest', element: <ResetPasswordPage /> },
   { path: '/verify-email', access: 'all', element: <VerifyEmailPage /> },
   { path: '/account', access: 'user', element: <AccountPage /> },
+  { path: '/impressum', access: 'all', element: <ImprintPage /> },
+  { path: '/datenschutz', access: 'all', element: <PrivacyPage /> },
 ]
 
 export default function App() {
