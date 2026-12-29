@@ -78,7 +78,7 @@ Jeder Titel wird der Reihe nach geprüft (`importers/categories.py`); die erste 
 | 2 | Titel beginnt mit `Tutorial` und enthält `Pompfenbau` | `sparbuilding` (Waffe aus dem Titel) | `Tutorial Pompfenbau \| Langpompfe 2021[Jugger]` |
 | 3 | Titel beginnt mit `Tutorial` (sonst) | `training` | `Tutorial Laufwege` |
 | 4 | Titel enthält das Wort `Highlight` oder `Highlights` | `highlights` | `JBB Qwik Highlights 2-2023` |
-| 5 | Match-Kandidat: Titel enthält `gegen` (auch direkt vor einem Wort) oder das Wort `vs` **und** `\|`, `[Jugger]` oder ` - ` | `match` (siehe [Match-Titel auswerten](#match-titel-auswerten)) | `Schatten gegen HaWu GT \| 3. Darmstädter Meisterschaft 2026` |
+| 5 | Match-Kandidat: Titel enthält `gegen` (auch direkt vor einem Wort) oder das Wort `vs` (auch `Vs`, `VS`) **und** `\|`, `[Jugger]` oder ` - ` | `match` (siehe [Match-Titel auswerten](#match-titel-auswerten)) | `Schatten gegen HaWu GT \| 3. Darmstädter Meisterschaft 2026` |
 | 6 | alles andere | `other` | `Alex pt 11`, `manu vs luca`, `Freiburg Derby 2024 [Jugger]` |
 
 - Ein Match-Kandidat, der nicht zu den Match-Regeln passt, bleibt ein Fehler `title_format` in der Fehlerliste und wird nicht als `other` importiert. So fallen Tippfehler auf (z. B. `Leipziger Partyhände gegenLikedeeler | …`).
@@ -130,9 +130,9 @@ Rigor Mortis gegen Beast Pirates | 8. Leipziger Juggernächte 2024 Double Match 
 
 - Präfix: optional, erkannt über Muster im Code (`PREFIXES` in `importers/titles.py`), Groß-/Kleinschreibung egal, Nummern/Platzbereiche beliebig: Kameras (`DUAL CAM`, `MAINCAM`, `SIDECAM`, `MULTICAM`), Runden (`FINALE`, `KLEINES FINALE`, `HALBFINALE`, `VIERTELFINALE 9-16`, `SEMI FINAL`, `QUARTERFINAL`, `WCC GRAND FINAL`, `GRAND FINAL WCC 2023`), Kürzel mit Nummer (`F 3-4`, `HF 9`, `VF 9-16`, `QF 1-8`, `PL 9-16`, `Platz 11-12`, `RANK 5`), `SPIEL UM PLATZ 3`, `Spiel um den 5 Platz`, Gruppen (`Gruppenphase`, `Gruppenspiel`, `Vorgruppe`, `KO-Gruppe`, `Powergruppe`, `Gruppe Samstag`), `Round Robin`, `Relegation 1-8`, `Re-Relegation`, `KO-Match`, `Repechage`, `Seeding`. Jedes Präfix darf in Klammern stehen, auch mehrere in einer Klammer, getrennt durch Komma oder Leerzeichen (`(Finale, Maincam)`); nur in Klammern zusätzlich ein reiner Bereich (`(5-6)`), Wochentage (`(Samstag)`), `(unv)`/`(unvollständig)`, `(Q8)` (beliebige Nummer) und `(Platzierung)`.
 - Präfixe stehen am Anfang der Teams, am Ende der Teams (nach Team B) oder direkt nach dem Teil-Trenner vor dem Turnier, auch mehrere hintereinander (z. B. `DUAL CAM FINALE`, `(QF 1-8) (unv)`, `Halbfinale und Gruppenspiel`), getrennt durch Leerzeichen, `und` oder `-`, `–`, `:`, `,`. Sie werden für die Zuordnung entfernt. Ein Präfix-Wort mitten in einem Namen oder am Ende von Team A bleibt erhalten.
-- Trenner zwischen den Teams: `gegen`, `vs` oder `vs.`, mit Leerzeichen davor und danach. `gegen` direkt vor einem Namen (`gegenLikedeeler`) wird nicht erkannt → `title_format`.
+- Trenner zwischen den Teams: `gegen`, `vs` oder `vs.` (auch `Vs`, `Vs.`, `VS`, `VS.`), mit Leerzeichen davor und danach. `gegen` direkt vor einem Namen (`gegenLikedeeler`) wird nicht erkannt → `title_format`.
 - Teil-Trenner: `|`, mit oder ohne Leerzeichen. Ohne `|` trennt das erste ` - ` nach dem Team-Trenner Teams und Turnier.
-- Endung optional: `[Jugger]`, `| [Jugger]`, `| Jugger` oder keine. Text nach `[Jugger]` wird ignoriert (`[Jugger] +Live-Kommentar`).
+- Endung optional: `[Jugger]`, `| [Jugger]`, `| Jugger` oder keine. Text nach `[Jugger]` wird ignoriert (`[Jugger] +Live-Kommentar`). Statt `[Jugger]` gilt überall auch `[JUGGER]`, ebenso bei der Einordnung und bei Gesamtvideos.
 - `<Jahr>`: optional. Eine eigenständige Zahl von 1900 bis 2099 (davor ein Leerzeichen, danach ein Leerzeichen oder das Ende des Turnierteils); gibt es mehrere, gilt die letzte. An ein Wort angehängte Zahlen gehören zum Namen (`WCC2020+`, `RitterSport2024`).
 - `<Zusatz>`: Text nach dem Jahr wird ignoriert (`2024 Double Match`, `2023 1.Spieltag`). Ohne Jahr werden diese Zusätze am Ende entfernt: `Tag <n>`, `<n>. Spieltag`, `Double Match`, `Match <n>[ und <m>]`.
 - Präfixe vor dem Turnier werden erst nach dem Abtrennen des Jahres entfernt (`A gegen B | Finale 2025` → Turnier „Finale“). Bleibt kein Turniername übrig (`A gegen B | Finale - 2025`) → `title_format`.
@@ -212,7 +212,7 @@ Alle Variablen kommen in `.env.example` (ohne echte Werte).
 
 ## Festlegungen bei der Umsetzung (Meilenstein 9)
 
-- Trenner (`gegen`, `vs`, `vs.`) werden wie oben geschrieben erkannt (Groß-/Kleinschreibung genau so); Präfixe unabhängig von Groß-/Kleinschreibung. Die Regeln zu `[Jugger]` und Jahr wurden in Meilenstein 11 gelockert (siehe [Match-Titel auswerten](#match-titel-auswerten)).
+- Trenner (`gegen`, `vs`, `vs.`, `Vs`, `Vs.`, `VS`, `VS.`) werden wie oben geschrieben erkannt (Groß-/Kleinschreibung genau so); Präfixe unabhängig von Groß-/Kleinschreibung. Die Regeln zu `[Jugger]` und Jahr wurden in Meilenstein 11 gelockert (siehe [Match-Titel auswerten](#match-titel-auswerten)).
 - Upload-Datum bei `youtube_history`: `contentDetails.videoPublishedAt` (Veröffentlichung des Videos), nicht das Datum der Aufnahme in die Playlist.
 - Kann `youtube_history` einen Kanal nicht anlegen, steht der Kanal mit dem Grund ebenfalls in der Fehlerliste.
 - Ratenbegrenzung: Bei HTTP 429 wartet das Skript so lange wie `Retry-After` angibt und versucht es bis zu fünfmal erneut; danach Abbruch.

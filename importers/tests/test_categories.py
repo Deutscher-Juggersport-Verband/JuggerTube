@@ -51,6 +51,9 @@ def test_weapon_type(title, expected):
 
 @pytest.mark.parametrize("title, expected", [
     ("A gegen B | Cup", True), ("A vs B - Cup", True), ("A vs. B [Jugger]", True),
+    ("A vs. B [JUGGER]", True),
+    ("A Vs B | Cup", True), ("A Vs. B | Cup", True), ("A VS B | Cup", True), ("A VS. B | Cup", True),
+    ("A VS B", False), ("MAVS | Cup", False),
     ("A gegen B", False), ("Canvas | Bild", False), ("Mavs | Cup", False),
 ])
 def test_is_match_candidate(title, expected):
