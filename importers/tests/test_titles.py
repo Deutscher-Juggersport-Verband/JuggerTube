@@ -80,6 +80,11 @@ from .conftest import FIXTURES
     # Kennzeichnung in Großbuchstaben
     ("A gegen B | Cup 2025 [JUGGER]", ParsedTitle("A", "B", "Cup", 2025)),
     ("A gegen B | Cup | [JUGGER] +Live-Kommentar", ParsedTitle("A", "B", "Cup", None)),
+    # Schreibweisen von „vs“
+    ("A Vs B | Cup 2025", ParsedTitle("A", "B", "Cup", 2025)),
+    ("A Vs. B | Cup 2025", ParsedTitle("A", "B", "Cup", 2025)),
+    ("A VS B | Cup 2025", ParsedTitle("A", "B", "Cup", 2025)),
+    ("A VS. B - Cup 2025", ParsedTitle("A", "B", "Cup", 2025)),
     # weitere Präfixe
     ("MULTICAM FINALE A gegen B | Cup 2025 [Jugger]", ParsedTitle("A", "B", "Cup", 2025)),
     ("Multi-Cam A gegen B | Cup 2025 [Jugger]", ParsedTitle("A", "B", "Cup", 2025)),
