@@ -42,8 +42,11 @@ _SEP = r"(?:\s*[-–:,]\s*|\s+und\s+|\s+)"
 _LEADING_PREFIX = re.compile(rf"^{_TOKEN}{_SEP}", re.IGNORECASE)
 _TRAILING_PREFIX = re.compile(rf"{_SEP}{_TOKEN}$", re.IGNORECASE)
 
+# Kennzeichnung im Titel, in beiden Schreibweisen
+JUGGER_TAG = r"\[(?:Jugger|JUGGER)\]"
+_JUGGER_TAG = re.compile(JUGGER_TAG)
 # Endung: „[Jugger]“ (Text danach wird ignoriert), „| [Jugger]“, „| Jugger“ oder keine
-_ENDING = re.compile(r"\s*\|\s*Jugger$|(?:\s*\|)?\s*\[Jugger\].*$")
+_ENDING = re.compile(rf"\s*\|\s*Jugger$|(?:\s*\|)?\s*{JUGGER_TAG}.*$")
 _PART_SEPARATOR = re.compile(r"\s*\|\s*")
 _TEAM_SEPARATOR = re.compile(r" (?:gegen|vs\.?) ")
 # Jahr: eigenständige Zahl 1900–2099; an ein Wort angehängt („WCC2020+“) gehört sie zum Namen
@@ -141,8 +144,8 @@ def tournament_reference(title: str, *, highlights: bool = False) -> TournamentR
     Highlights: das Wort „Highlight(s)“ entfällt, „[Jugger]“ ist nicht nötig.
     """
     text = collapse_spaces(title)
-    if "[Jugger]" in text:
-        text = text[:text.index("[Jugger]")]
+    if (tag := _JUGGER_TAG.search(text)):
+        text = text[:tag.start()]
     elif not highlights:
         return None
     if highlights:

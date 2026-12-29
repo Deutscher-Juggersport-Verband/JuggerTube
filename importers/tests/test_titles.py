@@ -77,6 +77,9 @@ from .conftest import FIXTURES
      ParsedTitle("A", "B", "8. Württemberg Cup", 2023)),
     ("GRAND FINAL WCC 2023 A vs B | World Club Championship 2023 | [Jugger]",
      ParsedTitle("A", "B", "World Club Championship", 2023)),
+    # Kennzeichnung in Großbuchstaben
+    ("A gegen B | Cup 2025 [JUGGER]", ParsedTitle("A", "B", "Cup", 2025)),
+    ("A gegen B | Cup | [JUGGER] +Live-Kommentar", ParsedTitle("A", "B", "Cup", None)),
     # weitere Präfixe
     ("MULTICAM FINALE A gegen B | Cup 2025 [Jugger]", ParsedTitle("A", "B", "Cup", 2025)),
     ("Multi-Cam A gegen B | Cup 2025 [Jugger]", ParsedTitle("A", "B", "Cup", 2025)),
@@ -142,6 +145,7 @@ def test_example_match_titles(row):
 
 @pytest.mark.parametrize("title, expected", [
     ("Freiburg Derby 2024 [Jugger]", TournamentReference("Freiburg Derby", 2024)),
+    ("Freiburg Derby 2024 [JUGGER]", TournamentReference("Freiburg Derby", 2024)),
     ("1. Donauinsel Derby 05-2025 [Jugger]", TournamentReference("1. Donauinsel Derby", 2025)),
     ("Gruppe 3 | 3. Rheinische Meisterschaft 2022 [Jugger]", TournamentReference("3. Rheinische Meisterschaft", 2022)),
     ("FINALE Cup [Jugger]", TournamentReference("Cup", None)),
