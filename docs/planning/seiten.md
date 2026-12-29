@@ -20,7 +20,7 @@ Status: festgelegt.
 
 | Seite | Zugriff | Zweck |
 |---|---|---|
-| Startseite | alle | Videoliste mit Suche, Filter, Sortierung, Paginierung |
+| Startseite | alle | Videoliste mit Suche, Filter, Sortierung, Paginierung; darüber Hinweis auf die Initiative von Verband und Jugger Media Kollektiv |
 | Videodetailseite | alle | alle Informationen zum Video, Einbettung bei YouTube |
 | Video einreichen | alle | Formular; Gast/USER → `PENDING`, MODERATOR/ADMIN → `APPROVED` |
 | Entität anlegen/bearbeiten | MODERATOR, ADMIN | Formulare für Tournament, Team, Channel, Video |
@@ -37,6 +37,7 @@ Status: festgelegt.
 | Admin: Nutzerverwaltung | ADMIN | Rollen vergeben; Konten löschen; API-Keys pro Person einsehen und `auto_approve` schalten |
 | Admin: Gelöschte Einträge | ADMIN | eigene Seite: gelöschte Turniere, Teams, Kanäle, Videos und Nutzerkonten sehen und wiederherstellen |
 | Admin: Datenexport | ADMIN | Datenbank als ZIP mit einer CSV pro Tabelle herunterladen |
+| Über uns (`/ueber-uns`) | alle | wer hinter Juggertube steht, Links zu Verband, YouTube-Kanal und Patreon des Jugger Media Kollektivs; in Navigation und Seitenfuß verlinkt |
 | Impressum (`/impressum`) | alle | Anbieterkennzeichnung; im Seitenfuß verlinkt |
 | Datenschutz (`/datenschutz`) | alle | Datenschutzerklärung (`frontend/src/legal/datenschutz.html`); im Seitenfuß verlinkt |
 

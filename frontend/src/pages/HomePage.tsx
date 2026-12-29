@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { ApiError } from '../api/client'
 import { entitiesApi } from '../api/entities'
 import type { Entity, EntityKind, Page, Tournament, Video } from '../api/types'
@@ -78,6 +78,9 @@ export default function HomePage() {
   return (
     <>
       <h1 className="visually-hidden">{t('pages.home')}</h1>
+      <p className="initiative-note">
+        {t('home.initiative')} <Link to="/ueber-uns">{t('home.moreAbout')}</Link>
+      </p>
       <form
         className="card card-body filter-panel mb-4"
         role="search"

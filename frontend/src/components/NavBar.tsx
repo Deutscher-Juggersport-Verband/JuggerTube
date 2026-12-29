@@ -62,6 +62,7 @@ export default function NavBar() {
           <ul className="navbar-nav me-auto gap-lg-1 my-2 my-lg-0">
             <Item to="/" label={t('nav.home')} onClick={close} />
             <Item to="/submit" label={t('nav.submitVideo')} onClick={close} />
+            <Item to="/ueber-uns" label={t('nav.about')} onClick={close} />
             {hasRole(user, 'moderator') && (
               <NavDropdown label={t('nav.management')}>
                 <DropdownItem to="/pending" label={t('nav.pending')} onClick={close} />

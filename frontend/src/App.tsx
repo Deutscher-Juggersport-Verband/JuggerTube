@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router'
 import type { Access } from './auth/RequireRole'
 import RequireRole from './auth/RequireRole'
 import Layout from './components/Layout'
+import AboutPage from './pages/AboutPage'
 import AccountPage from './pages/AccountPage'
 import EntityFormPage from './pages/EntityFormPage'
 import DeletedPage from './pages/DeletedPage'
@@ -46,6 +47,7 @@ export const ROUTES: { path: string; access: Access; element: React.ReactNode }[
   { path: '/reset-password', access: 'guest', element: <ResetPasswordPage /> },
   { path: '/verify-email', access: 'all', element: <VerifyEmailPage /> },
   { path: '/account', access: 'user', element: <AccountPage /> },
+  { path: '/ueber-uns', access: 'all', element: <AboutPage /> },
   { path: '/impressum', access: 'all', element: <ImprintPage /> },
   { path: '/datenschutz', access: 'all', element: <PrivacyPage /> },
 ]

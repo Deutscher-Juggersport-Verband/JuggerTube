@@ -18,6 +18,7 @@ export default function Layout() {
           <span>{t('app.name')}</span>
           <span className="d-flex flex-wrap gap-3">
             <span>{t('app.tagline')}</span>
+            <Link className="footer-link" to="/ueber-uns">{t('pages.about')}</Link>
             <Link className="footer-link" to="/impressum">{t('pages.imprint')}</Link>
             <Link className="footer-link" to="/datenschutz">{t('pages.privacy')}</Link>
             <button type="button" className="btn btn-link p-0 footer-link" onClick={openSettings}>
