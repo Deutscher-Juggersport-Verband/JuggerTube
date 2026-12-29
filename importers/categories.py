@@ -5,14 +5,16 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from .titles import JUGGER_TAG, VERSUS
+
 _ANALYSIS = re.compile(r"analyse\b", re.IGNORECASE)          # auch „Analyse in English“
 _TUTORIAL = re.compile(r"tutorial\b", re.IGNORECASE)
 _SPARBUILDING = re.compile(r"pompfenbau", re.IGNORECASE)
 _HIGHLIGHTS = re.compile(r"\bhighlights?\b", re.IGNORECASE)
 # Match-Kandidat: „gegen“ (auch ohne Leerzeichen, damit Tippfehler auffallen) oder „vs“
 # und dazu „|“, „[Jugger]“ oder „ - “
-_MATCH_SEPARATOR = re.compile(r"gegen|\bvs\b")
-_MATCH_MARKER = re.compile(r"\||\[Jugger\]| - ")
+_MATCH_SEPARATOR = re.compile(rf"gegen|\b{VERSUS}\b")
+_MATCH_MARKER = re.compile(rf"\||{JUGGER_TAG}| - ")
 
 # Wort im Titel → weapon_type (sparbuilding)
 WEAPONS = {
