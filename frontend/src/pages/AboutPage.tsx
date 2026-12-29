@@ -14,7 +14,7 @@ export default function AboutPage() {
       <h2>{t('about.juggerMediaCollective')}</h2>
       <a href="https://www.youtube.com/@JuggerMedia" target="_blank" rel="noreferrer">{t('about.juggerMediaCollectiveYoutubeChannel')}</a>
       <br />
-      <a href="https://www.youtube.com/@JuggerMedia" target="_blank" rel="noreferrer">{t('about.juggerMediaCollectivePatreon')}</a>
+      <a href="https://www.patreon.com/juggermediacollective" target="_blank" rel="noreferrer">{t('about.juggerMediaCollectivePatreon')}</a>
       <h2>{t('about.meTitle')}</h2>
       <p>{t('about.meText')}</p>
     </div>
