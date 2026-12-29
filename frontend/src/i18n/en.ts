@@ -6,6 +6,7 @@ const en: Translations = {
   nav: {
     home: 'Videos',
     submitVideo: 'Submit video',
+    about: 'About us',
     management: 'Manage',
     pending: 'Pending videos',
     declined: 'Declined videos',
@@ -45,6 +46,7 @@ const en: Translations = {
     account: 'My account',
     forbidden: 'Access denied',
     notFound: 'Page not found',
+    about: 'About us',
     imprint: 'Legal notice',
     privacy: 'Privacy policy',
   },
@@ -229,7 +231,20 @@ const en: Translations = {
     decline: 'Decline',
     empty: { pending: 'No pending videos.', declined: 'No declined videos.' },
   },
+  about: {
+    intro: 'Juggertube is the video archive for Jugger and an initiative of the German Jugger association (Deutscher Juggersportverband) and the Jugger Media Collective.',
+    association: 'Deutscher Juggersportverband (',
+    associationText: 'Website of the German Jugger Association',
+    juggerMediaCollective: 'Jugger Media Kollektiv',
+    juggerMediaCollectiveYoutubeChannel: 'Youtube Channel of the Jugger Media Collective',
+    juggerMediaCollectivePatreon: 'Support Jugger Media Collective on Patreon',
+    meTitle: 'Who I am',
+    // TODO vor dem Veröffentlichen: Platzhalter ersetzen (siehe de.ts)
+    meText: 'Hallo, i am Nalo (they / them). Some of you might know me from different tournaments. I am a Software Engineer and started this website for my uni. With some delay I was finally able to publish this website and I am proud to present it to you.',
+  },
   home: {
+    initiative: 'Juggertube is an initiative of the German Jugger association (Deutscher Juggersportverband) and the Jugger Media Collective.',
+    moreAbout: 'More about us',
     filter: { name: 'Title', team: 'Team', tournament: 'Tournament', category: 'Category', channel: 'Channel', all: 'All' },
     sort: {
       label: 'Sort by',

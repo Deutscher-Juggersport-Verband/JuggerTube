@@ -260,7 +260,7 @@ h1 {
   }
 }
 
-// Impressum und Datenschutz: lesbare Zeilenlänge, Sprungziele unter der fixierten Navigation
+// Über uns, Impressum und Datenschutz: lesbare Zeilenlänge, Sprungziele unter der fixierten Navigation
 .legal-text {
   max-width: 52rem;
   margin-inline: auto;
@@ -343,6 +343,11 @@ h1 {
     letter-spacing: 0.04em;
     font-weight: 600;
   }
+}
+
+.initiative-note {
+  color: $jt-muted;
+  margin-bottom: 1rem;
 }
 
 .result-count {

@@ -4,6 +4,7 @@ const de = {
   nav: {
     home: 'Videos',
     submitVideo: 'Video einreichen',
+    about: 'Über uns',
     management: 'Verwaltung',
     pending: 'Ausstehende Videos',
     declined: 'Abgelehnte Videos',
@@ -43,6 +44,7 @@ const de = {
     account: 'Mein Konto',
     forbidden: 'Kein Zugriff',
     notFound: 'Seite nicht gefunden',
+    about: 'Über uns',
     imprint: 'Impressum',
     privacy: 'Datenschutz',
   },
@@ -228,7 +230,20 @@ const de = {
     decline: 'Ablehnen',
     empty: { pending: 'Keine ausstehenden Videos.', declined: 'Keine abgelehnten Videos.' },
   },
+  about: {
+    intro: 'Juggertube ist das Videoarchiv für Jugger und eine Initiative des Deutschen Juggersportverbandes und des Jugger Media Kollektivs.',
+    association: 'Deutscher Juggersportverband',
+    associationText: 'Webseite des Deutschen Juggersportverbands',
+    juggerMediaCollective: 'Jugger Media Kollektiv',
+    juggerMediaCollectiveYoutubeChannel: 'Youtube Kanal des Jugger Media Kollektivs',
+    juggerMediaCollectivePatreon: 'Jugger Media Kollektiv auf Patreon unterstützen',
+    meTitle: 'Wer ich bin',
+    // TODO vor dem Veröffentlichen: Platzhalter durch die echte Vorstellung ersetzen (auch in en.ts)
+    meText: 'Hallo, ich bin Nalo (they / them). Einige kennen mich sicher von unterschiedlichsten Turnieren. Ich bin gelernter Software Engineer und habe für die Uni angefangen diese Webseite zu bauen. Mit einiger Verspätung bin ich nun endlich fertig geworden und freue mich euch die Webseite vorstellen zu können.',
+  },
   home: {
+    initiative: 'Juggertube ist eine Initiative des Deutschen Juggersportverbandes und des Jugger Media Kollektivs.',
+    moreAbout: 'Mehr über uns',
     filter: { name: 'Titel', team: 'Team', tournament: 'Turnier', category: 'Kategorie', channel: 'Kanal', all: 'Alle' },
     sort: {
       label: 'Sortierung',
